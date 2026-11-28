@@ -1,5 +1,5 @@
 "use client";
-// Home: "New episodes from shows you listen to", a swipe row of small cards with play and + Up next icons. "Shows you
+// Home: "New from your shows" (was "...from shows you listen to" until 2026-11-28), a swipe row of small cards with play and + Up next icons. "Shows you
 // listen to" (YY, 2026-11-22): shows you've hooked, shows with an episode you rated 4+ stars, and shows you've played at
 // least 5 minutes of in Hooked's player (lib/my-listening.js, signed in only), in that order.
 // Signed out, or with none of those, the row is left out (YY, 2026-11-22: "popular on Hooked" repeated Trending
@@ -35,12 +35,16 @@ function yourShows(state, listening) {
 }
 const SAVED_FOR = 3 * 86400 * 1000; // older than 3 days: not worth showing, even for a second
 
-// "Today", "Yesterday", "3d ago", then the date (short: it sits beside two buttons on a small card).
+// How long ago, like Apple Podcasts (Erin, 2026-11-28): "12m ago", "7h ago", "3d ago", then the date (short: it
+// sits beside two buttons on a small card).
 function released(unixSeconds) {
   if (!unixSeconds) return "";
-  const days = Math.floor((Date.now() / 1000 - unixSeconds) / 86400);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
+  const mins = Math.floor((Date.now() / 1000 - unixSeconds) / 60);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
   return shortDate(unixSeconds);
 }
@@ -101,7 +105,7 @@ export default function NewEpisodes() {
 
   return (
     <section className="new-eps">
-      <h2 className="section-title">New episodes from shows you listen to</h2>
+      <h2 className="section-title">New from your shows</h2>
       {!shown ? (
         <div className="new-eps__row" aria-label="Loading">
           {[0, 1, 2].map((i) => (
