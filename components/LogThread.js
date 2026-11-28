@@ -254,8 +254,8 @@ export function ReviewAdd({ logUserId, episodeRef, episodeId }) {
         aria-label={isOwner ? `${adds.length} added it to Up next` : on ? "Added to Up next" : "Add to Up next"}
         title={isOwner ? "Added to Up next from your review" : "Add to Up next"}
       >
-        <Icon kind="adding" on={on} />
-        {adds.length > 0 && <span className="react__n">{adds.length}</span>}
+        {/* Quiet text, not a round + (Erin, 2026-11-28). On your own review: how many added it. */}
+        {isOwner ? `${adds.length} added` : on ? "✓ Up next" : "+ Up next"}
       </button>
       {added && (
         <span className="queued-toast review-add__toast" role="status">

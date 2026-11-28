@@ -83,7 +83,7 @@ export default async function ShowPage({ params, searchParams }) {
       )}
 
       <div className="show__hero">
-        <Art src={artOf(s)} title={s.title} size={150} tilt={-2.5} radius={24} className="art--shadow" />
+        <Art src={artOf(s)} title={s.title} size={150} radius={24} className="art--shadow" />
       </div>
       <h1 className="display show__title" data-from={show.from}>{s.title}</h1>
       <p className="muted" style={{ fontSize: 19, marginTop: 6 }}>

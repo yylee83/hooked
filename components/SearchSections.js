@@ -78,7 +78,7 @@ export async function AppleCharts() {
                   className="trend__item"
                 >
                   <span className="trend__rank display">{s.rank}</span>
-                  <Art src={s.image} title={s.title} size="100%" radius={18} tilt={[-1.5, 1, -0.5][i % 3]} className="art--fluid" />
+                  <Art src={s.image} title={s.title} size="100%" radius={18} className="art--fluid" />
                   <p>{s.title}</p>
                 </Link>
               ))}

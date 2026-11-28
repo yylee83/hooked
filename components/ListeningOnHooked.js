@@ -34,7 +34,7 @@ export default function ListeningOnHooked({ always = false }) {
       <div className="np-row">
         {episodes.map((e, i) => (
           <Link key={e.ref || e.id} href={episodeHref(e.ref, e.id)} className="np">
-            <Art src={e.image} title={e.feedTitle || ""} size={150} tilt={[-2, 1.5, -1][i % 3]} radius={22} />
+            <Art src={e.image} title={e.feedTitle || ""} size={150} radius={22} />
             <p className="np__who">{e.listeners === 1 ? "1 listening" : `${e.listeners} listening`}</p>
             <p className="np__show">{e.feedTitle || e.title}</p>
           </Link>

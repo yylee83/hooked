@@ -292,10 +292,12 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
 ## Design rules
 
 - Brand: cobalt `#2340FF`, bubblegum `#FF7AC6`, butter `#FFE14D`, ink `#15131D`, cream `#FFF7EE`.
-  Fonts: **Bagel Fat One** (display), **Geist** (body), **Geist Mono** (labels). Use the CSS
+  Fonts: **Geist** (body, and headings at weight 800 with tight letter spacing: `--display`), **Bagel Fat One** only for the wordmark (`--logo`), **Geist Mono** (labels). Use the CSS
   variables in `globals.css` (`--display`, `--mono`, `--muted`, `--line`, etc.).
-- Sticker look: 3px ink outlines, hard offset shadows (`4px 4px 0 var(--ink)`), rounded corners,
-  slight tilts on cover art. The wordmark is "hooked on" with a pink/yellow playhead bar.
+- A calmer look (Erin, 2026-11-28; a fuller redesign is being mocked up, step by step): 3px ink outlines and rounded
+  corners stay, but **no hard offset shadows and no tilted covers** (`--shadow` and `--shadow-sm` are `none`; `Art` has
+  no tilt). Small actions are quiet text, like "+ Up next" next to a review. The wordmark is "hooked on" with a
+  pink/yellow playhead bar.
 - **One stylesheet for everything, so class names must be unique.** Before adding a class, check it isn't already used
   (`grep -rn "classname" app components`), and prefix new ones with their component (`.search-filters`, `.brief-card`).
   A reused name broke My log's filters and, live, the brief chips on profiles (fixed in #49).

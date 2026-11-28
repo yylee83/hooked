@@ -253,7 +253,7 @@ export function FriendsFeed() {
           <div className="np-row">
             {data.listening.map((p, i) => (
               <Link key={p.id} href={episodeHref(p.now_playing.ref, p.now_playing.id)} className="np">
-                <Art src={p.now_playing.image} title={p.now_playing.feedTitle || ""} size={150} tilt={[-2, 1.5, -1][i % 3]} radius={22} />
+                <Art src={p.now_playing.image} title={p.now_playing.feedTitle || ""} size={150} radius={22} />
                 <p className="np__who">@{p.handle}</p>
                 <p className="np__show">{p.now_playing.feedTitle || p.now_playing.title}</p>
               </Link>
