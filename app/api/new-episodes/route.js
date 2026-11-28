@@ -1,4 +1,4 @@
-// "New episodes from shows you listen to" on Home (components/NewEpisodes.js).
+// "New episodes from your hooked shows" on Home (components/NewEpisodes.js).
 // POST { shows: [our ids or Podcast Index numbers], logged: [episode ids] }. `shows` are yours, most important first:
 // hooked, then rated 4+ stars, then played in Hooked's player (YY, 2026-11-22).
 //   - with shows: up to 2 of the newest episodes from each (up to 20 shows), the 12 newest overall, skipping episodes
