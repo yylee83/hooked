@@ -1,5 +1,5 @@
 "use client";
-// Home: "New episodes from your hooked shows" (was "...from shows you listen to" until 2026-11-28), a swipe row of small cards with play and + Up next icons. "Shows you
+// Home: "New from your shows" (was "...from shows you listen to" until 2026-11-28), a swipe row of small cards with play and + Up next icons. "Shows you
 // listen to" (YY, 2026-11-22): shows you've hooked, shows with an episode you rated 4+ stars, and shows you've played at
 // least 5 minutes of in Hooked's player (lib/my-listening.js, signed in only), in that order.
 // Signed out, or with none of those, the row is left out (YY, 2026-11-22: "popular on Hooked" repeated Trending
@@ -105,7 +105,7 @@ export default function NewEpisodes() {
 
   return (
     <section className="new-eps">
-      <h2 className="section-title">New episodes from your hooked shows</h2>
+      <h2 className="section-title">New from your shows</h2>
       {!shown ? (
         <div className="new-eps__row" aria-label="Loading">
           {[0, 1, 2].map((i) => (
