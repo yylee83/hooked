@@ -178,6 +178,9 @@ li + li > .results__row { border-top: 0; }
 
 .eps__row { padding: 18px 0; border-top: var(--line); }
 .eps__row:last-child { border-bottom: var(--line); }
+/* Search, "Latest from the top shows": thin lines like the other results (Erin, 2026-11-28). */
+.top-eps .eps__row { border-top: 1px solid rgba(21, 19, 29, 0.14); }
+.top-eps .eps__row:last-child { border-bottom: 1px solid rgba(21, 19, 29, 0.14); }
 .eps__meta { font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
 .eps__title { font-size: 19px; font-weight: 700; line-height: 1.22; margin: 6px 0; }
 .eps__desc { color: var(--muted); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 12px; }
