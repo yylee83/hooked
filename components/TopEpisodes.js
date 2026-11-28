@@ -34,7 +34,7 @@ export default function TopEpisodes({ initial, next: firstNext }) {
 
   return (
     <>
-      <ul>
+      <ul className="top-eps">
         {episodes.map((e) => (
           <EpisodeRow key={e.id} ep={e} desc={`#${e.rank} show on Apple Podcasts`} />
         ))}

@@ -14,7 +14,6 @@ import { listenedHours, useMyListening } from "@/lib/my-listening";
 import { showHref } from "@/lib/addresses";
 import { plural } from "@/lib/format";
 
-const TILTS = [-2, 1.5, -1, 2, -1.5, 1];
 
 export default function HookedShows({ inTab = false }) {
   const state = useStore();
@@ -58,7 +57,7 @@ export default function HookedShows({ inTab = false }) {
           {shows.map((s, i) => (
             <li key={s.showRef || s.feedId}>
               <Link href={showHref(s.showRef, s.feedId)} className="hooked-grid__item">
-                <Art src={s.image} title={s.title || ""} size="100%" tilt={TILTS[i % TILTS.length]} radius={18} className="art--fluid" />
+                <Art src={s.image} title={s.title || ""} size="100%" radius={18} className="art--fluid" />
                 <span className="hooked-grid__title">{s.title}</span>
               </Link>
             </li>

@@ -9,7 +9,7 @@ const tones = ["var(--butter)", "var(--bubblegum)", "var(--cobalt)"];
 // Podcast cover art, with a friendly stand-in if the image is missing or broken.
 // Pass episodeRef/episodeId to make the cover open that episode, or showRef/feedId to open the show.
 // (Refs are our short ids; the Podcast Index numbers still work and redirect.)
-export default function Art({ src, title: rawTitle, size = 64, tilt = 0, radius, className = "", feedId, episodeId, showRef, episodeRef }) {
+export default function Art({ src, title: rawTitle, size = 64, radius, className = "", feedId, episodeId, showRef, episodeRef }) {
   // 0: the small copy (lib/cover.js), 1: the original, if the small copy failed, 2: broken (the stand-in).
   const [stage, setStage] = useState(0);
   const broken = stage === 2;
@@ -19,7 +19,6 @@ export default function Art({ src, title: rawTitle, size = 64, tilt = 0, radius,
     width: size,
     height: size,
     borderRadius: radius ?? Math.max(10, Math.round(size / 7)),
-    transform: tilt ? `rotate(${tilt}deg)` : undefined,
   };
   let art;
   if (!src || broken) {

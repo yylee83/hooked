@@ -103,7 +103,7 @@ export default async function EpisodePage({ params, searchParams }) {
       )}
 
       <div className="ep-hero">
-        <Art src={card.image} title={card.feedTitle} size={150} tilt={-2.5} radius={24} className="art--shadow" />
+        <Art src={card.image} title={card.feedTitle} size={150} radius={24} className="art--shadow" />
       </div>
 
       <p className="eps__meta">{[shortDate(card.date), minutes(card.duration)].filter(Boolean).join(" · ")}</p>
