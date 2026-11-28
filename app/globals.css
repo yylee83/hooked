@@ -948,7 +948,7 @@ body:has(.player-tab) .briefbar { bottom: calc(150px + env(safe-area-inset-botto
 .brief-card { display: flex; flex-direction: column; gap: 8px; height: 100%; border: var(--line); border-radius: 22px; box-shadow: none; padding: 14px; }
 .brief-card--select { min-height: 210px; padding: 16px; }
 .brief-card__title { font-size: 21px; line-height: 1.08; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.brief-card--select .brief-card__title { font-size: 28px; }
+/* Featured lists use the same title size as lists by listeners (Erin, 2026-11-28). */
 .brief-card__meta { font-size: 11px; line-height: 1.35; text-transform: uppercase; margin-top: auto; opacity: .9; }
 .cover-stack { position: relative; display: block; height: 62px; margin-bottom: 4px; }
 .cover-stack--empty { height: 0; margin: 0; }
