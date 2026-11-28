@@ -165,8 +165,10 @@ code { font-family: var(--mono); font-size: 0.85em; background: rgba(21, 19, 29,
 .input:focus { outline: none; box-shadow: var(--shadow-sm); }
 /* Typing boxes stay at 16px or more: iPhone zooms the whole page in when you tap a smaller one, and it stays zoomed (cut off the right edge and the bottom bar). */
 .textarea { border-radius: 24px; padding: 18px 20px; font-size: 20px; resize: vertical; min-height: 130px; }
-.results__row { display: flex; gap: 14px; align-items: center; padding: 14px 0; border-top: var(--line); }
-.results__row:last-child { border-bottom: var(--line); }
+/* Thin dividers between results (Erin, 2026-11-28), one line between rows, not two stacked. */
+.results__row { display: flex; gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid rgba(21, 19, 29, 0.14); }
+.results__row:last-child { border-bottom: 1px solid rgba(21, 19, 29, 0.14); }
+li + li > .results__row { border-top: 0; }
 
 /* ---------- show page ---------- */
 .show__hero { display: flex; gap: 20px; align-items: flex-end; margin: 18px 0 18px; }
