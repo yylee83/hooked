@@ -1,6 +1,6 @@
 "use client";
 // Home, under "From people you follow": "Top conversations" (was "Trending conversations"), reviews and the talk around them, as a list (Erin,
-// 2026-11-21; it was a swipe row at the top). Up to 15; past 4, the list scrolls inside a box about 500px tall
+// 2026-11-21; it was a swipe row at the top). Up to 15; past 5, the list scrolls inside a box about 720px tall (YY made it longer, 2026-11-29),
 // conversations tall, fading at the bottom until you reach the end (YY, 2026-11-22). Tapping one opens that review with its replies on the episode page, ready to join in.
 // First the episodes in Trending conversations (the trending_conversations database function: reviews, replies and
 // sends this week), each with its best review. While Hooked is small that list is often short, so the rest are the
@@ -13,10 +13,11 @@ import { supabase } from "@/lib/supabase/client";
 import { LOG_EPISODE, withEpisode } from "@/lib/log-episode";
 import { useRefreshTick } from "@/lib/home-refresh";
 import { findLog, isBlocked, useStore } from "@/lib/store";
+import { timeAgo } from "@/lib/social";
 import { freshOrder, recentLeads, rememberLead, withLuck } from "@/lib/fresh-order";
 
 const MAX = 15; // conversations loaded
-const SCROLL_FROM = 4; // more than this many: the list scrolls inside its own box (YY, 2026-11-22)
+const SCROLL_FROM = 5; // more than this many: the list scrolls inside its own box (YY, 2026-11-22; 4 → 5 with the taller box, 2026-11-29)
 const DAY = 86400000;
 
 // How much is going on under one review: like reviewScore (lib/social.js), plus recency (half as much every week).
@@ -45,7 +46,8 @@ async function load(db) {
 
   // Replies (and thumbs) under these reviews, for the counts and the newest reply on each card.
   const refs = [...new Set([...hot.map((r) => r.episode_ref), ...logs.map((l) => l.episode_ref)])];
-  const [comments, reactions] = refs.length
+  const hotRefs = [...new Set(hot.map((r) => r.episode_ref))];
+  const [comments, reactions, hotLogs] = refs.length
     ? await Promise.all([
         db
           .from("comments")
@@ -54,8 +56,13 @@ async function load(db) {
           .order("created_at", { ascending: false })
           .limit(300),
         db.from("reactions").select("log_user_id, episode_ref, kind").in("episode_ref", refs).limit(1000),
+        // When each trending review was written, for the date on its card (YY, 2026-11-29).
+        hotRefs.length
+          ? db.from("logs").select("user_id, episode_ref, logged_at").in("episode_ref", hotRefs).limit(500)
+          : { data: [] },
       ])
-    : [{ data: [] }, { data: [] }];
+    : [{ data: [] }, { data: [] }, { data: [] }];
+  const loggedAt = (userId, ref) => (hotLogs.data || []).find((l) => l.user_id === userId && l.episode_ref === ref)?.logged_at || null;
   const under = (rows, userId, ref) => (rows || []).filter((x) => x.log_user_id === userId && x.episode_ref === ref);
   const newestReply = (userId, ref) => under(comments.data, userId, ref).find((c) => c.author_id !== userId && c.author?.handle) || null;
 
@@ -79,6 +86,7 @@ async function load(db) {
       show: r.show_title,
       image: r.image_url || r.show_image,
       person: { id: r.top_user_id, handle: r.top_handle },
+      at: loggedAt(r.top_user_id, r.episode_ref),
       hook: r.top_hook,
       replies: under(comments.data, r.top_user_id, r.episode_ref).length,
       reviews: r.reviews,
@@ -101,6 +109,7 @@ async function load(db) {
       show: l.feed_title,
       image: l.image || l.feed_image,
       person: l.who,
+      at: l.logged_at,
       hook: l.hook,
       replies: replies.length,
       reviews: 0,
@@ -181,6 +190,11 @@ export default function FeaturedDiscussions() {
                 {c.person.display_name ? <b>{c.person.display_name}</b> : <b>@{c.person.handle}</b>}
                 {c.person.display_name && <span className="featured-talk__handle">@{c.person.handle}</span>}
               </span>
+              {c.at && (
+                <time className="featured-talk__when" dateTime={c.at} title={new Date(c.at).toLocaleString()}>
+                  · {timeAgo(c.at)}
+                </time>
+              )}
             </p>
             <p className="featured-talk__hook">{c.hook}</p>
             {c.reply && (
