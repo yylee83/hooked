@@ -1,11 +1,11 @@
 "use client";
 // Home, under "From people you follow": "Top conversations" (was "Trending conversations"), reviews and the talk around them, as a list (Erin,
-// 2026-11-21; it was a swipe row at the top). Up to 15; past 5, the list scrolls inside a box about 720px tall (YY made it longer, 2026-11-29),
-// conversations tall, fading at the bottom until you reach the end (YY, 2026-11-22). Tapping one opens that review with its replies on the episode page, ready to join in.
+// 2026-11-21; it was a swipe row at the top). Up to 15, all on the page: no inner scroll box since YY, 2026-11-29 (it scrolled
+// inside a box from 2026-11-22). Each card shows when the review was written, and newer ones rank a little higher. Tapping one opens that review with its replies on the episode page, ready to join in.
 // First the episodes in Trending conversations (the trending_conversations database function: reviews, replies and
 // sends this week), each with its best review. While Hooked is small that list is often short, so the rest are the
 // recent reviews with the most going on (replies, thumbs, "+"), newest counting most.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Art from "./Art";
 import { Avatar } from "./Friends";
@@ -17,14 +17,16 @@ import { timeAgo } from "@/lib/social";
 import { freshOrder, recentLeads, rememberLead, withLuck } from "@/lib/fresh-order";
 
 const MAX = 15; // conversations loaded
-const SCROLL_FROM = 5; // more than this many: the list scrolls inside its own box (YY, 2026-11-22; 4 → 5 with the taller box, 2026-11-29)
 const DAY = 86400000;
 
-// How much is going on under one review: like reviewScore (lib/social.js), plus recency (half as much every week).
+// Recency (YY, 2026-11-29: favor recent ones a bit more, now that cards show dates): half as much every 3 days.
+const HALF_LIFE = 3 * DAY;
+const freshness = (at) => (at ? Math.pow(0.5, Math.max(0, Date.now() - new Date(at).getTime()) / HALF_LIFE) : 0.5);
+
+// How much is going on under one review: like reviewScore (lib/social.js), times freshness.
 function liveliness(log, replies, reactions) {
   const votes = reactions.reduce((n, r) => n + (r.kind === "adding" ? 3 : r.kind === "disagree" ? 1 : 2), 0);
-  const age = (Date.now() - new Date(log.logged_at).getTime()) / (7 * DAY);
-  return (1 + votes + 1.5 * replies.length + Math.min(2, (log.hook || "").length / 80)) * Math.pow(0.5, Math.max(0, age));
+  return (1 + votes + 1.5 * replies.length + Math.min(2, (log.hook || "").length / 80)) * freshness(log.logged_at);
 }
 
 async function load(db) {
@@ -117,8 +119,10 @@ async function load(db) {
       reply: newestReply(l.user_id, l.episode_ref),
     });
   }
-  // Reviews with replies come first (YY, 2026-11-20); otherwise the order above stays (trending, then liveliest).
-  candidates.sort((a, b) => (b.replies > 0) - (a.replies > 0));
+  // Reviews with replies come first (YY, 2026-11-20). Within each group, the order above (trending, then liveliest)
+  // counts, but a newer review moves up: place in that order times freshness (YY, 2026-11-29).
+  const order = new Map(candidates.map((c, i) => [c, freshness(c.at) / (1 + i * 0.15)]));
+  candidates.sort((a, b) => (b.replies > 0) - (a.replies > 0) || order.get(b) - order.get(a));
   candidates.forEach(keep);
   return cards;
 }
@@ -126,12 +130,8 @@ async function load(db) {
 export default function FeaturedDiscussions() {
   const state = useStore();
   const [got, setGot] = useState(null); // { cards, recent, visit }
-  const [atEnd, setAtEnd] = useState(false); // scrolled to the bottom of the box: drop the fade
   const tick = useRefreshTick();
-  const box = useRef(null);
   useEffect(() => {
-    // A refresh starts the box back at the top, like the page.
-    if (tick && box.current) box.current.scrollTop = 0;
     const db = supabase();
     if (!db) return setGot({ cards: [] });
     let live = true;
@@ -168,15 +168,10 @@ export default function FeaturedDiscussions() {
   if (cards && state?.blocked?.length)
     cards = cards.filter((c) => !isBlocked(state, c.person.id)).map((c) => (c.reply && isBlocked(state, c.reply.author_id) ? { ...c, reply: null } : c));
   if (cards && !cards.length) return null;
-  const scrolls = (cards?.length || 0) > SCROLL_FROM;
   return (
     <section className="featured-talk" aria-label="Top conversations">
       <h2 className="section-title featured-talk__label">Top conversations</h2>
-      <div
-        ref={box}
-        className={`featured-talk__row ${scrolls ? "featured-talk__row--scroll" : ""} ${scrolls && atEnd ? "is-end" : ""}`}
-        onScroll={scrolls ? (e) => setAtEnd(e.currentTarget.scrollTop + e.currentTarget.clientHeight >= e.currentTarget.scrollHeight - 8) : undefined}
-      >
+      <div className="featured-talk__row">
         {!cards && <div className="featured-talk__card featured-talk__card--ghost" aria-hidden="true" />}
         {cards?.map((c) => (
           <Link
