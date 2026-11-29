@@ -102,6 +102,10 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   on the device as `hooked:invite`), and `hook_invite_gate` lets it in, adds the email to `allowed_emails` and records
   `invite_uses`; when the new profile is made, they follow whoever sent the link (`follow_inviter`), which notifies that
   person. Migration `20261124180000_invite_links.sql`, test `node scripts/check-invites.mjs`.
+- **Everyone follows the team (YY, 2026-11-29):** when a profile is made, the database makes it follow everyone in
+  `team_members` (Erin and YY; `follow_team`), however they signed up. Before this it only happened on the "Follow a few
+  people" step, which most sign-ups never reach. Unfollowing later sticks. Migration `20261129120000_follow_team.sql`
+  (also caught up earlier sign-ups who never unfollowed), test `node scripts/check-follow-team.mjs`.
 - **Sign-in emails** (confirm, sign-in link, reset): our templates in `supabase/templates/` (pasted into each project's
   dashboard) link to `/auth/confirm` (one "Sign in" button that POSTs to `/auth/callback`, so it works on any device and mail
   scanners can't use it up) and carry a code the "Check your email" screen accepts. See `docs/AUTH_EMAILS.md`.

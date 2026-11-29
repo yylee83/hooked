@@ -2,42 +2,18 @@
 // Step 2 of 3 after sign-up (after favorite shows): follow a few people, then two quick questions.
 // Hooked is only useful for discovery once you follow people (YY, 2026-11-24), so the step sets a goal of 3: the big
 // button waits for it ("Follow 3 more"), and Skip is a small link. Never more than there are people to follow.
-// Everyone also follows Erin and YY, who make Hooked (YY, 2026-11-24), once per account on this device: unfollowing them
-// later sticks. They don't count toward the 3.
+// Everyone also follows Erin and YY, who make Hooked (YY, 2026-11-24). The database does that when the profile is made
+// (follow_team, 20261129120000_follow_team.sql), so it works however someone signed up. They don't count toward the 3.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import DiscoverPeople from "./DiscoverPeople";
-import { follow, useStore } from "@/lib/store";
-import { supabase } from "@/lib/supabase/client";
+import { useStore } from "@/lib/store";
 
 const GOAL = 3;
 const TEAM = ["erin", "kikilululee"];
 
-function useFollowTeam(state) {
-  const me = state?.user?.id;
-  const loaded = !!state?.following;
-  useEffect(() => {
-    const db = supabase();
-    if (!db || !me || !loaded) return;
-    const key = `hooked:team-followed:${me}`;
-    try {
-      if (localStorage.getItem(key)) return;
-    } catch {}
-    db.from("profiles")
-      .select("id, handle, display_name")
-      .in("handle", TEAM)
-      .then(async ({ data }) => {
-        for (const p of data || []) if (p.id !== me) await follow(p).catch(() => {});
-        try {
-          localStorage.setItem(key, "1");
-        } catch {}
-      });
-  }, [me, loaded]);
-}
-
 export default function FollowAFew() {
   const state = useStore();
-  useFollowTeam(state);
   const following = state?.following ?? null;
   // Who you followed on this page (not counting the Hooked team).
   const [start, setStart] = useState(null);
