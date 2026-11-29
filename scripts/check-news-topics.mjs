@@ -106,4 +106,20 @@ const macys = [1, 2, 3].map((f) => at(f, "Macy’s Thanksgiving Day Parade, expl
 const mc = groupTopics([...macys, ...filler2], { now }).map((t) => t.topic);
 assert.ok(mc.includes("Thanksgiving Day Parade"), `parade chip keeps the parade: ${mc}`);
 
+// No bare news nouns (YY, 2026-11-29: a chip said just "Talks").
+assert.deepEqual(namesIn("Peace Talks stall. Talks resume. Trade War"), []);
+assert.deepEqual(namesIn("Black Friday Economy"), ["Black Friday Economy"]);
+const talks = [
+  at(1, "Thanksgiving Storm Aftermath, Black Friday Economy, Ukraine Talks", 3),
+  at(2, "Peace Talks Stall Again", 4),
+  at(3, "Where Talks Stand", 5),
+  at(4, "Ukraine Peace Talks, explained", 6),
+  at(5, "Trade Talks and the Economy", 7),
+];
+const tk = groupTopics([...talks, ...filler2], { now }).map((t) => t.topic);
+assert.ok(!tk.some((t) => /^(talks|peace talks|economy|trade talks)$/i.test(t)), `no vague chips: ${tk}`);
+assert.ok(tk.some((t) => /ukraine/i.test(t)), `Ukraine is the story: ${tk}`);
+const shop = [1, 2, 3].map((f) => at(f, f === 1 ? "The Black Friday Economy" : "Black Friday, explained", 3 + f));
+assert.ok(groupTopics([...shop, ...filler2], { now }).some((t) => t.topic === "Black Friday"), "Black Friday Economy counts for Black Friday");
+
 console.log("news topics: all checks passed");
