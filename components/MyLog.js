@@ -92,7 +92,7 @@ function ProfilePanel({ state }) {
       <div className="card profile-cta">
         <p className="display h-md" style={{ margin: 0 }}>Make it yours.</p>
         <p style={{ margin: "8px 0 16px" }}>
-          Your log is only saved on this device. Make a profile to keep it, share it, and make lists.
+          Make a profile to log, share and discover your favorite shows.
         </p>
         <Link href="/login?mode=signup&next=/me" className="btn btn--cobalt btn--shadow-sm">
           Make a profile
