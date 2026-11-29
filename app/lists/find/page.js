@@ -12,10 +12,10 @@ import { Suspense } from "react";
 
 export const metadata = { title: "Lists" };
 
-// Tile colours on this page (Erin, 2026-11-18): featured briefs are always pink, listener briefs always blue, whatever
-// colour each brief has on its own page.
+// Tile colours on this page: featured briefs are always pink (Erin, 2026-11-18; lib/briefs.js gives them all pink, so
+// their pages match). Listener briefs use the colour their maker picked, the same as on their own page (YY, 2026-11-29).
 const FEATURED = "bubblegum";
-const LISTENER = "cobalt";
+const LISTENER = "cobalt"; // only for an old brief saved without a colour
 // (The find page answers searches; plain /lists is app/lists/page.js.)
 
 // Every card's one line of details, the same for built-in and listener briefs:
@@ -106,7 +106,7 @@ export default async function BriefsPage({ searchParams }) {
                 key={b.href}
                 href={b.href}
                 title={b.title}
-                color={b.slug ? FEATURED : LISTENER}
+                color={b.slug ? FEATURED : b.color || LISTENER}
                 covers={b.slug ? curated[b.slug]?.covers : b.covers}
                 meta={b.slug ? curated[b.slug]?.meta : listenerMeta(b)}
               />
@@ -131,7 +131,7 @@ export default async function BriefsPage({ searchParams }) {
                     key={b.id}
                     href={`/lists/b/${b.id}`}
                     title={b.title}
-                    color={LISTENER}
+                    color={b.color || LISTENER}
                     covers={(b.items || []).map((it) => it.image)}
                     meta={listenerMeta({ ...b, author: b.author?.handle })}
                   />
