@@ -1,4 +1,4 @@
-// "For you" (on Search): episodes picked from your taste profile (lib/taste.js, my_taste in the database), what your
+// "For you" (on Search): episodes picked from your taste profile (lib/taste.js, my_taste in the database),
 // what fans of your shows loved, what friends loved, and the top shows in the topics you chose. Every pick
 // says why it's there. Picks are gathered from those sources, scored, then mixed (one per show, at most 3 per source,
 // always one "something new"), and the mix leans toward the sources you actually play (YY, 2026-11-29).
