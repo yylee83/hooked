@@ -1,11 +1,11 @@
 "use client";
 // Home, under "From people you follow": "Top conversations" (was "Trending conversations"), reviews and the talk around them, as a list (Erin,
-// 2026-11-21; it was a swipe row at the top). Up to 15, all on the page: no inner scroll box since YY, 2026-11-29 (it scrolled
-// inside a box from 2026-11-22). Each card shows when the review was written, and newer ones rank a little higher. Tapping one opens that review with its replies on the episode page, ready to join in.
+// 2026-11-21; it was a swipe row at the top). Up to 15; past 7, the list scrolls inside a box about 1000px tall (YY made it longer, 2026-11-29),
+// conversations tall, fading at the bottom until you reach the end (YY, 2026-11-22). Tapping one opens that review with its replies on the episode page, ready to join in.
 // First the episodes in Trending conversations (the trending_conversations database function: reviews, replies and
 // sends this week), each with its best review. While Hooked is small that list is often short, so the rest are the
 // recent reviews with the most going on (replies, thumbs, "+"), newest counting most.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Art from "./Art";
 import { Avatar } from "./Friends";
@@ -17,6 +17,7 @@ import { timeAgo } from "@/lib/social";
 import { freshOrder, recentLeads, rememberLead, withLuck } from "@/lib/fresh-order";
 
 const MAX = 15; // conversations loaded
+const SCROLL_FROM = 7; // more than this many: the list scrolls inside its own box (YY, 2026-11-22; 4 → 7 with the taller box, 2026-11-29)
 const DAY = 86400000;
 
 // Recency (YY, 2026-11-29: favor recent ones a bit more, now that cards show dates): half as much every 3 days.
@@ -130,8 +131,12 @@ async function load(db) {
 export default function FeaturedDiscussions() {
   const state = useStore();
   const [got, setGot] = useState(null); // { cards, recent, visit }
+  const [atEnd, setAtEnd] = useState(false); // scrolled to the bottom of the box: drop the fade
   const tick = useRefreshTick();
+  const box = useRef(null);
   useEffect(() => {
+    // A refresh starts the box back at the top, like the page.
+    if (tick && box.current) box.current.scrollTop = 0;
     const db = supabase();
     if (!db) return setGot({ cards: [] });
     let live = true;
@@ -168,10 +173,15 @@ export default function FeaturedDiscussions() {
   if (cards && state?.blocked?.length)
     cards = cards.filter((c) => !isBlocked(state, c.person.id)).map((c) => (c.reply && isBlocked(state, c.reply.author_id) ? { ...c, reply: null } : c));
   if (cards && !cards.length) return null;
+  const scrolls = (cards?.length || 0) > SCROLL_FROM;
   return (
     <section className="featured-talk" aria-label="Top conversations">
       <h2 className="section-title featured-talk__label">Top conversations</h2>
-      <div className="featured-talk__row">
+      <div
+        ref={box}
+        className={`featured-talk__row ${scrolls ? "featured-talk__row--scroll" : ""} ${scrolls && atEnd ? "is-end" : ""}`}
+        onScroll={scrolls ? (e) => setAtEnd(e.currentTarget.scrollTop + e.currentTarget.clientHeight >= e.currentTarget.scrollHeight - 8) : undefined}
+      >
         {!cards && <div className="featured-talk__card featured-talk__card--ghost" aria-hidden="true" />}
         {cards?.map((c) => (
           <Link
