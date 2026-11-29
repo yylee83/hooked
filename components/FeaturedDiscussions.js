@@ -1,6 +1,6 @@
 "use client";
 // Home, under "From people you follow": "Top conversations" (was "Trending conversations"), reviews and the talk around them, as a list (Erin,
-// 2026-11-21; it was a swipe row at the top). Up to 15; past 5, the list scrolls inside a box about 720px tall (YY made it longer, 2026-11-29),
+// 2026-11-21; it was a swipe row at the top). Up to 15; past 7, the list scrolls inside a box about 1000px tall (YY made it longer, 2026-11-29),
 // conversations tall, fading at the bottom until you reach the end (YY, 2026-11-22). Tapping one opens that review with its replies on the episode page, ready to join in.
 // First the episodes in Trending conversations (the trending_conversations database function: reviews, replies and
 // sends this week), each with its best review. While Hooked is small that list is often short, so the rest are the
@@ -17,14 +17,17 @@ import { timeAgo } from "@/lib/social";
 import { freshOrder, recentLeads, rememberLead, withLuck } from "@/lib/fresh-order";
 
 const MAX = 15; // conversations loaded
-const SCROLL_FROM = 5; // more than this many: the list scrolls inside its own box (YY, 2026-11-22; 4 → 5 with the taller box, 2026-11-29)
+const SCROLL_FROM = 7; // more than this many: the list scrolls inside its own box (YY, 2026-11-22; 4 → 7 with the taller box, 2026-11-29)
 const DAY = 86400000;
 
-// How much is going on under one review: like reviewScore (lib/social.js), plus recency (half as much every week).
+// Recency (YY, 2026-11-29: favor recent ones a bit more, now that cards show dates): half as much every 3 days.
+const HALF_LIFE = 3 * DAY;
+const freshness = (at) => (at ? Math.pow(0.5, Math.max(0, Date.now() - new Date(at).getTime()) / HALF_LIFE) : 0.5);
+
+// How much is going on under one review: like reviewScore (lib/social.js), times freshness.
 function liveliness(log, replies, reactions) {
   const votes = reactions.reduce((n, r) => n + (r.kind === "adding" ? 3 : r.kind === "disagree" ? 1 : 2), 0);
-  const age = (Date.now() - new Date(log.logged_at).getTime()) / (7 * DAY);
-  return (1 + votes + 1.5 * replies.length + Math.min(2, (log.hook || "").length / 80)) * Math.pow(0.5, Math.max(0, age));
+  return (1 + votes + 1.5 * replies.length + Math.min(2, (log.hook || "").length / 80)) * freshness(log.logged_at);
 }
 
 async function load(db) {
@@ -117,8 +120,10 @@ async function load(db) {
       reply: newestReply(l.user_id, l.episode_ref),
     });
   }
-  // Reviews with replies come first (YY, 2026-11-20); otherwise the order above stays (trending, then liveliest).
-  candidates.sort((a, b) => (b.replies > 0) - (a.replies > 0));
+  // Reviews with replies come first (YY, 2026-11-20). Within each group, the order above (trending, then liveliest)
+  // counts, but a newer review moves up: place in that order times freshness (YY, 2026-11-29).
+  const order = new Map(candidates.map((c, i) => [c, freshness(c.at) / (1 + i * 0.15)]));
+  candidates.sort((a, b) => (b.replies > 0) - (a.replies > 0) || order.get(b) - order.get(a));
   candidates.forEach(keep);
   return cards;
 }
