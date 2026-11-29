@@ -1,5 +1,5 @@
 // "For you" (on Search): episodes picked from your taste profile (lib/taste.js, my_taste in the database), what your
-// taste twins and fans of your shows loved, what friends loved, and the top shows in the topics you chose. Every pick
+// what fans of your shows loved, what friends loved, and the top shows in the topics you chose. Every pick
 // says why it's there. Picks are gathered from those sources, scored, then mixed (one per show, at most 3 per source,
 // always one "something new"), and the mix leans toward the sources you actually play (YY, 2026-11-29).
 // Shows and episodes are ours (short ids); Podcast Index is only asked for the newest episodes of
@@ -170,7 +170,8 @@ export async function POST(req) {
     .filter(Boolean)
     .map(([e, r], i) => [e, r, 0.45 - 0.02 * i]);
 
-  // 4) Your taste twins' favorites, and what fans of your shows also loved (both from public logs).
+  // 4) What fans of your shows also loved (public logs). Taste-twin picks are off for now: too few people on Hooked
+  // yet (YY, 2026-11-29); the browser doesn't send them.
   let fromTwins = [];
   let fromAlso = [];
   if (db && taste && (taste.twinPicks.length || taste.alsoPicks.length)) {

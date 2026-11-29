@@ -1,6 +1,6 @@
 "use client";
 // "For you" on Search. Built from your taste profile (lib/taste.js: everything you play, log, rate, send and queue),
-// your taste twins, friends and your topics. "Not for me" hides a show from your picks; what you do with each pick
+// what fans of your shows love, friends and your topics. "Not for me" hides a show from your picks; what you do with each pick
 // teaches For You which kinds work for you (YY, 2026-11-29).
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -40,9 +40,10 @@ function inputsFrom(state) {
   };
 }
 
-// Only what the server uses from the profile (the Wrapped parts stay here).
+// Only what the server uses from the profile (the Wrapped parts stay here). Taste twins are off for now: too few
+// people on Hooked yet (YY, 2026-11-29).
 const tasteInput = (t) =>
-  t ? { shows: t.shows, hidden: t.hidden, typical_length: t.typical_length, twin_picks: t.twin_picks, also_picks: t.also_picks, learned: t.learned } : null;
+  t ? { shows: t.shows, hidden: t.hidden, typical_length: t.typical_length, also_picks: t.also_picks, learned: t.learned } : null;
 
 export default function ForYou({ compact = false }) {
   const state = useStore();

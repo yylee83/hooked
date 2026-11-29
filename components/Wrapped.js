@@ -155,7 +155,7 @@ function reviewerStyle(logs, talk) {
 }
 
 // "Your taste": what the taste profile (lib/taste.js) says about you, only the lines with enough behind them
-// (YY, 2026-11-29). Taste twins come from public logs only.
+// (YY, 2026-11-29). No taste twin for now: too few people on Hooked yet (YY).
 function tasteLinesOf(taste, listening) {
   if (!taste) return null;
   const w = taste.wrapped || {};
@@ -199,13 +199,7 @@ function tasteLinesOf(taste, listening) {
         ? `usually within ${Math.max(2, Math.round(r.lag_hours / 24))} days`
         : `${r.weeks} different weeks`,
   }));
-  const twin = taste.twins?.[0];
-  if (twin?.handle)
-    out.twin = {
-      handle: twin.handle,
-      line: twin.both_loved >= 2 ? `you both loved ${twin.both_loved} of the same episodes` : `you've both logged ${twin.shows} of the same shows`,
-    };
-  const any = out.summary || out.kind || out.lines.length || out.regulars.length || out.twin;
+  const any = out.summary || out.kind || out.lines.length || out.regulars.length;
   return any ? out : null;
 }
 
@@ -456,12 +450,6 @@ export default function Wrapped({ logs, hooked = {}, userId = null }) {
                 ))}
               </ol>
             </>
-          )}
-          {yours.twin && (
-            <p className="small wrapped__twin">
-              Your taste twin: <Link href={`/u/${yours.twin.handle}`}>@{yours.twin.handle}</Link>
-              <span className="muted"> · {yours.twin.line}</span>
-            </p>
           )}
           {yours.lines.length > 0 && (
             <ul className="wrapped__facts">
