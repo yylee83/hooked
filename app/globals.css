@@ -442,6 +442,9 @@ body:has(.mini) .briefbar { bottom: calc(260px + env(safe-area-inset-bottom)); }
 .wrapped__topics { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .wrapped__topics li { border: 2px solid var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 14px; font-weight: 600; background: var(--cream); }
 .wrapped__style { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.2; margin-bottom: 2px !important; }
+.wrapped__taste-sub { margin: 12px 0 6px !important; font-weight: 600; }
+.wrapped__twin { margin-top: 12px !important; }
+.wrapped__twin a { font-weight: 700; }
 .wrapped__talk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
 .wrapped__talk div { display: flex; flex-direction: column; border: 2px solid var(--ink); border-radius: 14px; padding: 8px 10px; background: var(--cream); }
 .wrapped__talk b { font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--cobalt); line-height: 1.1; }
@@ -787,6 +790,8 @@ body:has(.player-tab) .briefbar { bottom: calc(150px + env(safe-area-inset-botto
 .foryou__show { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -4px; }
 .foryou__actions { margin-top: auto; flex-wrap: wrap; }
 .foryou__actions .btn { padding-left: 10px; padding-right: 10px; }
+.foryou__nope { align-self: flex-start; background: none; border: 0; padding: 2px 0; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.foryou__card--nope { justify-content: center; align-items: flex-start; min-height: 120px; background: var(--cream); }
 /* Home: "New episodes" (components/NewEpisodes.js): a swipe row of small cards. */
 .new-eps__row { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 12px; margin: 0 -2px; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .new-eps__row::-webkit-scrollbar { display: none; }

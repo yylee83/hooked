@@ -1,12 +1,15 @@
 "use client";
-// "For you" on Home. Built from your log, the shows you're hooked on, friends, and your topics.
+// "For you" on Search. Built from your taste profile (lib/taste.js: everything you play, log, rate, send and queue),
+// your taste twins, friends and your topics. "Not for me" hides a show from your picks; what you do with each pick
+// teaches For You which kinds work for you (YY, 2026-11-29).
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Art from "./Art";
 import { PlayButton } from "./Player";
 import { QueueButton } from "./Social";
 import { showKey, useStore } from "@/lib/store";
 import { episodeHref } from "@/lib/addresses";
+import { recordPicks, setNotForMe, useMyTaste } from "@/lib/taste";
 
 function inputsFrom(state) {
   // Ordered: shows you're hooked on first (newest first), then shows you rate highly.
@@ -37,12 +40,31 @@ function inputsFrom(state) {
   };
 }
 
+// Only what the server uses from the profile (the Wrapped parts stay here).
+const tasteInput = (t) =>
+  t ? { shows: t.shows, hidden: t.hidden, typical_length: t.typical_length, twin_picks: t.twin_picks, also_picks: t.also_picks, learned: t.learned } : null;
+
 export default function ForYou({ compact = false }) {
   const state = useStore();
   const [picks, setPicks] = useState(null);
+  const [nope, setNope] = useState({}); // showRef -> true, for cards you just said "Not for me" to
+  const taste = useMyTaste(state?.user?.id || null);
   const inputs = state ? inputsFrom(state) : null;
-  const key = inputs ? JSON.stringify(inputs) : "";
-  const hasTaste = !!inputs && (inputs.loved.length || inputs.genres.length || inputs.friends.length || inputs.logged.length);
+  // Signed in, wait for the profile (a moment) so the first picks are already ranked by it.
+  const key = inputs && taste !== undefined ? JSON.stringify({ ...inputs, taste: tasteInput(taste) }) : "";
+  const hasTaste = !!inputs && (inputs.loved.length || inputs.genres.length || inputs.friends.length || inputs.logged.length || taste?.shows?.length);
+  const recorded = useRef("");
+
+  // Remember which picks were shown (signed in), so For You can learn which kinds you actually play.
+  useEffect(() => {
+    if (!state?.user || !picks?.length) return;
+    const list = picks.filter((p) => p.ref).map((p) => ({ ref: p.ref, source: p.kind }));
+    const k = list.map((p) => p.ref).join(",");
+    if (k && recorded.current !== k) {
+      recorded.current = k;
+      recordPicks(list);
+    }
+  }, [picks, state?.user]);
 
   useEffect(() => {
     if (!key || !hasTaste) return;
@@ -86,7 +108,22 @@ export default function ForYou({ compact = false }) {
         <p className="muted">No picks yet. Log a few episodes or follow friends and they'll show up here.</p>
       ) : (
         <div className="foryou">
-          {picks.map((ep) => (
+          {picks.map((ep) =>
+            nope[ep.showRef] ? (
+              <article key={ep.ref || ep.id} className="foryou__card foryou__card--nope">
+                <p className="small">Got it. Fewer like this.</p>
+                <button
+                  type="button"
+                  className="foryou__nope"
+                  onClick={() => {
+                    setNope((n) => ({ ...n, [ep.showRef]: false }));
+                    setNotForMe(ep.showRef, true);
+                  }}
+                >
+                  Undo
+                </button>
+              </article>
+            ) : (
             <article key={ep.ref || ep.id} className="foryou__card">
               <span className="foryou__why mono">{ep.reason}</span>
               <Art src={ep.image} title={ep.feedTitle} size="100%" radius={14} className="art--fluid" episodeRef={ep.ref} episodeId={ep.id} />
@@ -98,8 +135,21 @@ export default function ForYou({ compact = false }) {
                 <PlayButton episode={ep} />
                 <QueueButton episode={ep} />
               </div>
+              {state.user && ep.showRef && (
+                <button
+                  type="button"
+                  className="foryou__nope"
+                  onClick={() => {
+                    setNope((n) => ({ ...n, [ep.showRef]: true }));
+                    setNotForMe(ep.showRef);
+                  }}
+                >
+                  Not for me
+                </button>
+              )}
             </article>
-          ))}
+            )
+          )}
         </div>
       )}
     </section>

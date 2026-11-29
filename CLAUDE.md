@@ -238,6 +238,15 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   person per minute while Hooked is on screen and they tapped, scrolled or typed in the last 2 minutes
   (`record_app_minute`; never read back; kept a year by `prune_history`). Migration `20261125220000_team_stats.sql`,
   test `node scripts/check-team-stats.mjs`.
+- **Taste profile: For You and Wrapped (YY, 2026-11-29)**: one private profile per person, `my_taste` in the database
+  (`lib/taste.js`), scoring shows from everything they do (finishing beats stars; points halve every 60 days). For You
+  (`components/ForYou.js`, `/api/for-you`) gathers picks from loved shows, **taste twins** and "fans of your shows also
+  loved" (both from **public logs only**, Erin's 2026-11-11 rule; never anyone else's private listening), friends and
+  topics; scores them, mixes (one per show, at most 3 per source, always one new show) and leans toward the sources
+  each person actually plays (`pick_events`, recorded by `record_picks`; private like listening history). "Not for
+  me" hides a show for 90 days (`not_for_me`). Wrapped's "Your taste": habits line, explorer or regular, shows you never
+  miss, taste twin, finish rate, stars vs everyone. No outside AI reads activity for this. Plan: Claude Doc "Hooked:
+  smarter Wrapped and For You". Migration `20261129220000_taste_profile.sql`, test `node scripts/check-taste.mjs`.
 - **Shares (team only, 2026-11-22)**: each tap on "Share anywhere" for an episode or brief (share menu, Copy link, Messages,
   Email, WhatsApp, X; a closed share menu doesn't count) is saved in `share_events` through `record_share` (`recordShare` in
   `lib/history.js`, called from `components/Share.js`); in-app sends are `recommendations`. Same rules as history: signed in
