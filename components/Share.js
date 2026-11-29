@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Art from "./Art";
 import Stars from "./Stars";
-import { findLog, sendRecommendation, useStore } from "@/lib/store";
+import { findLog, sendList, sendRecommendation, useStore } from "@/lib/store";
 import { episodeHref } from "@/lib/addresses";
 import { site } from "@/lib/site";
 import { recordShare } from "@/lib/history";
@@ -54,10 +54,6 @@ export function ShareButton({ episode, compact = false, label = "Share" }) {
 
 export function ShareSheet({ episode, onClose }) {
   const state = useStore();
-  const [picked, setPicked] = useState([]);
-  const [note, setNote] = useState("");
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState("");
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
 
@@ -108,23 +104,6 @@ export function ShareSheet({ episode, onClose }) {
     }
   }
 
-  async function send() {
-    setSending(true);
-    setError("");
-    try {
-      const ids = state.following.filter((f) => picked.includes(f.id)).map((f) => f.id);
-      await sendRecommendation(ids, episode, { note, review });
-      const names = state.following.filter((f) => picked.includes(f.id)).map((f) => `@${f.handle}`);
-      setSent(`Sent to ${names.join(", ")}.`);
-      setPicked([]);
-      setNote("");
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setSending(false);
-    }
-  }
-
   // Get the link's preview picture drawn now, so it's ready when Messages (or anything else) asks for it. A phone
   // gives up after a few seconds and shows only a small icon.
   useEffect(() => {
@@ -160,46 +139,11 @@ export function ShareSheet({ episode, onClose }) {
           </div>
         </div>
 
-        <section className="share-section">
-          <p className="label" style={{ margin: "0 0 10px" }}>Send in {site.name}</p>
-          {!state?.user ? (
-            <p className="muted small">
-              <Link href="/login" className="u-link" onClick={onClose}>
-                Sign in
-              </Link>{" "}
-              to send to friends here.
-            </p>
-          ) : !state.following?.length ? (
-            <p className="muted small">
-              Follow friends to send them episodes.{" "}
-              <Link href="/people" className="u-link" onClick={onClose}>
-                Find friends
-              </Link>
-            </p>
-          ) : (
-            <>
-              <div className="row gap-xs wrap">
-                {state.following.map((f) => {
-                  const on = picked.includes(f.id);
-                  return (
-                    <button key={f.id} className={`chip chip--sm ${on ? "chip--on" : ""}`} onClick={() => setPicked(on ? picked.filter((x) => x !== f.id) : [...picked, f.id])} aria-pressed={on}>
-                      @{f.handle}
-                    </button>
-                  );
-                })}
-              </div>
-              {picked.length > 0 && (
-                <>
-                  <input className="input" style={{ marginTop: 12 }} placeholder="Add a note (optional)" spellCheck autoCorrect="on" autoCapitalize="sentences" maxLength={280} value={note} onChange={(e) => setNote(e.target.value)} />
-                  <button className="btn btn--cobalt btn--shadow-sm" style={{ marginTop: 12 }} onClick={send} disabled={sending}>
-                    {sending ? "Sending…" : `Send to ${picked.length}`}
-                  </button>
-                </>
-              )}
-              {sent && <p className="share-ok">{sent}</p>}
-            </>
-          )}
-        </section>
+        <SendInHooked
+          what="episodes"
+          onClose={onClose}
+          onSend={(ids, note) => sendRecommendation(ids, episode, { note, review })}
+        />
 
         <section className="share-section">
           <p className="label" style={{ margin: "0 0 4px" }}>Share anywhere</p>
@@ -236,14 +180,87 @@ export function ShareSheet({ episode, onClose }) {
   );
 }
 
-// Share a brief. On phones this opens the phone's own share menu (Messages, WhatsApp, Mail…);
-// where there isn't one (most computers), a small sheet with Copy link and a few apps.
+// "Send in Hooked": pick people you follow, add a note, send. Used for episodes and lists. `onSend(ids, note)` saves it.
+function SendInHooked({ what, onSend, onClose }) {
+  const state = useStore();
+  const [picked, setPicked] = useState([]);
+  const [note, setNote] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState("");
+  const [error, setError] = useState("");
+
+  async function send() {
+    setSending(true);
+    setError("");
+    try {
+      const people = state.following.filter((f) => picked.includes(f.id));
+      await onSend(people.map((f) => f.id), note);
+      setSent(`Sent to ${people.map((f) => `@${f.handle}`).join(", ")}.`);
+      setPicked([]);
+      setNote("");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <section className="share-section">
+      <p className="label" style={{ margin: "0 0 10px" }}>Send in {site.name}</p>
+      {!state?.user ? (
+        <p className="muted small">
+          <Link href="/login" className="u-link" onClick={onClose}>
+            Sign in
+          </Link>{" "}
+          to send to friends here.
+        </p>
+      ) : !state.following?.length ? (
+        <p className="muted small">
+          Follow friends to send them {what}.{" "}
+          <Link href="/people" className="u-link" onClick={onClose}>
+            Find friends
+          </Link>
+        </p>
+      ) : (
+        <>
+          <div className="row gap-xs wrap">
+            {state.following.map((f) => {
+              const on = picked.includes(f.id);
+              return (
+                <button key={f.id} className={`chip chip--sm ${on ? "chip--on" : ""}`} onClick={() => setPicked(on ? picked.filter((x) => x !== f.id) : [...picked, f.id])} aria-pressed={on}>
+                  @{f.handle}
+                </button>
+              );
+            })}
+          </div>
+          {picked.length > 0 && (
+            <>
+              <input className="input" style={{ marginTop: 12 }} placeholder="Add a note (optional)" spellCheck autoCorrect="on" autoCapitalize="sentences" maxLength={280} value={note} onChange={(e) => setNote(e.target.value)} />
+              <button className="btn btn--cobalt btn--shadow-sm" style={{ marginTop: 12 }} onClick={send} disabled={sending}>
+                {sending ? "Sending…" : `Send to ${picked.length}`}
+              </button>
+            </>
+          )}
+          {sent && <p className="share-ok">{sent}</p>}
+          {error && <p className="nudge small">{error}</p>}
+        </>
+      )}
+    </section>
+  );
+}
+
+// Share a brief (a list). Signed in, a sheet opens: "Send in Hooked" to people you follow (YY, 2026-11-29), then
+// "Share anywhere" (the phone's own share menu, Copy link, Messages, Email). Signed out, the phone's share menu opens
+// straight away; where there isn't one (most computers), a small sheet with Copy link and a few apps.
 // The link opens the brief for anyone, signed in or not.
 export function BriefShareButton({ title, path, count, briefId }) {
+  const state = useStore();
   const [open, setOpen] = useState(false);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const url = `${origin}${path}`;
   const text = `A podcast list for you: "${title}"${count ? `, ${count} ${count === 1 ? "episode" : "episodes"}` : ""}.`;
+  const signedIn = !!state?.user;
 
   // The phone's share menu opens straight away, so get the preview picture ready while the page is open: a phone gives
   // up on a slow one after a few seconds and shows only a small icon.
@@ -253,16 +270,18 @@ export function BriefShareButton({ title, path, count, briefId }) {
     return () => clearTimeout(t);
   }, [path]);
 
-  async function share() {
-    if (typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share({ title: `${title} · ${site.name}`, text, url });
-        recordShare({ briefId, method: "share_menu" });
-        return;
-      } catch (e) {
-        if (e?.name === "AbortError") return; // they closed the menu
-      }
+  async function nativeShare() {
+    try {
+      await navigator.share({ title: `${title} · ${site.name}`, text, url });
+      recordShare({ briefId, method: "share_menu" });
+      return true;
+    } catch (e) {
+      return e?.name === "AbortError"; // they closed the menu
     }
+  }
+
+  async function share() {
+    if (!signedIn && typeof navigator !== "undefined" && navigator.share && (await nativeShare())) return;
     setOpen(true);
   }
 
@@ -279,19 +298,24 @@ export function BriefShareButton({ title, path, count, briefId }) {
           text={text}
           subject={`A podcast list for you: ${title}`}
           onShare={(method) => recordShare({ briefId, method })}
+          onNative={signedIn ? nativeShare : null}
           onClose={() => setOpen(false)}
-        />
+        >
+          {signedIn && <SendInHooked what="lists" onClose={() => setOpen(false)} onSend={(ids, note) => sendList(ids, briefId, { note })} />}
+        </LinkSheet>
       )}
     </>
   );
 }
 
-// Copy link, Messages, Email, WhatsApp and X for a link.
-export function LinkSheet({ title, url, text, subject, note = "Anyone with the link can open it and listen. No sign-up needed.", onShare = () => {}, onClose }) {
+// Copy link, Messages, Email and WhatsApp for a link. With `children` (e.g. "Send in Hooked"), they go first and the
+// link options sit under "Share anywhere". With `onNative`, the phone's own share menu leads ("Share…").
+export function LinkSheet({ title, url, text, subject, note = "Anyone with the link can open it and listen. No sign-up needed.", onShare = () => {}, onNative = null, onClose, children }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const full = `${text}\n${url}`;
   const enc = encodeURIComponent;
+  const native = !!onNative && typeof navigator !== "undefined" && !!navigator.share;
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -326,23 +350,34 @@ export function LinkSheet({ title, url, text, subject, note = "Anyone with the l
             </svg>
           </button>
         </div>
-        <p className="muted small">{note}</p>
-        <div className="share-grid">
-          <button className="share-opt share-opt--main" onClick={copy}>
-            {copied ? "Copied ✓" : "Copy link"}
-          </button>
-          <a className="share-opt" href={`sms:?&body=${enc(full)}`} onClick={() => onShare("messages")}>
-            Messages
-          </a>
-          <a className="share-opt" href={`mailto:?subject=${enc(subject)}&body=${enc(full)}`} onClick={() => onShare("email")}>
-            Email
-          </a>
-          <a className="share-opt" href={`https://wa.me/?text=${enc(full)}`} target="_blank" rel="noopener noreferrer" onClick={() => onShare("whatsapp")}>
-            WhatsApp
-          </a>
+        {children}
+        <div className={children ? "share-section" : undefined}>
+          {children && <p className="label" style={{ margin: "0 0 4px" }}>Share anywhere</p>}
+          <p className="muted small" style={children ? { marginBottom: 12 } : undefined}>{note}</p>
+          <div className="share-grid">
+            {native && (
+              <button className="share-opt share-opt--main" onClick={onNative}>
+                Share…
+              </button>
+            )}
+            <button className={`share-opt ${native ? "" : "share-opt--main"}`} onClick={copy}>
+              {copied ? "Copied ✓" : "Copy link"}
+            </button>
+            <a className="share-opt" href={`sms:?&body=${enc(full)}`} onClick={() => onShare("messages")}>
+              Messages
+            </a>
+            <a className="share-opt" href={`mailto:?subject=${enc(subject)}&body=${enc(full)}`} onClick={() => onShare("email")}>
+              Email
+            </a>
+            {!native && (
+              <a className="share-opt" href={`https://wa.me/?text=${enc(full)}`} target="_blank" rel="noopener noreferrer" onClick={() => onShare("whatsapp")}>
+                WhatsApp
+              </a>
+            )}
+          </div>
+          <p className="share-preview">{full}</p>
+          {error && <p className="nudge small">{error}</p>}
         </div>
-        <p className="share-preview">{full}</p>
-        {error && <p className="nudge small">{error}</p>}
       </div>
     </div>
   );

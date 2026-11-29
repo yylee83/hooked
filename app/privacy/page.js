@@ -8,7 +8,7 @@ export const metadata = {
   description: "What Hooked on Pods collects, who sees it, and how to get it deleted.",
 };
 
-const UPDATED = "November 28, 2026";
+const UPDATED = "November 29, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
       <p className="legal__lead">When you use Hooked</p>
       <ul>
         <li>What you log: episodes, star ratings, reviews (&ldquo;What did you think?&rdquo;), shows you&rsquo;re hooked on and the lists you make.</li>
-        <li>What you do with other people: follows, replies, thumbs up and down, + (want to listen), and episodes you send.</li>
+        <li>What you do with other people: follows, replies, thumbs up and down, + (want to listen), and episodes and lists you send.</li>
         <li>Your Up next queue, where you stopped in each episode, and episodes you finished but haven&rsquo;t logged.</li>
         <li>Topics you follow (a person or subject), so we can tell you about new episodes about them.</li>
         <li>
@@ -113,7 +113,7 @@ export default function PrivacyPage() {
       <h2>Emails</h2>
       <p>
         We email you to sign in or reset your password, and, unless you turn them off, when someone follows you, replies,
-        sends you an episode, or gives your review a thumbs up or +. We send at most one of those an hour. There may also be a weekly roundup of what friends logged and sent you. Turn any of these off in
+        sends you an episode or a list, or gives your review a thumbs up or +. We send at most one of those an hour. There may also be a weekly roundup of what friends logged and sent you. Turn any of these off in
         the settings on My log (the gear), or with the unsubscribe link in any of them.
       </p>
 
