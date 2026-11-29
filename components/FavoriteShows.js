@@ -6,10 +6,12 @@ import Link from "next/link";
 import Art from "./Art";
 import { findHookedShow, toggleHookedShow, useStore } from "@/lib/store";
 import { useSignInFirst } from "@/lib/sign-in-first";
+import { useWelcomeNext } from "@/lib/welcome-next";
 
 export default function FavoriteShows({ popular }) {
   const state = useStore();
   const { guard } = useSignInFirst(); // signed out (someone opened this page directly): a tap opens sign-in
+  const { step } = useWelcomeNext();
   const [q, setQ] = useState("");
   const [found, setFound] = useState(null); // null: not searching
   const [busy, setBusy] = useState(false);
@@ -71,7 +73,7 @@ export default function FavoriteShows({ popular }) {
       </div>
 
       <div className="follow-few__bar">
-        <Link href="/welcome/people" className="btn btn--display btn--cobalt btn--shadow-sm">
+        <Link href={step("/welcome/people")} className="btn btn--display btn--cobalt btn--shadow-sm">
           {picked.length ? `Next · ${picked.length} picked` : "Skip for now"}
         </Link>
       </div>

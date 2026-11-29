@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { forgetInvite, rememberInvite, savedInvite } from "@/lib/invites";
+import { welcomeStart } from "@/lib/welcome-next";
 import { joinWaitlist, resendConfirmation, sendLoginLink, sendPasswordReset, signInWithPassword, signUpWithPassword, useStore, verifyEmailCode } from "@/lib/store";
 
 // Sign in with a password (default), create an account, get a one-time link, or reset a password.
@@ -60,8 +61,8 @@ export default function LoginForm({ next = "/me", linkError, startMode = "signin
     );
   }
 
-  // After a sign-up, the link in the email leads to the first welcome step.
-  const firstStep = next === "/me" ? "/welcome/shows" : next;
+  // After a sign-up, the welcome steps come first, then the page they were headed to (lib/welcome-next.js).
+  const firstStep = welcomeStart(next);
 
   async function sendAgain() {
     setBusy(true);

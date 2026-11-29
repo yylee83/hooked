@@ -8,12 +8,14 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import DiscoverPeople from "./DiscoverPeople";
 import { useStore } from "@/lib/store";
+import { useWelcomeNext } from "@/lib/welcome-next";
 
 const GOAL = 3;
 const TEAM = ["erin", "kikilululee"];
 
 export default function FollowAFew() {
   const state = useStore();
+  const { step } = useWelcomeNext();
   const following = state?.following ?? null;
   // Who you followed on this page (not counting the Hooked team).
   const [start, setStart] = useState(null);
@@ -46,7 +48,7 @@ export default function FollowAFew() {
         {done ? (
           <span />
         ) : (
-          <Link href="/welcome/about" className="follow-few__skip">
+          <Link href={step("/welcome/about")} className="follow-few__skip">
             Skip
           </Link>
         )}
@@ -58,7 +60,7 @@ export default function FollowAFew() {
           </span>
         )}
         {done || goal === 0 ? (
-          <Link href="/welcome/about" className="btn btn--display btn--cobalt btn--shadow-sm">
+          <Link href={step("/welcome/about")} className="btn btn--display btn--cobalt btn--shadow-sm">
             Next
           </Link>
         ) : (

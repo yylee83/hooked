@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveSignupAnswers } from "@/lib/store";
+import { useWelcomeNext } from "@/lib/welcome-next";
 
 const SOURCES = [
   ["friend", "A friend"],
@@ -20,6 +21,7 @@ const SOURCES = [
 
 export default function QuickQuestions() {
   const router = useRouter();
+  const { next } = useWelcomeNext();
   const [heard, setHeard] = useState("");
   const [other, setOther] = useState("");
   const [typed, setTyped] = useState("");
@@ -47,9 +49,9 @@ export default function QuickQuestions() {
     try {
       // Skipping still records the age check from sign-up.
       await saveSignupAnswers(skip ? {} : { heardFrom: heard, heardOther: other, place: place?.place, country: place?.country });
-      router.push("/");
+      router.push(next);
     } catch (e) {
-      if (skip) return router.push("/");
+      if (skip) return router.push(next);
       setError(e.message);
       setBusy(false);
     }

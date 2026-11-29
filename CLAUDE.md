@@ -174,7 +174,9 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   (pick favorite shows: saved as hooked shows; search through `/api/shows`, `components/FavoriteShows.js`) →
   `/welcome/people` (Follow a few people) → `/welcome/about` (how you heard about Hooked; city picked from suggestions as you type, `/api/places` over
   `lib/places-data.json`, built by `scripts/make-places.mjs` from GeoNames, CC BY 4.0;
-  `components/QuickQuestions.js`) → Home. Answers are private, in `signup_answers` (own row only; the team reads it in Supabase).
+  `components/QuickQuestions.js`) → Home. Every sign-up goes through these steps, whichever Sign in button it started
+  from (YY, 2026-11-29); the page they were headed to rides along as `?next=` and they land there at the end
+  (`lib/welcome-next.js`). Answers are private, in `signup_answers` (own row only; the team reads it in Supabase).
 - **Buttons on episodes** (`components/Social.js`): `LogButton` ("Log it", or your stars / "✓ Logged"), `QueueButton`
   ("+ Up next"), `HookShowButton`; on episode pages also `AddToBriefButton` ("+ Brief", `components/AddToBrief.js`: add to one
   of your briefs or start a draft; helpers in `lib/briefs-client.js`). Done states are yellow (`btn--butter`). `SignInButton` (`components/Account.js`)
