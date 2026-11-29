@@ -90,6 +90,7 @@ export default function PrivacyPage() {
           make Hooked better, for example which episodes people finish and which searches find nothing.
         </li>
         <li>Your email address, sign-up answers, share taps and minutes in the app.</li>
+        <li>Which For You picks you were shown, and the shows you marked &ldquo;Not for me&rdquo;.</li>
         <li>Reports. The person you report isn&rsquo;t told who reported them.</li>
       </ul>
       <p>
@@ -100,6 +101,11 @@ export default function PrivacyPage() {
       <h2>How we use it</h2>
       <ul>
         <li>To run Hooked: your log, your feed, suggestions of people to follow and episodes you might like.</li>
+        <li>
+          To pick episodes for you (For You) and fill in your Wrapped. Everything you do, including your private listening,
+          shapes only your own picks. Matching you with people of similar taste uses public logs only. This all happens
+          in our own database: no outside company or AI reads your activity for it.
+        </li>
         <li>To show trending episodes and conversations (we use totals, not who did what).</li>
         <li>To send you sign-in emails and notification emails (see below).</li>
         <li>To understand what&rsquo;s working and improve Hooked.</li>

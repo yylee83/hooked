@@ -9,6 +9,7 @@ import { showHref } from "@/lib/addresses";
 import { findHookedShow, showKey } from "@/lib/store";
 import { listenedHours, useMyListening, useMyTalk } from "@/lib/my-listening";
 import { logHref } from "@/lib/addresses";
+import { useMyTaste } from "@/lib/taste";
 
 // Checked for colorblind separation; each slice also has an outline and a labeled legend row.
 const COLORS = ["#2340FF", "#F0559F", "#D9A900", "#11957A", "#E8622E", "#7C4DFF"];
@@ -153,6 +154,55 @@ function reviewerStyle(logs, talk) {
   return ["The steady reviewer", "A rating here, a hook there."];
 }
 
+// "Your taste": what the taste profile (lib/taste.js) says about you, only the lines with enough behind them
+// (YY, 2026-11-29). No taste twin for now: too few people on Hooked yet (YY).
+function tasteLinesOf(taste, listening) {
+  if (!taste) return null;
+  const w = taste.wrapped || {};
+  const out = { lines: [] };
+  // One line on your habits: how long you like them and when you listen (topics are already shown above).
+  const bits = [];
+  if (taste.typical_length > 0) {
+    const m = taste.typical_length / 60;
+    bits.push(m <= 25 ? "Short episodes" : m < 45 ? "Episodes under an hour" : m < 75 ? "Hour-long episodes" : "Long episodes");
+  }
+  if (listening?.seconds >= MIN_LISTEN) {
+    const when = { Mornings: "in the morning", Afternoons: "in the afternoon", Evenings: "in the evening", "Late nights": "late at night" };
+    bits.push(when[topTime(listening.hours || [])]);
+  }
+  if (bits.length) out.summary = bits.join(", ") + ".";
+  // Explorer or regular, over the last 30 days (an hour or more of listening).
+  if (w.recent_seconds >= 3600) {
+    const pct = Math.round((100 * (w.new_show_seconds || 0)) / w.recent_seconds);
+    out.kind =
+      pct >= 35
+        ? ["The explorer", `${pct}% of your listening this month went to shows new to you.`]
+        : pct <= 15
+        ? ["The regular", `You stick with what you love: ${pct}% of this month went to new shows.`]
+        : ["A bit of both", `${pct}% of this month went to shows new to you, the rest to old favorites.`];
+  }
+  if (w.started >= 5) out.lines.push(`You finish ${Math.round((10 * w.finished) / w.started)} in 10 episodes you start`);
+  if (w.vs?.n >= 3) {
+    const d = Number(w.vs.mine) - Number(w.vs.theirs);
+    out.lines.push(
+      Math.abs(d) < 0.3
+        ? "Your stars match everyone else's on the same episodes"
+        : `You rate ${Math.abs(d).toFixed(1)}★ ${d > 0 ? "higher" : "lower"} than others who heard the same episodes`
+    );
+  }
+  out.regulars = (w.regulars || []).map((r) => ({
+    ...r,
+    line:
+      r.lag_hours != null && r.lag_hours <= 36
+        ? "usually within a day of a new one"
+        : r.lag_hours != null && r.lag_hours <= 24 * 7
+        ? `usually within ${Math.max(2, Math.round(r.lag_hours / 24))} days`
+        : `${r.weeks} different weeks`,
+  }));
+  const any = out.summary || out.kind || out.lines.length || out.regulars.length;
+  return any ? out : null;
+}
+
 // Your most common rating, e.g. 4★.
 function goToRating(logs) {
   const c = {};
@@ -166,6 +216,7 @@ export default function Wrapped({ logs, hooked = {}, userId = null }) {
   const [active, setActive] = useState(null);
   const listening = useMyListening(userId);
   const talk = useMyTalk(userId);
+  const taste = useMyTaste(userId);
   const fromListening = Boolean(listening && listening.seconds >= MIN_LISTEN);
   // Our show id, or the Podcast Index number for older logs saved on this device.
   const ids = useMemo(
@@ -279,6 +330,7 @@ export default function Wrapped({ logs, hooked = {}, userId = null }) {
   // People, not taps: one friend adding three of your reviews counts once (Erin, 2026-11-24).
   if (talk?.adds) talkLines.push(`${talk.adds} ${talk.adds === 1 ? "person wants" : "people want"} to listen because of your reviews`);
   const facts = fromListening ? factsOf(listening) : [];
+  const yours = tasteLinesOf(taste, listening);
 
   return (
     <section className="wrapped" aria-labelledby="wrapped-title">
@@ -369,6 +421,43 @@ export default function Wrapped({ logs, hooked = {}, userId = null }) {
               <li key={t}>{t}</li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {yours && (
+        <div className="wrapped__section">
+          <p className="mono small">Your taste</p>
+          {yours.summary && <p className="wrapped__style">{yours.summary}</p>}
+          {yours.kind && (
+            <p className="small">
+              <b>{yours.kind[0]}.</b> <span className="muted">{yours.kind[1]}</span>
+            </p>
+          )}
+          {yours.regulars.length > 0 && (
+            <>
+              <p className="small wrapped__taste-sub">Shows you never miss</p>
+              <ol className="wrapped__shows">
+                {yours.regulars.map((s) => (
+                  <li key={s.id}>
+                    <Art src={s.image} title={s.title} size={40} radius={10} showRef={s.id} feedId={s.podcastindex_id} />
+                    <span className="grow min0">
+                      <Link href={showHref(s.id, s.podcastindex_id)} className="wrapped__show-name" style={{ display: "block" }}>
+                        {s.title}
+                      </Link>
+                      <span className="muted small">{s.line}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          {yours.lines.length > 0 && (
+            <ul className="wrapped__facts">
+              {yours.lines.map((f) => (
+                <li key={f} className="small">{f}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
