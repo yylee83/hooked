@@ -173,7 +173,10 @@ li + li > .results__row { border-top: 0; }
 /* ---------- show page ---------- */
 .show__hero { display: flex; gap: 20px; align-items: flex-end; margin: 18px 0 18px; }
 .show__title { font-size: clamp(30px, 8vw, 40px); }
-.show__desc { color: var(--muted); margin: 14px 0 18px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.show-desc { margin: 14px 0 18px; }
+.show__desc { color: var(--muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.show__desc.is-open { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.show-desc__more { display: inline-block; margin-top: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .back { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; font-size: 20px; }
 
 .eps__row { padding: 18px 0; border-top: var(--line); }

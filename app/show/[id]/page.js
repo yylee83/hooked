@@ -11,6 +11,7 @@ import { REF, loadShow, ownShowEpisodes, showRefFor, withRefs } from "@/lib/cata
 import { episodeHref, withQuery } from "@/lib/addresses";
 import { minutes, plural, shortDate } from "@/lib/format";
 import ShowRatings from "@/components/ShowRatings";
+import ShowDescription from "@/components/ShowDescription";
 import { showStats } from "@/lib/supabase/public";
 import JsonLd from "@/components/JsonLd";
 import { showData } from "@/lib/structured-data";
@@ -92,7 +93,7 @@ export default async function ShowPage({ params, searchParams }) {
       <p className="mono small" style={{ marginTop: 10 }}>
         {[s.episodeCount ? plural(s.episodeCount, "episode") : null, ...categories].filter(Boolean).join(" · ")}
       </p>
-      {s.description && <p className="show__desc">{plainText(s.description)}</p>}
+      {s.description && <ShowDescription text={plainText(s.description)} />}
       <JsonLd data={showData({ show: s, path: `/show/${s.ref || s.id}`, image: artOf(s), stats: community })} />
 
       <ShowRatings show={{ showRef: s.ref, feedId: s.id }} community={community} />
