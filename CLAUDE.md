@@ -240,13 +240,13 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   test `node scripts/check-team-stats.mjs`.
 - **Taste profile: For You and Wrapped (YY, 2026-11-29)**: one private profile per person, `my_taste` in the database
   (`lib/taste.js`), scoring shows from everything they do (finishing beats stars; points halve every 60 days). For You
-  (`components/ForYou.js`, `/api/for-you`) gathers picks from loved shows and "fans of your shows also
-  loved" (**public logs only**, Erin's 2026-11-11 rule; never anyone else's private listening), friends and
-  topics; scores them, mixes (one per show, at most 3 per source, always one new show) and leans toward the sources
+  (`components/ForYou.js`, `/api/for-you`) gathers picks from loved shows, friends and topics; scores them, mixes (one per show, at most 3 per source, always one new show) and leans toward the sources
   each person actually plays (`pick_events`, recorded by `record_picks`; private like listening history). "Not for
   me" hides a show for 90 days (`not_for_me`). Wrapped's "Your taste": habits line, explorer or regular, shows you never
   miss, finish rate, stars vs everyone. No outside AI reads activity for this. **Taste twins
-  are off for now** (YY, 2026-11-29: too few users): `my_taste` still works them out, but nothing shows them. Plan: Claude Doc "Hooked:
+  and "fans of your shows also loved" are off for now** (YY, 2026-11-29: ~13 users is too few): `my_taste` still works
+  them out from **public logs only** (Erin's 2026-11-11 rule), but nothing shows them; `components/ForYou.js` just
+  doesn't send them to `/api/for-you`. Plan: Claude Doc "Hooked:
   smarter Wrapped and For You". Migration `20261129220000_taste_profile.sql`, test `node scripts/check-taste.mjs`.
 - **Shares (team only, 2026-11-22)**: each tap on "Share anywhere" for an episode or brief (share menu, Copy link, Messages,
   Email, WhatsApp, X; a closed share menu doesn't count) is saved in `share_events` through `record_share` (`recordShare` in
