@@ -8,6 +8,7 @@ import { Avatar } from "./Friends";
 import { useStore } from "@/lib/store";
 import { useRefreshTick } from "@/lib/home-refresh";
 import { episodeHref } from "@/lib/addresses";
+import { listNote } from "@/lib/list-notes";
 import { fetchNotifications, markAllRead, timeAgo, REACTION_WORDS } from "@/lib/social";
 import { useUnread, badgeText } from "@/lib/unread";
 
@@ -95,6 +96,10 @@ function describe(n, myHandle) {
       return { text: <><b>{who}</b> followed you</>, href: `/u/${n.actor?.handle || ""}` };
     case "rec":
       return { text: <><b>{who}</b> sent you {ep}</>, quote: n.body, href: `${page}?from=${encodeURIComponent(n.actor?.handle || "")}` };
+    case "list": {
+      const l = listNote(n);
+      return { text: <><b>{who}</b> sent you the list “{l.title}”</>, quote: n.body, href: l.href };
+    }
     case "comment":
       return { text: <><b>{who}</b> replied to your log of {ep}</>, quote: n.body, href: thread(myHandle) };
     case "reply":
@@ -146,7 +151,7 @@ export function NotificationList() {
     return (
       <div className="card friends-cta">
         <p className="display h-md" style={{ margin: 0 }}>All quiet.</p>
-        <p style={{ margin: "8px 0 16px" }}>When friends follow you, send you episodes, mention you, or reply to your logs, it shows up here.</p>
+        <p style={{ margin: "8px 0 16px" }}>When friends follow you, send you episodes or lists, mention you, or reply to your logs, it shows up here.</p>
         <Link href="/people" className="btn btn--cobalt btn--shadow-sm">
           Find friends
         </Link>

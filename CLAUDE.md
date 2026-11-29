@@ -253,6 +253,13 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   (`components/Mentions.js`). The database notifies up to 5 people per reply ('mention' notifications, in
   `notify_comment`; a mentioned person isn't also sent "also replied"; blocks drop it), and they're emailed like replies.
   Not in reviews themselves. Migration `20261126180000_reply_mentions.sql`, test `node scripts/check-mentions.mjs`.
+- **Sending lists (YY, 2026-11-29)**: signed in, a list's Share button opens a sheet with "Send in Hooked" (people you
+  follow + an optional note, the same `SendInHooked` block as the episode Share sheet) above "Share anywhere" (Share…,
+  Copy link, Messages, Email); signed out it opens the phone's share menu as before (`BriefShareButton`,
+  `components/Share.js`; `sendList` in `lib/store.js`). Saved in `brief_sends` (private to the two people; a listener's
+  list by `brief_id`, a built-in one by `brief_slug`; drafts refused, `HKL01`; clean words and blocks as for episode
+  sends), which makes a 'list' notification (`notifications.brief_id` / `brief_slug`, `lib/list-notes.js`), emailed like
+  sends. Migration `20261129180000_list_sends.sql`, test `node scripts/check-list-sends.mjs`.
 - **Notification emails (YY, 2026-11-24)**: `lib/notify-email.js`. Follows, replies, sends, thumbs up and + (not
   thumbs down) are emailed, at most one email an hour per person, bundled; never something already read, nothing older
   than 3 days. The app pings `/api/notify-email` right after the action (`lib/notify-ping.js`), and a daily catch-up
