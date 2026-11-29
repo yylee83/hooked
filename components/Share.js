@@ -180,20 +180,39 @@ export function ShareSheet({ episode, onClose }) {
   );
 }
 
-// "Send in Hooked": pick people you follow, add a note, send. Used for episodes and lists. `onSend(ids, note)` saves it.
+// "Send in Hooked": a "To:" box like Messages. Type a name to find people you follow (a few show when you tap in);
+// picked people sit in the box as small pills with ×. Then a note and Send. Used for episodes and lists.
+// `onSend(ids, note)` saves it. (YY, 2026-11-29: a pill for everyone you follow got overwhelming.)
 function SendInHooked({ what, onSend, onClose }) {
   const state = useStore();
   const [picked, setPicked] = useState([]);
+  const [query, setQuery] = useState("");
+  const [focused, setFocused] = useState(false);
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState("");
   const [error, setError] = useState("");
 
+  const following = state?.following || [];
+  const people = picked.map((id) => following.find((f) => f.id === id)).filter(Boolean);
+  const q = query.trim().replace(/^@/, "").toLowerCase();
+  const matches = following
+    .filter((f) => !picked.includes(f.id))
+    .filter((f) => !q || f.handle.toLowerCase().includes(q) || (f.display_name || "").toLowerCase().includes(q))
+    .sort((x, y) => (q ? Number(!x.handle.toLowerCase().startsWith(q)) - Number(!y.handle.toLowerCase().startsWith(q)) : 0))
+    .slice(0, q ? 6 : 4);
+  const showList = (focused || q) && matches.length > 0;
+
+  function add(f) {
+    setPicked([...picked, f.id]);
+    setQuery("");
+    setSent("");
+  }
+
   async function send() {
     setSending(true);
     setError("");
     try {
-      const people = state.following.filter((f) => picked.includes(f.id));
       await onSend(people.map((f) => f.id), note);
       setSent(`Sent to ${people.map((f) => `@${f.handle}`).join(", ")}.`);
       setPicked([]);
@@ -215,7 +234,7 @@ function SendInHooked({ what, onSend, onClose }) {
           </Link>{" "}
           to send to friends here.
         </p>
-      ) : !state.following?.length ? (
+      ) : !following.length ? (
         <p className="muted small">
           Follow friends to send them {what}.{" "}
           <Link href="/people" className="u-link" onClick={onClose}>
@@ -224,21 +243,55 @@ function SendInHooked({ what, onSend, onClose }) {
         </p>
       ) : (
         <>
-          <div className="row gap-xs wrap">
-            {state.following.map((f) => {
-              const on = picked.includes(f.id);
-              return (
-                <button key={f.id} className={`chip chip--sm ${on ? "chip--on" : ""}`} onClick={() => setPicked(on ? picked.filter((x) => x !== f.id) : [...picked, f.id])} aria-pressed={on}>
-                  @{f.handle}
+          <label className="send-to">
+            <span className="send-to__label">To:</span>
+            {people.map((f) => (
+              <span key={f.id} className="send-to__pill">
+                @{f.handle}
+                <button type="button" aria-label={`Remove @${f.handle}`} onClick={() => setPicked(picked.filter((x) => x !== f.id))}>
+                  ×
                 </button>
-              );
-            })}
-          </div>
-          {picked.length > 0 && (
+              </span>
+            ))}
+            <input
+              className="send-to__input"
+              placeholder={people.length ? "" : "Type a name"}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && matches[0]) {
+                  e.preventDefault();
+                  add(matches[0]);
+                } else if (e.key === "Backspace" && !query && picked.length) {
+                  setPicked(picked.slice(0, -1));
+                }
+              }}
+            />
+          </label>
+          {showList && (
+            <ul className="send-to__list">
+              {matches.map((f) => (
+                <li key={f.id}>
+                  {/* onMouseDown keeps the box focused, so you can pick several in a row */}
+                  <button type="button" className="send-to__row" onMouseDown={(e) => e.preventDefault()} onClick={() => add(f)}>
+                    <b>@{f.handle}</b>
+                    {f.display_name && <span className="muted"> {f.display_name}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {focused && q && !matches.length && <p className="muted small" style={{ marginTop: 8 }}>No one you follow matches “{query.trim()}”.</p>}
+          {people.length > 0 && (
             <>
               <input className="input" style={{ marginTop: 12 }} placeholder="Add a note (optional)" spellCheck autoCorrect="on" autoCapitalize="sentences" maxLength={280} value={note} onChange={(e) => setNote(e.target.value)} />
               <button className="btn btn--cobalt btn--shadow-sm" style={{ marginTop: 12 }} onClick={send} disabled={sending}>
-                {sending ? "Sending…" : `Send to ${picked.length}`}
+                {sending ? "Sending…" : `Send to ${people.length}`}
               </button>
             </>
           )}
