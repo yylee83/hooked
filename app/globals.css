@@ -839,10 +839,10 @@ body:has(.player-tab) .briefbar { bottom: calc(150px + env(safe-area-inset-botto
 .featured-talk__label { margin: 4px 0 14px; }
 /* A list (Erin, 2026-11-21): one row per conversation, divided by thin lines. */
 .featured-talk__row { display: flex; flex-direction: column; }
-/* More than 4 conversations: the list scrolls inside a box (about 500px, so a cut-off card shows there is more), with a fade at the bottom
+/* More than 5 conversations: the list scrolls inside a box (about 720px; YY made it longer 2026-11-29, it was 500px, so a cut-off card shows there is more), with a fade at the bottom
    that hints at more and goes away at the end. */
 .featured-talk__row--scroll {
-  max-height: 500px; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
+  max-height: 720px; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
   -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent);
 }
 .featured-talk__row--scroll.is-end { -webkit-mask-image: none; mask-image: none; }
@@ -856,6 +856,8 @@ body:has(.player-tab) .briefbar { bottom: calc(150px + env(safe-area-inset-botto
 .featured-talk__name { display: flex; gap: 5px; align-items: baseline; min-width: 0; overflow: hidden; white-space: nowrap; }
 .featured-talk__name b { overflow: hidden; text-overflow: ellipsis; }
 .featured-talk__handle { color: var(--muted); }
+/* When the review was written ("· 2d", then "Nov 14" after a week), small and grey like the friends feed (YY, 2026-11-29). */
+.featured-talk__when { flex: none; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .featured-talk__reply { font-size: 13px; line-height: 1.3; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .featured-talk__reply b { font-weight: 700; }
 .featured-talk__ep { display: flex; gap: 8px; align-items: center; }
