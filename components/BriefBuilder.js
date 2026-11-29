@@ -17,6 +17,9 @@ const DRAFT = "hooked:brief-draft";
 const COLORS = ["cobalt", "bubblegum", "butter"];
 
 const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+// A pasted link in the topic box is an episode to add, never a topic or a title (2026-11-29: a list went live titled
+// "Https://Podcasts.Apple.Com/…" after its Apple link was pasted into the topic box).
+const isLink = (s = "") => /^\s*(https?:\/\/|www\.)|podcasts\.apple\.com|open\.spotify\.com/i.test(s);
 // One key per episode: the Podcast Index number when it has one (so the same episode found by search
 // and by a pasted link match), otherwise our own id (shows read from their own feed).
 const itemKey = (x) => (x.episodeId != null ? `p${x.episodeId}` : x.episodeRef ? `r${x.episodeRef}` : `t${x.episode}`);
@@ -108,7 +111,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
   async function find(e, forceMode, forceTopic) {
     e?.preventDefault();
     const m = forceMode || mode;
-    const t = (forceTopic || topic).trim();
+    const t = (forceTopic || topic).trim().slice(0, 80);
     if (forceMode) setMode(forceMode);
     setLoading(true);
     setError("");
@@ -130,7 +133,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
   // The brief plays in the order you picked (and can reorder).
   const chosen = useMemo(() => picked.map((k) => pool[k]).filter(Boolean), [picked, pool]);
   const briefMode = result?.mode || mode;
-  const briefTopic = result?.topic || topic.trim() || chosen[0]?.show || "";
+  const briefTopic = result?.topic || (isLink(topic) ? "" : topic.trim()) || chosen[0]?.show || "";
 
   // Move the episode at position `from` to position `to` (by drag, or one step with the arrows).
   function move(from, to) {
@@ -180,6 +183,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
   }
 
   // Add one episode by pasting its Apple Podcasts or Spotify link. It goes straight into the brief.
+  // (A link pasted into the topic box is added the same way: see submitTopic.)
   const [link, setLink] = useState("");
   const [adding, setAdding] = useState(false);
   const [linkMsg, setLinkMsg] = useState("");
@@ -190,7 +194,8 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
     setAdding(true);
     setLinkMsg("");
     try {
-      const t = (result?.topic || topic).trim();
+      const typed = (result?.topic || topic).trim();
+      const t = isLink(typed) ? "" : typed;
       const res = await fetch(`/api/briefs/add?${new URLSearchParams({ url, topic: t, mode: briefMode })}`);
       const data = await res.json();
       if (!res.ok || !data.item) throw new Error(data.error || "We couldn't find that episode.");
@@ -205,6 +210,15 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
       setLinkMsg(err.message);
     }
     setAdding(false);
+  }
+
+  // The topic box: a pasted link adds that episode (and clears the box) instead of searching for the link.
+  function submitTopic(e) {
+    if (!isLink(topic)) return find(e);
+    e?.preventDefault();
+    const url = topic.trim();
+    setTopic("");
+    addLink(null, url);
   }
 
   // The brief as it's saved. Our ids go with each item; the database fills them in from Podcast Index numbers.
@@ -311,7 +325,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
         Pick a topic. We'll find episodes about it, and you choose the ones that make your list.
       </p>
 
-      <form onSubmit={find} className="stack" style={{ marginTop: 22 }}>
+      <form onSubmit={submitTopic} className="stack" style={{ marginTop: 22 }}>
         <input
           className="input"
           placeholder="A person or topic, like Kara Swisher"
@@ -319,7 +333,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
           onChange={(e) => setTopic(e.target.value)}
           required
           minLength={2}
-          maxLength={80}
+          maxLength={600} // room for a pasted link; topics are cut to 80 in find()
         />
         <button className="btn btn--cobalt btn--shadow-sm" disabled={loading || topic.trim().length < 2}>
           {loading ? (mode === "clips" ? "Reading transcripts…" : "Finding episodes…") : "Find episodes"}
