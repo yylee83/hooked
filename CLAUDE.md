@@ -254,7 +254,8 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   `notify_comment`; a mentioned person isn't also sent "also replied"; blocks drop it), and they're emailed like replies.
   Not in reviews themselves. Migration `20261126180000_reply_mentions.sql`, test `node scripts/check-mentions.mjs`.
 - **Sending lists (YY, 2026-11-29)**: signed in, a list's Share button opens a sheet with "Send in Hooked" (people you
-  follow + an optional note, the same `SendInHooked` block as the episode Share sheet) above "Share anywhere" (Share…,
+  follow + an optional note, the same `SendInHooked` block as the episode Share sheet: a "To:" box like Messages, type a
+  name for suggestions, picked people as pills with ×; YY, 2026-11-29: a pill per person got overwhelming) above "Share anywhere" (Share…,
   Copy link, Messages, Email); signed out it opens the phone's share menu as before (`BriefShareButton`,
   `components/Share.js`; `sendList` in `lib/store.js`). Saved in `brief_sends` (private to the two people; a listener's
   list by `brief_id`, a built-in one by `brief_slug`; drafts refused, `HKL01`; clean words and blocks as for episode
