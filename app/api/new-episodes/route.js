@@ -1,8 +1,8 @@
 // "New from your shows" on Home (components/NewEpisodes.js).
-// POST { shows: [our ids or Podcast Index numbers], logged: [episode ids] }. `shows` are yours, most important first:
+// POST { shows: [our ids or Podcast Index numbers], logged: [episode ids to leave out: logged or started] }. `shows` are yours, most important first:
 // hooked, then rated 4+ stars, then played in Hooked's player (YY, 2026-11-22).
 //   - with shows: up to 2 of the newest episodes from each (up to 20 shows), the 12 newest overall, skipping episodes
-//     you've logged. Asked fresh, and the top of each show's own feed is read too (lib/catalog.js `feedNewest`), so an
+//     you've logged or started. Asked fresh, and the top of each show's own feed is read too (lib/catalog.js `feedNewest`), so an
 //     episode that just came out shows up before Podcast Index lists it.
 //   - without (signed out, or nothing hooked, rated or played yet): the newest episode of each popular show on Hooked.
 // Spotify-only episodes can't play here, so only episodes with audio are returned.

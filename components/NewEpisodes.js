@@ -1,5 +1,5 @@
 "use client";
-// Home: "New from your shows" (was "...from shows you listen to" until 2026-11-28), a swipe row of small cards with play and + Up next icons. "Shows you
+// Home: "New from your shows", leaving out episodes you've logged or started (Erin, 2026-11-30) (was "...from shows you listen to" until 2026-11-28), a swipe row of small cards with play and + Up next icons. "Shows you
 // listen to" (YY, 2026-11-22): shows you've hooked, shows with an episode you rated 4+ stars, and shows you've played at
 // least 5 minutes of in Hooked's player (lib/my-listening.js, signed in only), in that order.
 // Signed out, or with none of those, the row is left out (YY, 2026-11-22: "popular on Hooked" repeated Trending
@@ -9,13 +9,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Art from "./Art";
-import { PlayButton } from "./Player";
+import { PlayButton, usePlayer } from "./Player";
 import { QueueButton } from "./Social";
 import { hookedShows, useStore } from "@/lib/store";
 import { episodeHref } from "@/lib/addresses";
 import { shortDate } from "@/lib/format";
 import { useMyListening } from "@/lib/my-listening";
 import { useRefreshTick } from "@/lib/home-refresh";
+import { allSpots } from "@/lib/progress";
+import { allFinished } from "@/lib/finished";
+import { isListened, listenedKeys } from "@/lib/new-eps-skip";
 
 const SAVED = "hooked:new-eps";
 const LOVED = 4; // stars: a rating this high counts the show as one you listen to
@@ -73,8 +76,11 @@ export default function NewEpisodes() {
   // Signed in, wait for your listening totals so the row is asked for once, with all your shows.
   const ready = state && !(state.user && listening === undefined);
   const shows = ready && state.user ? yourShows(state, listening) : [];
-  const logged = state ? state.logs.map((l) => String(l.ref || l.id || "")).filter(Boolean) : [];
+  // Episodes you've logged or started are left out (lib/new-eps-skip.js); the server skips them too, so the row fills
+  // up with others. The one playing now is hidden here only, so pressing Play doesn't ask for a new row.
+  const logged = state ? listenedKeys({ logs: state.logs, spots: allSpots(), finished: allFinished() }) : [];
   const key = shows.length ? JSON.stringify({ shows, logged }) : "";
+  const playingNow = usePlayer()?.current;
 
   // Read after the first render (the server has no saved row), so the page the server sent and this one match.
   useEffect(() => setSaved(readSaved()), []);
@@ -101,7 +107,8 @@ export default function NewEpisodes() {
   // Only for signed-in people with shows of their own. Before the account loads, only a saved row of theirs shows.
   if (ready ? !shows.length : usable?.mode !== "hooked") return null;
 
-  const episodes = shown?.episodes || [];
+  const skip = new Set([...logged, ...listenedKeys({ current: playingNow })]);
+  const episodes = (shown?.episodes || []).filter((ep) => !isListened(skip, ep));
 
   return (
     <section className="new-eps">
