@@ -1,6 +1,6 @@
 "use client";
 // "Not interested" on Home's episode cards (YY, 2026-11-30; a listener asked for Spotify's thumbs down).
-// A small grey thumbs down at the end of the show name hides the episode in one tap (YY: no "…" menu first). The card
+// A small grey X after the play and + buttons hides the episode in one tap (YY: no "…" menu first; an X, not a thumbs down). The card
 // then turns into "Got it" with Undo and "Hide the whole show" (the same "Not for me" as For You). Signed in only.
 // lib/not-interested.js.
 import { useState } from "react";
@@ -35,11 +35,10 @@ export function NotInterestedButton({ uid, episode, onHide }) {
         if (ok) onHide?.({ ref: ep.ref, showRef: ep.showRef });
       }}
       aria-label={`Not interested in ${episode.title || "this episode"}`}
-      title="Not interested"
+      title="Remove"
     >
-      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17 14V3" />
-        <path d="M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-2.8a2 2 0 0 0-1.8 1.1L12 22a3 3 0 0 1-3-3.9Z" />
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
       </svg>
     </button>
   );
