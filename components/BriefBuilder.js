@@ -126,7 +126,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
       setResult(data);
       lastSearch.current = data;
       setShowAll(false);
-      if (!titleTouched) setTitle(titleCase(t));
+      // The name box is at the top now and stays as you typed it; an unnamed list is saved under its search (briefRow).
     } catch (err) {
       setError(err.message);
     } finally {
@@ -353,13 +353,36 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
         {isPublished ? "Edit list" : editing?.draft ? "Your draft" : "New list"}
       </h1>
       <p className="muted" style={{ fontSize: 19 }}>
-        Search a show, person or topic, then tick the episodes you want.
+        Name it, then add episodes from any show, person or topic.
       </p>
 
-      <form onSubmit={submitTopic} className="stack" style={{ marginTop: 22 }}>
+      {/* The name comes first (YY, 2026-11-30): people know what the list is before they know what's in it. */}
+      <label className="mono small brief-step" htmlFor="brief-title">
+        Name
+      </label>
+      <input
+        id="brief-title"
+        className="input"
+        placeholder="Like Kid-friendly pods"
+        spellCheck
+        autoCorrect="on"
+        autoCapitalize="sentences"
+        value={title}
+        onChange={(e) => {
+          setTitle(e.target.value);
+          setTitleTouched(!!e.target.value.trim());
+        }}
+        maxLength={80}
+      />
+
+      <label className="mono small brief-step" htmlFor="brief-search">
+        Add episodes
+      </label>
+      <form onSubmit={submitTopic} className="stack">
         <input
+          id="brief-search"
           className="input"
-          placeholder="A show, person or topic"
+          placeholder="Search a show, person or topic"
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
           required
@@ -371,7 +394,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
         </button>
       </form>
 
-      <form className="paste" onSubmit={addLink} style={{ marginTop: 18 }}>
+      <form className="paste" onSubmit={addLink} style={{ marginTop: 14 }}>
         <label className="mono small paste__label" htmlFor="brief-link">
           Or paste an Apple Podcasts or Spotify link (an episode or a show)
         </label>
@@ -512,7 +535,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
 
       {chosen.length > 0 && (
         <section id="your-brief" className="card stack" style={{ marginTop: 26, scrollMarginTop: 20 }}>
-          <h2 className="label" style={{ margin: 0 }}>Your list</h2>
+          <h2 className="label" style={{ margin: 0 }}>{title.trim() || "Your list"}</h2>
           {isDraft && (
             <p className="mono small muted" style={{ margin: 0 }} role="status">
               {draftSaved === "failed" ? "Couldn't save the draft just now." : "Draft · saved as you go · only you can see it"}
@@ -522,19 +545,6 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
             {chosen.length} {chosen.length === 1 ? "episode" : "episodes"} · {briefMode === "clips" ? clock(total) : minutes(total)} total
           </p>
           <BriefOrder items={chosen} keyOf={itemKey} onMove={move} onRemove={toggle} />
-          <input
-            className="input"
-            placeholder="Title"
-            spellCheck
-            autoCorrect="on"
-            autoCapitalize="sentences"
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              setTitleTouched(true);
-            }}
-            maxLength={80}
-          />
           <textarea
             className="input textarea"
             rows={3}

@@ -353,6 +353,7 @@ li:last-child > .brief-show { border-bottom: var(--line); }
 .brief-show__title { display: block; font-weight: 700; font-size: 16px; line-height: 1.2; }
 .brief-show__by { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brief-show__go { flex: none; color: var(--cobalt); }
+.brief-step { display: block; margin: 22px 0 8px; color: var(--muted); }
 .brief-back { display: block; margin: 22px 0 4px; font-weight: 700; color: var(--cobalt); }
 .brief-showhead { display: flex; gap: 12px; align-items: center; margin: 14px 0 10px; }
 .brief-showhead__title { display: block; font-weight: 800; font-size: 19px; line-height: 1.2; }
