@@ -363,8 +363,6 @@ body:has(.mini) .briefbar { bottom: calc(260px + env(safe-area-inset-bottom)); }
 .news-x__acts .btn { gap: 6px; }
 .news-x__note { margin: 0; }
 .search-follow { margin: 10px 0 2px; }
-.credits-source { margin: 6px 0 0; }
-.credits-source a { color: inherit; text-decoration: underline; }
 .follow-topic { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .follow-topic__note { flex-basis: 100%; }
 .followed-topics { margin: -6px 0 18px; }
