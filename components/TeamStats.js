@@ -69,22 +69,45 @@ function Tile({ label, value, note }) {
   );
 }
 
+// Round gridlines for the Y axis: 0, then 3 or 4 even steps (1, 2 or 5 × 10ⁿ) up to just past the busiest day.
+function yTicks(max) {
+  if (max <= 0) return [0, 1];
+  const raw = max / 3;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = Math.max(1, [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw));
+  const ticks = [];
+  for (let v = 0; ticks[ticks.length - 1] === undefined || ticks[ticks.length - 1] < max; v += step) ticks.push(v);
+  return ticks;
+}
+const short = (v) => (v >= 10000 ? `${n(Math.round(v / 1000))}k` : v >= 1000 ? `${(v / 1000).toFixed(1).replace(/\.0$/, "")}k` : n(v));
+
 function DayChart({ daily, series }) {
-  const max = Math.max(1, ...daily.map((d) => d[series.key] || 0));
+  const max = Math.max(0, ...daily.map((d) => d[series.key] || 0));
+  const ticks = yTicks(max);
+  const top = ticks[ticks.length - 1];
   const fmt = (day) => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const total = daily.reduce((s, d) => s + (d[series.key] || 0), 0);
   return (
     <figure className="stats-chart" aria-label={`${series.label} per day`}>
-      <div className="stats-chart__bars" style={{ gap: daily.length > 40 ? 1 : 2 }}>
-        {daily.map((d) => (
-          <div key={d.day} className="stats-chart__slot" title={`${fmt(d.day)}: ${n(d[series.key])}`}>
-            <div className="stats-chart__bar" style={{ height: `${((d[series.key] || 0) / max) * 100}%` }} />
-          </div>
-        ))}
+      <div className="stats-chart__plot">
+        <div className="stats-chart__y" aria-hidden="true">
+          {ticks.map((t) => (
+            <span key={t} style={{ bottom: `${(t / top) * 100}%` }}>{short(t)}</span>
+          ))}
+        </div>
+        <div className="stats-chart__bars" style={{ gap: daily.length > 40 ? 1 : 2 }}>
+          {ticks.slice(1).map((t) => (
+            <div key={t} className="stats-chart__grid" style={{ bottom: `${(t / top) * 100}%` }} aria-hidden="true" />
+          ))}
+          {daily.map((d) => (
+            <div key={d.day} className="stats-chart__slot" title={`${fmt(d.day)}: ${n(d[series.key])}`}>
+              <div className="stats-chart__bar" style={{ height: `${((d[series.key] || 0) / top) * 100}%` }} />
+            </div>
+          ))}
+        </div>
       </div>
       <figcaption className="stats-chart__axis">
         <span>{daily.length ? fmt(daily[0].day) : ""}</span>
-        <span>Most in a day: {n(max === 1 && !total ? 0 : max)}</span>
+        <span>Most in a day: {n(max)}</span>
         <span>{daily.length ? fmt(daily[daily.length - 1].day) : ""}</span>
       </figcaption>
     </figure>
