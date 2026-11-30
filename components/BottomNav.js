@@ -40,7 +40,7 @@ function PlusSheet({ onClose }) {
         <PasteLink onDone={onClose} />
         <Link href="/lists/new" className="plus-option tone-bubblegum" onClick={onClose}>
           <span className="display">Make a list</span>
-          <span>Pick a topic. We'll find the best episodes about it.</span>
+          <span>Name it, then add episodes from your favorite shows.</span>
         </Link>
         <button className="link-btn" style={{ marginTop: 6 }} onClick={onClose}>
           Never mind

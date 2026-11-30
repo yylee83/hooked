@@ -346,6 +346,17 @@ li:last-child > .pick { border-bottom: var(--line); }
 .pick__quote { display: block; font-size: 14px; font-style: italic; color: var(--muted); margin-top: 4px; }
 /* Brief builder: "Your brief" bar, pinned above the bottom nav (and above the mini player when it's open). */
 .brief-more { display: block; margin: 16px auto 0; }
+/* List builder: shows that match the search, and a show's episodes. */
+.brief-shows { margin-bottom: 8px; }
+.brief-show { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 10px 0; border-top: var(--line); }
+li:last-child > .brief-show { border-bottom: var(--line); }
+.brief-show__title { display: block; font-weight: 700; font-size: 16px; line-height: 1.2; }
+.brief-show__by { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brief-show__go { flex: none; color: var(--cobalt); }
+.brief-step { display: block; margin: 22px 0 8px; color: var(--muted); }
+.brief-back { display: block; margin: 22px 0 4px; font-weight: 700; color: var(--cobalt); }
+.brief-showhead { display: flex; gap: 12px; align-items: center; margin: 14px 0 10px; }
+.brief-showhead__title { display: block; font-weight: 800; font-size: 19px; line-height: 1.2; }
 .briefbar { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 18; margin-top: 18px; display: flex; align-items: center; gap: 12px; background: var(--ink); color: var(--cream); border: var(--line); border-radius: 20px; box-shadow: 4px 4px 0 var(--bubblegum); padding: 10px 12px 10px 16px; }
 body:has(.mini) .briefbar { bottom: calc(260px + env(safe-area-inset-bottom)); }
 .briefbar__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
