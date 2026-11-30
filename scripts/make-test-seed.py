@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn a live export (scripts/export-live.sql) into a seed file for the test database.
+"""Turn a live export (scripts/backup-live.mjs) into a seed file for the test database.
 
 Usage:  python3 scripts/make-test-seed.py ~/claude/hooked-backups/live-2026-11-02.json <test-folder>/supabase/seed.sql
 

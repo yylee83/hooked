@@ -78,18 +78,35 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   (`YYYYMMDDHHMMSS_short_name.sql`). Never edit an existing migration, and never change the database by
   hand or through the SQL Editor. `20261031000000_baseline.sql` is the schema as it was when we started.
 - Before pushing, run `npm run db:check`: it applies every migration to an empty in-memory database.
-- For migrations that change saved data, also rehearse on a copy of live: export it (`scripts/export-live.sql`, saved
-  outside the repo), then `node scripts/rehearse-migrations.mjs <export.json> <last applied migration> <checks.sql>`.
-  It loads the copy in memory, applies the newer migrations and runs the checks (see `scripts/checks/`).
-- To apply new migrations to the live database: `supabase db push` (Supabase CLI 3.x: `supabase db push --remote`; the project must be linked once
-  with `supabase link --project-ref ltdjzjbqhojhtahewgtd`). Merge the PR first, then push, so the live
-  code and database change together. Back up before anything that changes or deletes data.
+- **Set permissions in the migration.** A new table the app uses directly needs its own `grant … to authenticated` (only what
+  it needs), along with row-level security and policies. Don't rely on Supabase granting access to new tables: live
+  still did on 2026-11-30, but Supabase has announced the end of that. Most `scripts/check-*.mjs` tests copy the automatic
+  grants, so they pass even when a grant is missing (`brief_sends` has none of its own).
+- **Two files must never share a number.** Supabase tracks migrations by number only, so the second one is silently
+  skipped. Before merging, check main for the same number, and give yours a number later than main's newest.
+- **Back up live** (needs Erin's OK, since it reads live; she runs it): `node scripts/backup-live.mjs`. It's read-only, copies every table in small
+  pages (one huge query failed on 2026-11-30, probably on the 2-minute limit), checks row counts, and saves to
+  `~/claude/hooked-backups`, never inside a git project. The file is private: never share or commit it. It has no
+  passwords, isn't a one-click restore, and isn't a single moment in time. It's the only backup we know of: Supabase
+  listed none for live on 2026-11-30. Back up before anything that changes or deletes data.
+- For migrations that change saved data, also rehearse on a backup:
+  `node scripts/rehearse-migrations.mjs <backup.json> <last applied migration> <checks.sql>`.
+  It loads every table in memory, applies the newer migrations and runs the checks (see `scripts/checks/`).
+- **Every database change, in this order:** push it to **test** → try it on the preview → merge the PR → `git pull` on main →
+  push it to **live** straight away (`supabase db push --remote`; check that Target says `hooked` and only the expected
+  files are listed) → run `supabase migration list --remote` to confirm. Put "test updated" and "live updated"
+  checkboxes in the PR. Erin runs live pushes. Merging updates the site but never the database: two merged changes were
+  missing on live until 2026-11-30, and sending lists failed. (The folder must be linked once with
+  `supabase link --project-ref ltdjzjbqhojhtahewgtd`.)
+- **Start of each session: check both databases** (this reads no user data): `supabase migration list --remote` for live, and the same with
+  `--workdir ~/claude/hooked-test-link` for test. Without `--remote`, CLI 3.x checks a local database we don't have.
+  Matching numbers don't prove the right file ran (see above): if in doubt, check that the tables exist.
 - **Two databases.** The live site uses `hooked` (`ltdjzjbqhojhtahewgtd`). Preview links use `hooked-test`
-  (`wxbpizgeauuomagbmwja`), a copy with the same migrations and a copy of the live data (Vercel's
+  (`wxbpizgeauuomagbmwja`), meant to have the same migrations (**behind as of 2026-11-30**, see `docs/PLAN.md`) and still holding an old copy of live data (Vercel's
   Supabase settings are split: Production → live, Preview → test). Try new migrations on the test
   database first: link a separate working folder to it (`supabase link --project-ref wxbpizgeauuomagbmwja
-  --workdir <folder>`) so the main folder stays linked to live. The test database can be wiped and
-  re-copied from live at any time. On previews, sign in with an email link or "Forgot password?"
+  --workdir <folder>`) so the main folder stays linked to live. The plan is to reset test with
+  made-up people instead of copying live again; ask Erin first and tell YY. Until then, on previews, sign in with an email link or "Forgot password?"
   (copied accounts have no password).
 - **Invite-only sign-up.** Anyone can browse, but only emails in `allowed_emails` can create an
   account. Supabase Auth checks this itself (the `hook_invite_gate` "Before User Created" hook), so it
