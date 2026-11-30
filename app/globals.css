@@ -145,6 +145,8 @@ code { font-family: var(--mono); font-size: 0.85em; background: rgba(21, 19, 29,
 .np-row::-webkit-scrollbar { display: none; }
 .np { scroll-snap-align: start; flex: none; width: 150px; }
 .np__who { font-weight: 800; font-size: 18px; margin-top: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np__who--group { white-space: normal; line-height: 1.2; }
+.np__name { display: inline-block; max-width: 100%; vertical-align: bottom; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .np__show { color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 

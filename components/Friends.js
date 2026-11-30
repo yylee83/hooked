@@ -251,13 +251,16 @@ export function FriendsFeed() {
         <>
           <h2 className="section-title">Friends listening now</h2>
           <div className="np-row">
-            {data.listening.map((p, i) => (
-              <Link key={p.id} href={episodeHref(p.now_playing.ref, p.now_playing.id)} className="np">
-                <Art src={p.now_playing.image} title={p.now_playing.feedTitle || ""} size={150} radius={22} />
-                <p className="np__who">@{p.handle}</p>
-                <p className="np__show">{p.now_playing.feedTitle || p.now_playing.title}</p>
-              </Link>
-            ))}
+            {listeningGroups(data.listening).map((g) => {
+              const np = g[0].now_playing;
+              return (
+                <Link key={g[0].id} href={episodeHref(np.ref, np.id)} className="np">
+                  <Art src={np.image || g.find((p) => p.now_playing.image)?.now_playing.image} title={np.feedTitle || ""} size={150} radius={22} />
+                  <p className={g.length > 1 ? "np__who np__who--group" : "np__who"}>{listenerNames(g.map((p) => p.handle))}</p>
+                  <p className="np__show">{np.feedTitle || np.title}</p>
+                </Link>
+              );
+            })}
           </div>
         </>
       )}
@@ -323,6 +326,29 @@ export function FriendsFeed() {
       )}
     </>
   );
+}
+
+// Friends on the same episode share one card, in the order they last played (newest first).
+function listeningGroups(listening) {
+  const groups = new Map();
+  for (const p of listening) {
+    const k = p.now_playing.ref || `p${p.now_playing.id}`;
+    if (groups.has(k)) groups.get(k).push(p);
+    else groups.set(k, [p]);
+  }
+  return [...groups.values()];
+}
+
+// Who's on that episode: "@a", "@a and @b", "@a and 2 more". Each handle stays on one line, cut with … if long.
+function listenerNames(handles) {
+  const name = (h) => (
+    <span key={h} className="np__name">
+      @{h}
+    </span>
+  );
+  if (handles.length === 1) return name(handles[0]);
+  if (handles.length === 2) return [name(handles[0]), " and ", name(handles[1])];
+  return [name(handles[0]), ` and ${handles.length - 1}\u00a0more`];
 }
 
 // One send on Home: who sent it, the episode, their note. + adds it to Up next (and it leaves the list); × is "not for me".
