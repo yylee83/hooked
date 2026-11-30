@@ -92,6 +92,8 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
 - For migrations that change saved data, also rehearse on a backup:
   `node scripts/rehearse-migrations.mjs <backup.json> <last applied migration> <checks.sql>`.
   It loads every table in memory, applies the newer migrations and runs the checks (see `scripts/checks/`).
+- **PRs that don't change the database (most UX tweaks):** no database step. Try the preview and merge. Say in each PR
+  which kind it is.
 - **Every database change, in this order:** push it to **test** → try it on the preview → merge the PR → `git pull` on main →
   push it to **live** straight away (`supabase db push --remote`; check that Target says `hooked` and only the expected
   files are listed) → run `supabase migration list --remote` to confirm. Put "test updated" and "live updated"
@@ -102,11 +104,12 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   `--workdir ~/claude/hooked-test-link` for test. Without `--remote`, CLI 3.x checks a local database we don't have.
   Matching numbers don't prove the right file ran (see above): if in doubt, check that the tables exist.
 - **Two databases.** The live site uses `hooked` (`ltdjzjbqhojhtahewgtd`). Preview links use `hooked-test`
-  (`wxbpizgeauuomagbmwja`), meant to have the same migrations (**behind as of 2026-11-30**, see `docs/PLAN.md`) and still holding an old copy of live data (Vercel's
+  (`wxbpizgeauuomagbmwja`), with the same migrations (caught up 2026-11-30) and an older copy of live data that includes real people (Vercel's
   Supabase settings are split: Production → live, Preview → test). Try new migrations on the test
   database first: link a separate working folder to it (`supabase link --project-ref wxbpizgeauuomagbmwja
-  --workdir <folder>`) so the main folder stays linked to live. The plan is to reset test with
-  made-up people instead of copying live again; ask Erin first and tell YY. Until then, on previews, sign in with an email link or "Forgot password?"
+  --workdir <folder>`) so the main folder stays linked to live. Don't copy live into it again, and
+  don't reset it: just add the missing migrations (check its Target says `hooked-test`). An unfinished PR's migration
+  on test can block or hide others: if its number changes, sort out test's history first. On previews, sign in with an email link or "Forgot password?"
   (copied accounts have no password).
 - **Invite-only sign-up.** Anyone can browse, but only emails in `allowed_emails` can create an
   account. Supabase Auth checks this itself (the `hook_invite_gate` "Before User Created" hook), so it

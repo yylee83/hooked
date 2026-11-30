@@ -9,7 +9,7 @@ archived first version: don't build from it.
 
 **First thing next session:** `gh pr list --repo yylee83/hooked`, `git checkout main && git pull`, then
 check both databases (reads no user data): `supabase migration list --remote` for live, and the same with
-`--workdir ~/claude/hooked-test-link` for test (update that folder's old `config.toml` first, see item 2).
+`--workdir ~/claude/hooked-test-link` for test.
 
 **1. Live has all 32 migrations (checked 2026-11-30, after Erin's push).** The plan had said so too early:
 `20261129180000_list_sends.sql` (#193) and `20261129220000_taste_profile.sql` (#199) were merged but not pushed, so sending
@@ -22,31 +22,35 @@ phone:** sending a list, For You, and "Your taste" in Wrapped.
 - Live still grants access to new tables automatically (checked 2026-11-30). `brief_sends` relies on that, so rebuilding
   the database where that's off would break sending lists. New migrations should set their own permissions.
 
-**2. The test database is behind, so some features can't work properly on previews.** It's missing `news_picks`,
-`topic_follows`, `blocks`, `reports`, `team_members`, `app_minutes` and `log_sends_archive` (it may be missing other changes
-that don't add tables). #156's `20261125120000_influences.sql` went on test first, and YY's `news_explained` has **the same
-number**, so a push would treat `news_explained` as already done. Don't just mark that number as undone.
-- **Plan (needs Erin's OK, and YY should know):** reset test with made-up people (`scripts/seed-test-people.mjs`) and shows
-  and episodes only, instead of copying people's data from live again. This erases what's there, including the accounts
-  Erin and YY use on previews, so both need new test sign-ins. Plan it before running anything: `make-test-seed.py`
-  copies real people's data and only knows 14 tables.
-- `~/claude/hooked-test-link` has an old `config.toml` that CLI 3.x refuses (`inbucket`). Copy in the current one and
-  the current migrations, and keep its link to `wxbpizgeauuomagbmwja`.
+**2. The test database is caught up (2026-11-30): all 32 migrations, no reset.** It was missing eight, all from YY's PRs
+(#151, #164, #172, #173, #179, #192, #193, #199), so those features couldn't work properly on previews. Afterwards its
+structure, function code, main permissions and migration history matched main (749 items compared), and live's
+migration list hadn't changed. That doesn't test the features themselves: **nobody has tried them on a preview yet.**
+- #156's early migration was on test under the same number as `news_explained`. With Erin's OK, we removed only its
+  database parts (including its 3 rows) and its history entry, in one step that stops by itself on live. This was a
+  one-time exception to the "never by hand" rule. Then we pushed the eight from `~/claude/hooked-test-link`, whose
+  config and migrations now match main (copy new migrations into it before each push).
+- `team_members` on test has one person, because only one of the two team handles is there. Add the other in Table
+  Editor if they need `/stats` on previews.
+- **No reset with made-up people** (Erin, 2026-11-30: too much for what we need). Test keeps its older copy of real
+  data, so keep access limited and don't copy live into it again. That data can be removed separately later.
+- **For Erin and YY to agree:** who updates test and who updates live for each database PR. UX-only PRs need neither.
 
-**3. Next:** the test reset (item 2), then get #156 ready.
+**3. Next:** UX tweaks and new features.
 
 **Open PRs (2026-11-30):**
 - **#156 (Erin): "Your reach", private influence stats on your profile** (people who want to listen because of you,
   episodes added via your reviews and sends; the team also sees "listened" in `insights_influence`). Has a migration,
-  `20261125120000_influences.sql`, already on the **test** database. **Before merging:**
-  its number is the same as `news_explained`, which is already on live, so give it a new one, later than main's newest.
-  Fix the conflicts with main (`CLAUDE.md` and `app/u/[handle]/page.js`), rerun `npm run db:check` and
-  `node scripts/check-influence.mjs`, and try it on test after the reset. Optional: rehearse on a live backup
-  (`scripts/checks/influences.sql`).
+  `20261125120000_influences.sql`. **Work in progress: Erin isn't ready to merge it.** Its early version is no longer on
+  test, so "Your reach" doesn't work on its preview for now. **Before putting it back on test or merging:** give the
+  migration a new number, later than main's newest (the old one belongs to `news_explained`), fix the conflicts with
+  main (`CLAUDE.md` and `app/u/[handle]/page.js`), and rerun `npm run db:check` and `node scripts/check-influence.mjs`.
 
 **Merged 2026-11-30:**
 - **#208 (Erin):** "New from your shows" leaves out episodes you've logged or started. Open question for Erin: the card
   vanishes the moment you press Play on Home; she may prefer it to stay until she leaves Home.
+- **#211 (Erin):** the backup script, rehearsals that load every table, and the database steps in `CLAUDE.md`.
+- **#210 (YY):** retries blocked downloads and says why one failed.
 - **#207 (YY):** offline downloads look past blocked counting steps. The PR said it still needed a try with the Conan
   "Eric Idle (2026)" episode; nobody has recorded one yet.
 
@@ -528,8 +532,8 @@ Still to check (as of 2026-11-07, found with `grep -rn 'from("logs")\|feed_title
 - **Previews are behind Vercel's login:** fetch them with the Vercel MCP's `web_fetch_vercel_url`, not curl.
 - **Reading the live database** from a session needs Erin's OK (the safety check blocks it). The latest backup, or
   the public pages (`/u/<handle>`, `/show/…`), usually answer the question instead.
-- **Test database state:** an old copy of live plus everything tested since, and behind on migrations (see "Where we
-  left off").
+- **Test database state:** an older copy of live plus everything tested since, with all 32 migrations as of
+  2026-11-30 (see "Where we left off").
 - Backups of live: `~/claude/hooked-backups/` (latest `live-2026-11-30T175829Z.json`).
 
 **Working with the two databases:**
@@ -538,8 +542,8 @@ Still to check (as of 2026-11-07, found with `grep -rn 'from("logs")\|feed_title
   `mkdir -p ~/claude/hooked-test-link && cp -R supabase ~/claude/hooked-test-link/ && rm -rf ~/claude/hooked-test-link/supabase/.temp`
   then `supabase link --project-ref wxbpizgeauuomagbmwja --workdir ~/claude/hooked-test-link`. Copy new migrations into
   it, then `supabase db push --remote --workdir ~/claude/hooked-test-link`.
-- **Don't refresh test from live for now.** The old way (`scripts/make-test-seed.py`, then a reset) copies real people's
-  data and leaves out newer tables. The plan is to reset it with made-up people (see "Where we left off").
+- **Don't refresh test from live.** The old way (`scripts/make-test-seed.py`, then a reset) copies real people's
+  data and leaves out newer tables. To catch test up, push the missing migrations instead.
 - Backups of live data: `~/claude/hooked-backups/` (outside the repo; they hold email addresses).
 
 ## Decisions (agreed 2026-10-31)
