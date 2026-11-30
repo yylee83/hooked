@@ -23,6 +23,8 @@ import { FollowTopicButton } from "@/components/FollowTopic";
 import { showHref } from "@/lib/addresses";
 import { namedShow, norm } from "@/lib/rank";
 import { placeAppleEpisodes, placeAppleShows } from "@/lib/search";
+import { creditEpisodes } from "@/lib/credits";
+import { PER_PAGE as CREDIT_PAGE } from "@/lib/podchaser";
 
 export const metadata = { title: "Search" };
 
@@ -43,6 +45,44 @@ function ShowRow({ s }) {
   );
 }
 
+// "Episodes with Tig Notaro": the guest and host credits Podchaser has for the person searched for. Loads on its own
+// (Suspense), so a slow or switched-off Podchaser never holds up the rest of the results. Nothing found: no section.
+async function CreditsSection({ query, full, max }) {
+  const pages = full ? Math.ceil(max / CREDIT_PAGE) : 1;
+  const found = await creditEpisodes(query, pages);
+  if (!found) return full ? <p className="muted">No guest or host credits for “{query}”.</p> : null;
+  const list = full ? found.episodes.slice(0, max) : found.episodes.slice(0, 3);
+  const more = full && (found.episodes.length > max || found.more);
+  return (
+    <section>
+      <div className="row center" style={{ justifyContent: "space-between" }}>
+        <h2 className="label">With {found.person.name}</h2>
+        {!full && found.episodes.length > 3 && (
+          <Link href={href(query, "credits")} className="more-link">
+            See all →
+          </Link>
+        )}
+      </div>
+      <ul>
+        {list.map((ep) => (
+          <EpisodeRow key={ep.ref || ep.id} ep={ep} tag={ep.role} />
+        ))}
+      </ul>
+      {more && (
+        <Link href={href(query, "credits", max + PAGE)} className="btn btn--shadow-sm load-more" scroll={false}>
+          Load more
+        </Link>
+      )}
+      <p className="credits-source muted small">
+        Guest and host credits from{" "}
+        <a href="https://www.podchaser.com" target="_blank" rel="noopener noreferrer">
+          Podchaser
+        </a>
+      </p>
+    </section>
+  );
+}
+
 function href(q, type, max) {
   const p = new URLSearchParams({ q });
   if (type) p.set("type", type);
@@ -59,10 +99,10 @@ export default async function SearchPage({ searchParams }) {
   // can be drawn from the start instead of popping in once the browser has loaded your account.
   const signedInHint = (await cookies()).getAll().some((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name) && c.value);
   const query = (sp.q || "").trim();
-  const type = ["shows", "episodes", "friends", "people", "briefs"].includes(sp.type) ? sp.type : "all";
+  const type = ["shows", "episodes", "friends", "people", "briefs", "credits"].includes(sp.type) ? sp.type : "all";
   const friends = type === "friends"; // searched in the browser, where we know who you follow (FriendsResults)
   // People and Briefs are sections in All (only when something matches), with "See all" views of their own.
-  const community = type === "people" || type === "briefs";
+  const community = type === "people" || type === "briefs" || type === "credits";
   const max = Math.min(200, Math.max(PAGE, parseInt(sp.max) || PAGE));
 
   // Pasted an Apple Podcasts or Spotify link? Go straight to that episode's page (Play, Log it, + Up next).
@@ -313,6 +353,17 @@ export default async function SearchPage({ searchParams }) {
         {type === "all" && found.exact && peopleSection}
         {/* Always shows, then episodes, so the page looks the same for every search. */}
         {!friends && !community && showsSection}
+        {/* Someone's guest and host credits, between shows and episodes (Podchaser; only when it's set up). */}
+        {type === "all" && query && !linkError && (
+          <Suspense fallback={null}>
+            <CreditsSection query={query} />
+          </Suspense>
+        )}
+        {type === "credits" && query && (
+          <Suspense fallback={<SectionLoading label="Guest and host credits" />}>
+            <CreditsSection query={query} full max={max} />
+          </Suspense>
+        )}
         {!friends && !community && episodesSection}
         {type === "all" && !found.exact && peopleSection}
         {type === "all" && briefsSection}

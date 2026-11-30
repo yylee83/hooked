@@ -44,6 +44,7 @@ off Home).
 | Apple Podcasts search/lookup (free, no key) | Popularity-aware search, matching pasted Apple links | `lib/itunes.js`, `lib/links.js` |
 | Apple top-shows chart RSS | "Trending right now" (Home), Top episodes and taste picker | `lib/charts.js` |
 | Spotify public pages / oEmbed | Matching pasted Spotify links | `lib/links.js` |
+| Podchaser GraphQL API (optional; free tier if it still exists, YY 2026-11-30) | Guest and host credits on Search: a name search adds "With Tig Notaro" (3 + See all, `type=credits`), matched to Podcast Index episodes by guid. Only adds to Podcast Index; only name-like searches (2–4 words) spend points; answers kept (person 7 days, credits 3 days); out of points or slow = no section | `lib/podchaser.js`, `lib/credits.js` |
 | Google Trends RSS (Wikipedia fallback) | Only nudges the order of "In the news, explained" on Search (the trends bar is gone, 2026-11-25); the past 48 hours, saved in `trending_topics` | `lib/trends.js` |
 | Supabase | Auth (email + password, magic link), Postgres with row-level security | `lib/supabase/*`, `lib/store.js`, `lib/social.js` |
 | Resend | Notification emails (follows, replies, sends, thumbs up and +), report emails to the team; weekly digest (dormant until `DIGEST_FROM` is added) | `lib/notify-email.js`, `lib/digest.js`, `app/api/cron/*` |
@@ -62,6 +63,8 @@ off Home).
 - `ANTHROPIC_API_KEY`: server-only, optional. Claude (`claude-opus-5-5`, low effort) checks the "Go deeper" picks on
   Search's "In the news, explained", writes their one-line reasons, names each story and adds a one-line summary
   (`lib/news-claude.js`; answers kept a day per story). Without it, the ranking alone picks and there's no summary.
+- `PODCHASER_API_KEY`, `PODCHASER_API_SECRET`: server-only, optional (podchaser.com → Settings → API). Without them,
+  Search has no guest/host credits. `PODCHASER_BASE_URL` points it at a local mock in tests.
 - `CRON_SECRET`: protects the scheduled jobs (daily catalog refresh, weekly digest). Vercel sends it automatically.
 - `RESEND_API_KEY`: notification emails (and the weekly digest, which also needs `DIGEST_FROM`, not set). `EMAIL_FROM`
   (optional sender, default `Hooked on Pods <hello@hookedonpods.com>`). Only the live site emails real people; previews
