@@ -3,3 +3,5 @@ node_modules
 .env
 .env.local
 .vercel
+# Database backups hold private data and belong outside the repo (scripts/backup-live.mjs)
+live-*.json

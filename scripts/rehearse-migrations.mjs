@@ -1,5 +1,5 @@
 // Rehearse new migrations on a copy of the live data, in memory (nothing is sent anywhere).
-// Loads a live export (scripts/export-live.sql) into a database that has every migration up to and
+// Loads every table of a live backup (scripts/backup-live.mjs) into a database that has every migration up to and
 // including <last-applied>, then applies the newer ones and runs the checks in <checks.sql>, if given.
 //
 // Usage: node scripts/rehearse-migrations.mjs <export.json> <last-applied-migration> [checks.sql]
@@ -25,7 +25,7 @@ const after = files.filter((f) => f.slice(0, 14) > lastApplied);
 const db = new PGlite();
 await db.exec(`
   create schema auth;
-  create table auth.users (id uuid primary key, email text, created_at timestamptz, email_confirmed_at timestamptz);
+  create table auth.users (id uuid primary key, email text, created_at timestamptz, email_confirmed_at timestamptz, raw_user_meta_data jsonb);
   create function auth.uid() returns uuid language sql stable
     as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create role anon; create role authenticated; create role service_role bypassrls; create role supabase_auth_admin;
@@ -38,21 +38,44 @@ await db.exec(`grant select, insert, update, delete on all tables in schema publ
 console.log(`Database at ${lastApplied} (${before.length} migrations).`);
 
 // Load the copy with triggers and links paused, as a restore would.
-const order = ["shows", "episodes", "profiles", "logs", "hooked_shows", "list_items", "briefs", "follows",
-  "recommendations", "comments", "reactions", "notifications", "allowed_emails", "trending_topics"];
+// Newer backups list every table (all_tables); backups from before 2026-11-30 only hold some of them.
+const tablesNow = async () =>
+  (await db.query("select relname as t from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') order by 1")).rows.map((r) => r.t);
+const here = await tablesNow();
+const order = bundle.all_tables || here.filter((t) => t in bundle);
+const unknown = order.filter((t) => !here.includes(t));
+if (unknown.length) {
+  console.error(`The backup has tables this database doesn't: ${unknown.join(", ")}. Is ${lastApplied} really the last migration applied to live?`);
+  process.exit(1);
+}
+const notInBackup = here.filter((t) => !order.includes(t));
+if (notInBackup.length) console.log(`Not in this backup: ${notInBackup.join(", ")}.`);
 await db.exec("set session_replication_role = replica");
 await db.query("insert into auth.users select * from json_populate_recordset(null::auth.users, $1)", [JSON.stringify(bundle.users || [])]);
 for (const t of order) {
   const rows = bundle[t] || [];
+  await db.exec(`delete from public."${t}"`); // rows the migrations add themselves (banned_words): the backup has live's
   if (!rows.length) continue;
   const { rows: cols } = await db.query(
     `select column_name from information_schema.columns
      where table_schema = 'public' and table_name = $1 and is_generated = 'NEVER' order by ordinal_position`, [t]);
   const list = cols.map((c) => `"${c.column_name}"`).join(", ");
-  await db.query(`insert into public.${t} (${list}) select ${list} from json_populate_recordset(null::public.${t}, $1)`, [JSON.stringify(rows)]);
+  for (let i = 0; i < rows.length; i += 500) {
+    await db.query(`insert into public."${t}" (${list}) select ${list} from json_populate_recordset(null::public."${t}", $1)`,
+      [JSON.stringify(rows.slice(i, i + 500))]);
+  }
 }
 await db.exec("set session_replication_role = origin");
-const counts = await Promise.all(order.map(async (t) => `${t} ${(await db.query(`select count(*)::int n from public.${t}`)).rows[0].n}`));
+const countRows = async (t) => (await db.query(`select count(*)::int n from public."${t}"`)).rows[0].n;
+const counts = [];
+for (const t of order) {
+  const n = await countRows(t);
+  if (n !== (bundle[t] || []).length) {
+    console.error(`${t}: loaded ${n} of ${(bundle[t] || []).length} rows.`);
+    process.exit(1);
+  }
+  counts.push(`${t} ${n}`);
+}
 console.log(`Loaded the copy taken ${bundle.taken_at}: ${counts.join(", ")}.`);
 
 for (const f of after) {
@@ -64,7 +87,9 @@ for (const f of after) {
     process.exit(1);
   }
 }
-const countsAfter = await Promise.all(order.map(async (t) => `${t} ${(await db.query(`select count(*)::int n from public.${t}`)).rows[0].n}`));
+const still = await tablesNow();
+const countsAfter = [];
+for (const t of order) countsAfter.push(still.includes(t) ? `${t} ${await countRows(t)}` : `${t} (removed)`);
 console.log(`After: ${countsAfter.join(", ")}.`);
 
 if (checksPath) {
