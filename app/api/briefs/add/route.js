@@ -22,9 +22,10 @@ export async function GET(request) {
     // Our own episode (a show read from its own feed, or Spotify-only), or a Podcast Index number.
     key = r.episodeRef || r.episodeId;
     if (!key) {
-      const show = r.feedId || r.showRef;
-      const error = show ? (r.note ? "We found the show, but not that exact episode." : "That's a link to a show. Paste a link to one episode.") : r.error || "We couldn't find that episode.";
-      return NextResponse.json({ error }, { status: 404 });
+      // A link to a show (or to an episode we couldn't match): the builder lists the show's episodes to pick from.
+      const show = r.showRef || (r.feedId ? String(r.feedId) : "");
+      if (show) return NextResponse.json({ show, note: r.note ? "We found the show, but not that exact episode." : "" });
+      return NextResponse.json({ error: r.error || "We couldn't find that episode." }, { status: 404 });
     }
   }
   const { item, error } = await briefItem(key, topic, mode);
