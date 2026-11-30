@@ -14,6 +14,8 @@ import { safeFetch } from "@/lib/safe-fetch";
 
 const PI_ID = /^\d{1,15}$/;
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req) {
   const params = new URL(req.url).searchParams;
   const key = params.get("ref") || params.get("id") || "";
@@ -24,8 +26,9 @@ export async function GET(req) {
   try {
     const res = await safeFetch(audio, { timeoutMs: 8000, maxRedirects: 8, readBody: false, headers: { Range: "bytes=0-0" } });
     if (!res.ok) return Response.json({ error: "unavailable" }, { status: 502 });
-    // Signed addresses can expire, so this is kept only briefly.
-    return Response.json({ url: res.url }, { headers: { "Cache-Control": "public, s-maxage=300" } });
+    // Never kept or shared: ad services can hand out a different, short-lived address on every request, and one
+    // person's address may not work for someone else.
+    return Response.json({ url: res.url }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return Response.json({ error: "unavailable" }, { status: 502 });
   }
