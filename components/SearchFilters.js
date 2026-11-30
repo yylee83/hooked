@@ -1,23 +1,17 @@
 "use client";
-// "Filter:" All / Episodes / Shows (and Friends, when signed in), always under the search box. They belong to the search form
+// "Filter:" All / Episodes / Shows, always under the search box. They belong to the search form
 // (form="search-form"), so a pick made while typing goes with the search, and a tap after searching
 // re-runs it straight away.
-
-import { useStore } from "@/lib/store";
 
 const OPTIONS = [
   ["all", "All"],
   ["episodes", "Episodes"],
   ["shows", "Shows"],
 ];
-const FRIENDS = ["friends", "Friends"]; // episodes your friends logged (results say "Friends’ episodes")
 
-export default function SearchFilters({ type = "all", signedInHint = false }) {
-  // Until the browser has loaded your account, trust the server's cookie check; then go by the account.
-  const state = useStore();
-  const signedIn = state?.ready ? !!state.user : signedInHint;
-  // Signed out, Friends' episodes only shows if the address asks for it (it then says to sign in).
-  const options = signedIn || type === "friends" ? [...OPTIONS, FRIENDS] : [...OPTIONS];
+export default function SearchFilters({ type = "all" }) {
+  // The Friends filter was removed (YY, 2026-11-30).
+  const options = [...OPTIONS];
   // People and Briefs live in All; their "See all" views get a pill only while you're on them.
   if (type === "people") options.push(["people", "People"]);
   if (type === "briefs") options.push(["briefs", "Lists"]);

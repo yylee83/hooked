@@ -953,10 +953,6 @@ body:has(.player-tab) .briefbar { bottom: calc(150px + env(safe-area-inset-botto
 .search-filters__pill .tab { display: inline-block; padding: 5px 10px; font-size: 13px; }
 .search-filters__pill input:checked + .tab { background: var(--ink); color: var(--white); }
 .search-filters__pill input:focus-visible + .tab { outline: 3px solid var(--cobalt); outline-offset: 2px; }
-/* Search → Friends' episodes: who logged it, their stars and hook line, under each episode. */
-.friend-takes { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-.friend-takes__row { padding-left: 10px; border-left: 3px solid var(--butter); }
-.friend-takes__row .log__hook { margin: 2px 0 0; }
 /* Search → Briefs and People sections. A brief without a cover gets a small coloured "Brief" tile. */
 .people-list { list-style: none; margin: 0; padding: 0; }
 .search-brief-tile { flex: none; width: 68px; height: 68px; border: var(--line); border-radius: 14px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 17px; }
