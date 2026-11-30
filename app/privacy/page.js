@@ -8,7 +8,7 @@ export const metadata = {
   description: "What Hooked on Pods collects, who sees it, and how to get it deleted.",
 };
 
-const UPDATED = "November 29, 2026";
+const UPDATED = "November 30, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -90,7 +90,10 @@ export default function PrivacyPage() {
           make Hooked better, for example which episodes people finish and which searches find nothing.
         </li>
         <li>Your email address, sign-up answers, share taps and minutes in the app.</li>
-        <li>Which For You picks you were shown, and the shows you marked &ldquo;Not for me&rdquo;.</li>
+        <li>
+          Which For You picks you were shown, and the episodes and shows you marked &ldquo;Not interested&rdquo; or &ldquo;Not
+          for me&rdquo;.
+        </li>
         <li>Reports. The person you report isn&rsquo;t told who reported them.</li>
       </ul>
       <p>

@@ -1197,3 +1197,13 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .show-eps__dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; }
 .show-eps__toggle.is-on .show-eps__dot { background: var(--cobalt); border-color: var(--cobalt); }
 .show-eps__hidden { margin: 0; }
+/* "Not interested" on Home's episode cards (components/NotInterested.js): a quiet "…" at the end of the show name,
+   and the "Got it" card with Undo that stands in for a card you just hid. */
+.not-int__line { display: flex; align-items: center; gap: 2px; min-width: 0; margin-top: -3px; }
+.not-int__line > p { flex: 1; min-width: 0; margin-top: 0; }
+.not-int__btn { margin: -4px -6px -4px 0; }
+.not-int__title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.not-int__show { margin: 2px 0 0; }
+.not-int__fine { margin: 0; }
+.not-int__card { justify-content: center; align-items: flex-start; gap: 4px; min-height: 180px; padding: 12px; border: 2px dashed rgba(21, 19, 29, 0.2); border-radius: 12px; }
+.not-int__card p { margin: 0; }
