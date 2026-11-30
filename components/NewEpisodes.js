@@ -152,6 +152,7 @@ export default function NewEpisodes() {
                   episode={hid[k]}
                   kind={hid[k].kind}
                   className="new-eps__card"
+                  onKind={(kind) => setHid((h) => ({ ...h, [k]: { ...h[k], kind } }))}
                   onUndo={() => setHid(({ [k]: _, ...rest }) => rest)}
                 />
               );
@@ -163,7 +164,7 @@ export default function NewEpisodes() {
               </Link>
               <div className="not-int__line">
                 <p className="new-eps__show">{ep.feedTitle}</p>
-                <NotInterestedButton uid={uid} episode={ep} onHide={(kind, refs) => setHid((h) => ({ ...h, [k]: { kind, ...refs } }))} />
+                <NotInterestedButton uid={uid} episode={ep} onHide={(refs) => setHid((h) => ({ ...h, [k]: { kind: "episode", ...refs } }))} />
               </div>
               <div className="new-eps__foot">
                 {ep.date > 0 && <span className="new-eps__when mono">{released(ep.date)}</span>}

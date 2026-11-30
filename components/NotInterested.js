@@ -1,8 +1,9 @@
 "use client";
 // "Not interested" on Home's episode cards (YY, 2026-11-30; a listener asked for Spotify's thumbs down).
-// A quiet "…" beside the play and + icons opens a small sheet: not interested in this episode, or in the whole show.
-// The card then turns into "Got it" with Undo, like For You's "Not for me". Signed in only. lib/not-interested.js.
-import { useEffect, useState } from "react";
+// A small grey thumbs down at the end of the show name hides the episode in one tap (YY: no "…" menu first). The card
+// then turns into "Got it" with Undo and "Hide the whole show" (the same "Not for me" as For You). Signed in only.
+// lib/not-interested.js.
+import { useState } from "react";
 import { setEpisodeNotInterested, setShowNotInterested } from "@/lib/not-interested";
 import { haptic } from "@/lib/haptics";
 import { ensureRefs } from "@/lib/catalog-client";
@@ -14,116 +15,76 @@ async function withRefs(ep) {
   return { ...ep, ref: ep.ref || m.episodes[String(ep.id)], showRef: ep.showRef || m.shows[String(ep.feedId)] };
 }
 
-// episode: { ref, id, title, feedTitle, showRef, feedId }. onHide(kind, refs) runs once it's saved ("episode" or
-// "show"; refs is { ref, showRef }).
+// episode: { ref, id, title, feedTitle, showRef, feedId }. onHide(refs) runs once it's saved; refs is { ref, showRef }.
 export function NotInterestedButton({ uid, episode, onHide }) {
-  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
   if (!uid || !(episode?.ref || episode?.id)) return null;
   return (
-    <>
-      <button
-        type="button"
-        className="more-menu more-menu--sm not-int__btn"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          haptic();
-          setOpen(true);
-        }}
-        aria-label={`More options for ${episode.title || "this episode"}`}
-        aria-haspopup="dialog"
-        title="More"
-      >
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor">
-          <circle cx="5" cy="12" r="1.9" />
-          <circle cx="12" cy="12" r="1.9" />
-          <circle cx="19" cy="12" r="1.9" />
-        </svg>
-      </button>
-      {open && <Sheet uid={uid} episode={episode} onHide={onHide} onClose={() => setOpen(false)} />}
-    </>
+    <button
+      type="button"
+      className="not-int__btn"
+      disabled={busy}
+      onClick={async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        haptic();
+        setBusy(true);
+        const ep = await withRefs(episode).catch(() => episode);
+        const ok = await setEpisodeNotInterested(uid, ep.ref);
+        setBusy(false);
+        if (ok) onHide?.({ ref: ep.ref, showRef: ep.showRef });
+      }}
+      aria-label={`Not interested in ${episode.title || "this episode"}`}
+      title="Not interested"
+    >
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17 14V3" />
+        <path d="M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-2.8a2 2 0 0 0-1.8 1.1L12 22a3 3 0 0 1-3-3.9Z" />
+      </svg>
+    </button>
   );
 }
 
-function Sheet({ uid, episode, onHide, onClose }) {
-  const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  async function pick(kind) {
-    setBusy(kind);
-    setError("");
-    const ep = await withRefs(episode).catch(() => episode);
-    const ok =
-      kind === "show" ? await setShowNotInterested(uid, ep.showRef) : await setEpisodeNotInterested(uid, ep.ref);
-    setBusy("");
-    if (!ok) return setError("Couldn't save that. Try again.");
-    onHide?.(kind, { ref: ep.ref, showRef: ep.showRef });
-    onClose();
-  }
-
-  return (
-    <div className="plus-sheet more-sheet" role="dialog" aria-modal="true" aria-label="More options" onClick={onClose}>
-      <div className="plus-sheet__panel" onClick={(e) => e.stopPropagation()}>
-        <div className="more-sheet__head">
-          <div>
-            <p className="more-sheet__title not-int__title">{episode.title}</p>
-            {episode.feedTitle && <p className="small muted not-int__show">{episode.feedTitle}</p>}
-          </div>
-          <button className="mini__close" onClick={onClose} aria-label="Close">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
-        <ul className="more-sheet__list">
-          <li>
-            <button className="more-sheet__row" disabled={!!busy} onClick={() => pick("episode")}>
-              {busy === "episode" ? "Saving…" : "Not interested in this episode"}
-            </button>
-          </li>
-          {(episode.showRef || episode.feedId) && (
-            <li>
-              <button className="more-sheet__row" disabled={!!busy} onClick={() => pick("show")}>
-                {busy === "show" ? "Saving…" : "Not interested in this show"}
-              </button>
-            </li>
-          )}
-        </ul>
-        <p className="small muted not-int__fine">We&apos;ll keep it off your Home and your picks. Only you see this.</p>
-        {error && <p className="nudge small">{error}</p>}
-      </div>
-    </div>
-  );
-}
-
-// Stands in for a card you just hid, until you leave Home: "Got it." with Undo. `episode` carries the refs onHide gave.
-export function HiddenCard({ uid, episode, kind, onUndo, className }) {
+// Stands in for a card you just hid, until you leave Home: "Got it." with Undo, and "Hide the whole show".
+// `episode` carries the refs onHide gave; kind is "episode" or "show"; onKind(kind) switches it, onUndo() brings it back.
+export function HiddenCard({ uid, episode, kind, onUndo, onKind, className }) {
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const run = async (fn, then) => {
+    setBusy(true);
+    setError(false);
+    const ok = await fn();
+    setBusy(false);
+    if (ok) then();
+    else setError(true);
+  };
   return (
     <article className={`${className} not-int__card`}>
       <p className="small">{kind === "show" ? "Got it. No more from this show." : "Got it. We'll hide this one."}</p>
+      {kind === "episode" && episode.showRef && (
+        <button
+          type="button"
+          className="foryou__nope"
+          disabled={busy}
+          onClick={() => run(() => setShowNotInterested(uid, episode.showRef), () => onKind?.("show"))}
+        >
+          Hide the whole show
+        </button>
+      )}
       <button
         type="button"
         className="foryou__nope"
         disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          const ok =
-            kind === "show"
-              ? await setShowNotInterested(uid, episode.showRef, true)
-              : await setEpisodeNotInterested(uid, episode.ref, true);
-          setBusy(false);
-          if (ok) onUndo?.();
-        }}
+        onClick={() =>
+          run(async () => {
+            const a = kind === "show" ? await setShowNotInterested(uid, episode.showRef, true) : true;
+            return a && (await setEpisodeNotInterested(uid, episode.ref, true));
+          }, () => onUndo?.())
+        }
       >
         Undo
       </button>
+      {error && <p className="small muted">Couldn&apos;t save that. Try again.</p>}
     </article>
   );
 }

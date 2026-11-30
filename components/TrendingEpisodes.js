@@ -35,7 +35,7 @@ export default function TrendingEpisodes() {
   const tick = useRefreshTick();
   const uid = state?.user?.id || null;
   const ni = useNotInterested(uid);
-  const [hid, setHid] = useState({}); // episode_ref -> "episode" | "show", for cards just hidden here (shows Undo)
+  const [hid, setHid] = useState({}); // episode_ref -> { kind: "episode" | "show", ref, showRef }, cards just hidden here
 
   useEffect(() => {
     const db = supabase();
@@ -105,9 +105,10 @@ export default function TrendingEpisodes() {
                   <HiddenCard
                     key={ep.ref}
                     uid={uid}
-                    episode={ep}
-                    kind={hid[ep.ref]}
+                    episode={hid[ep.ref]}
+                    kind={hid[ep.ref].kind}
                     className="trending-eps__card"
+                    onKind={(kind) => setHid((h) => ({ ...h, [ep.ref]: { ...h[ep.ref], kind } }))}
                     onUndo={() => setHid(({ [ep.ref]: _, ...rest }) => rest)}
                   />
                 );
@@ -119,7 +120,7 @@ export default function TrendingEpisodes() {
                   </Link>
                   <div className="not-int__line">
                     <p className="trending-eps__show">{ep.feedTitle}</p>
-                    <NotInterestedButton uid={uid} episode={ep} onHide={(kind) => setHid((h) => ({ ...h, [ep.ref]: kind }))} />
+                    <NotInterestedButton uid={uid} episode={ep} onHide={(refs) => setHid((h) => ({ ...h, [ep.ref]: { kind: "episode", ...refs } }))} />
                   </div>
                   <p className="trending-eps__activity mono">{activity(r)}</p>
                   <div className="trending-eps__acts">
