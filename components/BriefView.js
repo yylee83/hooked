@@ -7,7 +7,7 @@ import BriefOwner from "./BriefOwner";
 import MoreMenu from "./MoreMenu";
 import { BriefShareButton } from "./Share";
 import { briefQueue, briefSeconds, clipSeconds, clock } from "@/lib/clips";
-import { minutes } from "@/lib/format";
+import { minutes, shortDate } from "@/lib/format";
 import { episodeHref, showHref } from "@/lib/addresses";
 
 // *word* in a dek becomes italic.
@@ -121,6 +121,7 @@ export default function BriefView({ brief, items, backHref = "/lists" }) {
             ) : (
               <p className="brief__ep">{it.episode}</p>
             )}
+            {it.date > 0 && <p className="brief__date">{shortDate(it.date)}</p>}
             {it.caption ? (
               <p className="brief__caption">{it.caption}</p>
             ) : (
