@@ -10,7 +10,7 @@ import { supabase } from "@/lib/supabase/client";
 import { refreshCatalog } from "@/lib/catalog-client";
 import { briefSeconds, clipSeconds, clock } from "@/lib/clips";
 import { minutes, shortDate } from "@/lib/format";
-import { MAX_ITEMS, UNTITLED, savedItem, withOurIds } from "@/lib/briefs-client";
+import { MAX_ITEMS, UNTITLED, savedItem, showItem, withOurIds } from "@/lib/briefs-client";
 import { cleanWordsMessage } from "@/lib/clean-words";
 
 const DRAFT = "hooked:brief-draft";
@@ -22,7 +22,18 @@ const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 const isLink = (s = "") => /^\s*(https?:\/\/|www\.)|podcasts\.apple\.com|open\.spotify\.com/i.test(s);
 // One key per episode: the Podcast Index number when it has one (so the same episode found by search
 // and by a pasted link match), otherwise our own id (shows read from their own feed).
-const itemKey = (x) => (x.episodeId != null ? `p${x.episodeId}` : x.episodeRef ? `r${x.episodeRef}` : `t${x.episode}`);
+// Whole shows (YY, 2026-11-30) by our show id or the Podcast Index number.
+const itemKey = (x) =>
+  x.kind === "show"
+    ? `s${x.feedId != null ? x.feedId : x.showRef}`
+    : x.episodeId != null ? `p${x.episodeId}` : x.episodeRef ? `r${x.episodeRef}` : `t${x.episode}`;
+// "2 shows · 3 episodes"
+const plural = (n, w) => `${n} ${n === 1 ? w : `${w}s`}`;
+function countText(list) {
+  const shows = list.filter((x) => x.kind === "show").length;
+  const eps = list.length - shows;
+  return [shows ? plural(shows, "show") : null, eps || !shows ? plural(eps, "episode") : null].filter(Boolean).join(" · ");
+}
 // Drafts saved before this change kept bare Podcast Index numbers.
 const asKey = (k) => (/^\d+$/.test(String(k)) ? `p${k}` : String(k));
 
@@ -199,7 +210,9 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
     setShowAll(false);
   }
 
-  // Tick or untick an episode (up to 12 in a brief).
+  const hasShow = (s) => !!s && picked.includes(itemKey(showItem(s)));
+
+  // Tick or untick an episode or a whole show (up to 12 in a list).
   function toggle(item) {
     const k = itemKey(item);
     if (picked.includes(k)) return setPicked((p) => p.filter((x) => x !== k));
@@ -232,7 +245,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
       if (!res.ok || !data.item) throw new Error(data.error || "We couldn't find that episode.");
       const item = data.item;
       const k = itemKey(item);
-      if (!picked.includes(k) && picked.length >= MAX_ITEMS) throw new Error(`A list can hold ${MAX_ITEMS} episodes. Remove one first.`);
+      if (!picked.includes(k) && picked.length >= MAX_ITEMS) throw new Error(`A list can hold ${MAX_ITEMS} picks. Remove one first.`);
       setPool((o) => ({ ...o, [k]: item }));
       setPicked((p) => (p.includes(k) ? p : [...p, k]));
       setLink("");
@@ -440,22 +453,30 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
                   <span className="mono small muted">Newest {result.items.length} episodes</span>
                 </span>
               </div>
+              <button type="button" className={`btn btn--sm brief-wholeshow ${hasShow(result.show) ? "btn--butter" : ""}`} onClick={() => toggle(showItem(result.show))} aria-pressed={hasShow(result.show)}>
+                {hasShow(result.show) ? "✓ Whole show added" : "+ Add the whole show"}
+              </button>
+              <p className="muted small brief-hint">Or tick just the episodes you want.</p>
             </>
           ) : (
             <>
               {result.shows?.length > 0 && (
                 <>
                   <h2 className="label">Shows</h2>
+                  <p className="muted small brief-hint">Tick a show to add the whole show, or open it to pick episodes.</p>
                   <ul className="brief-shows">
                     {result.shows.map((s) => (
-                      <li key={s.key}>
-                        <button type="button" className="brief-show" onClick={() => openShow(s.key)} disabled={!!opening}>
+                      <li key={s.key} className="brief-show">
+                        <button type="button" className={`brief-show__pick ${hasShow(s) ? "is-on" : ""}`} onClick={() => toggle(showItem(s))} aria-pressed={hasShow(s)}>
+                          <span className="pick__box" aria-hidden="true">{hasShow(s) ? "✓" : ""}</span>
                           <Art src={s.image} title={s.title} size={44} radius={10} />
                           <span className="min0 grow">
                             <span className="brief-show__title">{s.title}</span>
                             {s.author && <span className="brief-show__by">{s.author}</span>}
                           </span>
-                          <span className="brief-show__go mono small">{opening === s.key ? "Opening…" : "Episodes →"}</span>
+                        </button>
+                        <button type="button" className="brief-show__go mono small" onClick={() => openShow(s.key)} disabled={!!opening}>
+                          {opening === s.key ? "Opening…" : "Episodes →"}
                         </button>
                       </li>
                     ))}
@@ -522,7 +543,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
               <span className="briefbar__text">
                 <span className="mono briefbar__label">Your list</span>
                 <span className="briefbar__sum">
-                  {chosen.length} {chosen.length === 1 ? "episode" : "episodes"} · {briefMode === "clips" ? clock(total) : minutes(total)}
+                  {[countText(chosen), total ? (briefMode === "clips" ? clock(total) : minutes(total)) : null].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <button type="button" className="btn btn--sm btn--butter" onClick={scrollToBrief}>
@@ -542,7 +563,8 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
             </p>
           )}
           <p className="mono">
-            {chosen.length} {chosen.length === 1 ? "episode" : "episodes"} · {briefMode === "clips" ? clock(total) : minutes(total)} total
+            {countText(chosen)}
+            {total ? ` · ${briefMode === "clips" ? clock(total) : minutes(total)}${chosen.some((x) => x.kind === "show") ? " of episodes" : " total"}` : ""}
           </p>
           <BriefOrder items={chosen} keyOf={itemKey} onMove={move} onRemove={toggle} />
           <textarea

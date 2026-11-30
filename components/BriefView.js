@@ -2,7 +2,7 @@ import Link from "next/link";
 import BackButton from "./BackButton";
 import Art from "./Art";
 import { ClipChip, PlayButton, PlayCut } from "./Player";
-import { LogButton, QueueAll, QueueButton } from "./Social";
+import { HookShowPill, LogButton, QueueAll, QueueButton } from "./Social";
 import BriefOwner from "./BriefOwner";
 import MoreMenu from "./MoreMenu";
 import { BriefShareButton } from "./Share";
@@ -18,9 +18,11 @@ function Dek({ text = "" }) {
 // One page for every brief, hand-made or made with the + button.
 export default function BriefView({ brief, items, backHref = "/lists" }) {
   const mode = brief.mode || "clips";
-  const usable = items.filter((it) => it.found !== false);
-  const segs = briefQueue(usable, mode);
-  const total = briefSeconds(usable, mode);
+  const usable = items.filter((it) => it.found !== false && (it.kind !== "show" || it.showRef || it.feedId));
+  // What plays: each episode, and each whole show's newest episode (YY, 2026-11-30).
+  const playable = usable.map((it) => (it.kind === "show" ? it.newest : it)).filter(Boolean);
+  const segs = briefQueue(playable, mode);
+  const total = briefSeconds(playable, mode);
   const anyClips = mode === "clips" && usable.some((it) => it.clips?.length && !it.clips[0].whole);
   const onCobalt = brief.color === "cobalt";
 
@@ -30,7 +32,7 @@ export default function BriefView({ brief, items, backHref = "/lists" }) {
       .filter(Boolean)
       .join(" · ");
 
-  const queue = usable.map((it) => ({
+  const queue = playable.map((it) => ({
     ...(it.episodeRef ? { episodeRef: it.episodeRef } : {}),
     ...(it.showRef ? { showRef: it.showRef } : {}),
     episodeId: it.episodeId,
@@ -81,6 +83,7 @@ export default function BriefView({ brief, items, backHref = "/lists" }) {
       )}
 
       {items.map((it, i) => {
+        if (it.kind === "show") return <ShowItem key={`show-${it.showRef || it.feedId}-${i}`} it={it} />;
         const clips = mode === "clips" ? it.clips || [] : [];
         const partial = clips.length > 0 && !clips[0].whole;
         const label = partial
@@ -162,5 +165,50 @@ export default function BriefView({ brief, items, backHref = "/lists" }) {
 
       <QueueAll items={queue} tone={brief.color} />
     </div>
+  );
+}
+
+// A whole show in a list: its cover and name (to the show page), a Hook show pill, and its newest episode to play.
+function ShowItem({ it }) {
+  const n = it.newest;
+  const ep = n && {
+    id: n.episodeId,
+    ref: n.episodeRef,
+    showRef: n.showRef,
+    title: n.episode,
+    feedId: n.feedId,
+    feedTitle: n.show,
+    image: n.image,
+    audio: n.audio,
+    duration: n.duration,
+  };
+  return (
+    <article className="brief__item">
+      <div className="brief__show">
+        <div className="row gap center min0">
+          <Art src={it.image} title={it.show} size={64} radius={14} showRef={it.showRef} feedId={it.feedId} />
+          <span className="min0">
+            <Link href={showHref(it.showRef, it.feedId)} className="brief__showname">
+              {it.show}
+            </Link>
+            {it.author && <span className="muted brief__showby">{it.author}</span>}
+          </span>
+        </div>
+        <span className="brief__label">WHOLE SHOW</span>
+      </div>
+      {ep && (
+        <p className="brief__newest">
+          Newest:{" "}
+          <Link href={episodeHref(n.episodeRef, n.episodeId)} className="u-link">
+            {n.episode}
+          </Link>
+          {n.date > 0 && <span className="muted"> · {shortDate(n.date)}</span>}
+        </p>
+      )}
+      <div className="brief__actions">
+        {ep && <PlayButton episode={ep} />}
+        <HookShowPill episode={{ showRef: it.showRef, feedId: it.feedId, feedTitle: it.show, feedImage: it.image }} short />
+      </div>
+    </article>
   );
 }

@@ -348,11 +348,20 @@ li:last-child > .pick { border-bottom: var(--line); }
 .brief-more { display: block; margin: 16px auto 0; }
 /* List builder: shows that match the search, and a show's episodes. */
 .brief-shows { margin-bottom: 8px; }
-.brief-show { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 10px 0; border-top: var(--line); }
-li:last-child > .brief-show { border-bottom: var(--line); }
+.brief-show { display: flex; gap: 10px; align-items: center; border-top: var(--line); }
+li:last-child.brief-show { border-bottom: var(--line); }
+.brief-show__pick { display: flex; gap: 12px; align-items: center; flex: 1; min-width: 0; text-align: left; padding: 10px 0; }
+.brief-show__pick.is-on .pick__box { background: var(--cobalt); color: var(--white); }
 .brief-show__title { display: block; font-weight: 700; font-size: 16px; line-height: 1.2; }
 .brief-show__by { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brief-show__go { flex: none; color: var(--cobalt); }
+.brief-show__go { flex: none; color: var(--cobalt); padding: 10px 0; }
+.brief-hint { margin: -4px 0 10px; }
+.brief-wholeshow { margin-bottom: 10px; }
+.order__showname { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brief__showname { display: block; font-size: 19px; font-weight: 700; line-height: 1.2; }
+.order__kind { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+.brief__showby { display: block; font-size: 15px; margin-top: 2px; }
+.brief__newest { margin: 10px 0 0; font-size: 15px; }
 .brief-step { display: block; margin: 22px 0 8px; color: var(--muted); }
 .brief-back { display: block; margin: 22px 0 4px; font-weight: 700; color: var(--cobalt); }
 .brief-showhead { display: flex; gap: 12px; align-items: center; margin: 14px 0 10px; }
