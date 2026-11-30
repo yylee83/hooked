@@ -7,7 +7,6 @@ import KeysNotice from "@/components/KeysNotice";
 import { artOf, episodeCard, safe, searchEpisodes, searchShows } from "@/lib/podcastindex";
 import { minutes as mins, plural } from "@/lib/format";
 import SearchFilters from "@/components/SearchFilters";
-import FriendsResults from "@/components/FriendsResults";
 import { PersonRow } from "@/components/Friends";
 import { searchBriefs, searchPeople } from "@/lib/search-community";
 import ForYou from "@/components/ForYou";
@@ -15,7 +14,6 @@ import { isPodcastLink, linkTarget, resolveLink } from "@/lib/links";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppleCharts, PopularOnHooked, SectionLoading } from "@/components/SearchSections";
-import { cookies } from "next/headers";
 import { SignInButton } from "@/components/Account";
 import { searchOwnShows, withRefs, withShowRefs } from "@/lib/catalog";
 import SearchRecorder from "@/components/SearchRecorder";
@@ -80,12 +78,9 @@ function href(q, type, max) {
 // next.config.mjs still sends /search?q=… here for links opened from outside.
 export default async function SearchPage({ searchParams }) {
   const sp = await searchParams;
-  // Does this browser have a sign-in cookie? Only a hint (not checked with the database), so the Friends pill
-  // can be drawn from the start instead of popping in once the browser has loaded your account.
-  const signedInHint = (await cookies()).getAll().some((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name) && c.value);
   const query = (sp.q || "").trim();
-  const type = ["shows", "episodes", "friends", "people", "briefs", "credits"].includes(sp.type) ? sp.type : "all";
-  const friends = type === "friends"; // searched in the browser, where we know who you follow (FriendsResults)
+  // The Friends filter was removed (YY, 2026-11-30); old ?type=friends links fall back to All.
+  const type = ["shows", "episodes", "people", "briefs", "credits"].includes(sp.type) ? sp.type : "all";
   // People and Briefs are sections in All (only when something matches), with "See all" views of their own.
   const community = type === "people" || type === "briefs" || type === "credits";
   const max = Math.min(200, Math.max(PAGE, parseInt(sp.max) || PAGE));
@@ -111,7 +106,7 @@ export default async function SearchPage({ searchParams }) {
 
   if (linkError) {
     // fall through to the message below
-  } else if (query && !friends && !community) {
+  } else if (query && !community) {
     const [e, s] = await Promise.all([
       type === "shows" ? { data: [] } : safe(searchEpisodes(query, type === "episodes" ? max + 1 : 6)),
       type === "episodes" ? { data: [] } : safe(searchShows(query, type === "shows" ? max + 1 : 6)),
@@ -298,7 +293,7 @@ export default async function SearchPage({ searchParams }) {
       </p>
 
       {/* Filters for the search, always right under the box so it's clear what they filter. */}
-      <SearchFilters key={type} type={type} signedInHint={signedInHint} />
+      <SearchFilters key={type} type={type} />
 
       {/* Follow what you searched for ("Marc Maron"): hear about each new episode about it (YY, 2026-11-25). */}
       {query && !linkError && (type === "all" || type === "episodes") && (
@@ -340,17 +335,16 @@ export default async function SearchPage({ searchParams }) {
         <SearchRecorder query={query} filter={type} shows={shows.length} episodes={episodes.length} people={found.people.length} briefs={foundBriefs.briefs.length} />
       )}
       <div data-search-results>
-        {friends && query && !linkError && <FriendsResults query={query} />}
         {type === "people" && (peopleSection || <p className="muted">No one on Hooked matches “{query}”.</p>)}
         {type === "briefs" && (briefsSection || <p className="muted">No lists match “{query}”.</p>)}
         {/* All: someone's exact name goes first; partial name matches come after shows and episodes. */}
         {type === "all" && found.exact && peopleSection}
         {/* Always shows, then episodes, so the page looks the same for every search. */}
-        {!friends && !community && showsSection}
+        {!community && showsSection}
         {/* Someone's guest spots and shows, between shows and episodes (only for name searches that find some). */}
         {type === "all" && <CreditsSection found={credits} query={query} />}
         {type === "credits" && query && <CreditsSection found={credits} query={query} full />}
-        {!friends && !community && episodesSection}
+        {!community && episodesSection}
         {type === "all" && !found.exact && peopleSection}
         {type === "all" && briefsSection}
       </div>
