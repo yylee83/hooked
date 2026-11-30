@@ -40,6 +40,8 @@ const noop = () => () => {};
 const WHY = {
   blocked: "This show's host doesn't allow saving. It still plays when you're online.",
   full: "Your phone is out of room for downloads.",
+  signal: "The connection dropped partway. Tap to try again.",
+  unavailable: "The show's host didn't send the file just now. Tap to try again.",
 };
 
 export function DownloadButton({ episode }) {
@@ -67,7 +69,7 @@ export function DownloadButton({ episode }) {
   }
 
   const label =
-    s.state === "saving" ? (s.pct ? `Saving ${s.pct}%` : "Saving…") : s.state === "saved" ? (confirm ? "Remove download?" : "✓ Downloaded") : s.state === "error" ? "Can't save this one" : "Download";
+    s.state === "saving" ? (s.pct ? `Saving ${s.pct}%` : "Saving…") : s.state === "saved" ? (confirm ? "Remove download?" : "✓ Downloaded") : s.state === "error" ? (s.why === "signal" || s.why === "unavailable" ? "Try again" : "Can't save this one") : "Download";
 
   return (
     <span className="dl-wrap">
