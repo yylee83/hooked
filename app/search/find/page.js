@@ -23,6 +23,7 @@ import { FollowTopicButton } from "@/components/FollowTopic";
 import { showHref } from "@/lib/addresses";
 import { namedShow, norm } from "@/lib/rank";
 import { placeAppleEpisodes, placeAppleShows } from "@/lib/search";
+import { creditEpisodes } from "@/lib/credits";
 
 export const metadata = { title: "Search" };
 
@@ -43,6 +44,30 @@ function ShowRow({ s }) {
   );
 }
 
+// "With Tig Notaro": episodes the person searched for is on (lib/credits.js, free, from Podcast Index). In All, the
+// first 3 with See all; `type=credits` lists them all.
+function CreditsSection({ found, full, query }) {
+  if (!found) return full ? <p className="muted">No episodes name “{query}” as a guest or host.</p> : null;
+  const list = full ? found.episodes : found.episodes.slice(0, 3);
+  return (
+    <section>
+      <div className="row center" style={{ justifyContent: "space-between" }}>
+        <h2 className="label">With {found.name}</h2>
+        {!full && found.total > 3 && (
+          <Link href={href(query, "credits")} className="more-link">
+            See all {found.total} →
+          </Link>
+        )}
+      </div>
+      <ul>
+        {list.map((ep) => (
+          <EpisodeRow key={ep.ref || ep.id} ep={ep} tag={ep.role} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function href(q, type, max) {
   const p = new URLSearchParams({ q });
   if (type) p.set("type", type);
@@ -59,10 +84,10 @@ export default async function SearchPage({ searchParams }) {
   // can be drawn from the start instead of popping in once the browser has loaded your account.
   const signedInHint = (await cookies()).getAll().some((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name) && c.value);
   const query = (sp.q || "").trim();
-  const type = ["shows", "episodes", "friends", "people", "briefs"].includes(sp.type) ? sp.type : "all";
+  const type = ["shows", "episodes", "friends", "people", "briefs", "credits"].includes(sp.type) ? sp.type : "all";
   const friends = type === "friends"; // searched in the browser, where we know who you follow (FriendsResults)
   // People and Briefs are sections in All (only when something matches), with "See all" views of their own.
-  const community = type === "people" || type === "briefs";
+  const community = type === "people" || type === "briefs" || type === "credits";
   const max = Math.min(200, Math.max(PAGE, parseInt(sp.max) || PAGE));
 
   // Pasted an Apple Podcasts or Spotify link? Go straight to that episode's page (Play, Log it, + Up next).
@@ -77,6 +102,8 @@ export default async function SearchPage({ searchParams }) {
   const wantPeople = query && !linkError && (type === "all" || type === "people");
   const wantBriefs = query && !linkError && (type === "all" || type === "briefs");
   const peoplePromise = wantPeople ? searchPeople(query, type === "people" ? 30 : 3) : null;
+  // Episodes the person searched for is on ("With Tig Notaro"); the same Podcast Index answer as Episodes below.
+  const creditsPromise = query && !linkError && (type === "all" || type === "credits") ? creditEpisodes(query).catch(() => null) : null;
   const briefsPromise = wantBriefs ? searchBriefs(query, type === "briefs" ? 50 : 3) : null;
   let error = null;
   let episodes = [];
@@ -110,6 +137,13 @@ export default async function SearchPage({ searchParams }) {
   }
   const found = { people: [], exact: false, more: false, ...(await peoplePromise) };
   const foundBriefs = { briefs: [], total: 0, ...(await briefsPromise) };
+  const credits = await creditsPromise;
+  // An episode already shown under "With …" isn't repeated under Episodes.
+  if (credits && type === "all") {
+    const shown = new Set(credits.episodes.slice(0, 3).map((e) => e.id));
+    const rest = episodes.filter((e) => !shown.has(e.id));
+    if (rest.length) episodes = rest;
+  }
   const moreEpisodes = type === "episodes" && episodes.length > max;
   const moreShows = type === "shows" && shows.length > max;
   if (type === "episodes") episodes = episodes.slice(0, max);
@@ -313,6 +347,9 @@ export default async function SearchPage({ searchParams }) {
         {type === "all" && found.exact && peopleSection}
         {/* Always shows, then episodes, so the page looks the same for every search. */}
         {!friends && !community && showsSection}
+        {/* Someone's guest spots and shows, between shows and episodes (only for name searches that find some). */}
+        {type === "all" && <CreditsSection found={credits} query={query} />}
+        {type === "credits" && query && <CreditsSection found={credits} query={query} full />}
         {!friends && !community && episodesSection}
         {type === "all" && !found.exact && peopleSection}
         {type === "all" && briefsSection}

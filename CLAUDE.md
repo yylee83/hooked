@@ -306,6 +306,11 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   ready-made page and shows no results (broke live 2026-11-21 to 22); `next.config.mjs` only keeps old `/search?q=…`
   links working when opened from outside. Their shared lists are in
   `components/SearchSections.js`.
+- **"With Tig Notaro" (YY, 2026-11-30)**: a name search (2–4 words, letters only) adds a section between Shows and
+  Episodes: episodes the feed tags with that person (podcast:person, with Guest/Host when given), or whose title or
+  first lines name them. Free: it reuses the same cached Podcast Index `/search/byperson` answer as Episodes
+  (`lib/credits.js`); 3 in All (not repeated under Episodes), See all at `/search/find?q=…&type=credits` ("Guests" pill).
+  Podchaser was looked at instead and dropped: no free tier any more ($30/mo Starter, REST only), YY 2026-11-30.
 - **Search ranking**: `lib/rank.js`. A result must contain the phrase, or all the words close
   together. Exact show names are boosted (the part before ":" or "|" counts as the name), and so are Apple popularity
   and recency; other languages rank lower. Show nothing rather than unrelated results. Shows only Apple knows:
