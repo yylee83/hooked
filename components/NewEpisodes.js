@@ -19,8 +19,6 @@ import { useRefreshTick } from "@/lib/home-refresh";
 import { allSpots } from "@/lib/progress";
 import { allFinished } from "@/lib/finished";
 import { isListened, listenedKeys } from "@/lib/new-eps-skip";
-import { isNotInterested, useNotInterested } from "@/lib/not-interested";
-import { HiddenCard, NotInterestedButton } from "./NotInterested";
 
 const SAVED = "hooked:new-eps";
 const LOVED = 4; // stars: a rating this high counts the show as one you listen to
@@ -75,23 +73,12 @@ export default function NewEpisodes() {
   const tick = useRefreshTick();
   const who = state ? state.user?.id || "out" : null;
   const listening = useMyListening(state?.user?.id);
-  // "Not interested" (YY, 2026-11-30): those episodes and shows are left out; a card you just hid stays as "Got it"
-  // with Undo until you leave Home. What you hide here isn't sent to the server until then, so the row doesn't reload.
-  const uid = state?.user?.id || null;
-  const ni = useNotInterested(uid);
-  const [hid, setHid] = useState({}); // ep.ref || ep.id -> { kind, ref, showRef }
-  const hidHere = Object.values(hid);
-  const skipShows = [...ni.shows].filter((id) => !hidHere.some((h) => h.kind === "show" && h.showRef === id));
-  const skipEps = [...ni.episodes].filter((id) => !hidHere.some((h) => h.ref === id));
   // Signed in, wait for your listening totals so the row is asked for once, with all your shows.
-  const ready = state && !(state.user && (listening === undefined || !ni.ready));
-  const shows = ready && state.user ? yourShows(state, listening).filter((id) => !skipShows.includes(id)) : [];
+  const ready = state && !(state.user && listening === undefined);
+  const shows = ready && state.user ? yourShows(state, listening) : [];
   // Episodes you've logged or started are left out (lib/new-eps-skip.js); the server skips them too, so the row fills
   // up with others. The one playing now is hidden here only, so pressing Play doesn't ask for a new row.
-  // Episodes you said you're not interested in go with them, so the server fills the row with others.
-  const logged = state
-    ? [...listenedKeys({ logs: state.logs, spots: allSpots(), finished: allFinished() }), ...skipEps]
-    : [];
+  const logged = state ? listenedKeys({ logs: state.logs, spots: allSpots(), finished: allFinished() }) : [];
   const key = shows.length ? JSON.stringify({ shows, logged }) : "";
   const playingNow = usePlayer()?.current;
 
@@ -121,9 +108,7 @@ export default function NewEpisodes() {
   if (ready ? !shows.length : usable?.mode !== "hooked") return null;
 
   const skip = new Set([...logged, ...listenedKeys({ current: playingNow })]);
-  const episodes = (shown?.episodes || []).filter(
-    (ep) => hid[ep.ref || ep.id] || (!isListened(skip, ep) && !isNotInterested(ni, ep))
-  );
+  const episodes = (shown?.episodes || []).filter((ep) => !isListened(skip, ep));
 
   return (
     <section className="new-eps">
@@ -142,30 +127,13 @@ export default function NewEpisodes() {
         <p className="muted">Nothing new from your shows yet. You’ve caught up.</p>
       ) : (
         <div className="new-eps__row">
-          {episodes.map((ep) => {
-            const k = ep.ref || ep.id;
-            if (hid[k])
-              return (
-                <HiddenCard
-                  key={k}
-                  uid={uid}
-                  episode={hid[k]}
-                  kind={hid[k].kind}
-                  className="new-eps__card"
-                  onKind={(kind) => setHid((h) => ({ ...h, [k]: { ...h[k], kind } }))}
-                  onUndo={() => setHid(({ [k]: _, ...rest }) => rest)}
-                />
-              );
-            return (
-            <article key={k} className="new-eps__card">
+          {episodes.map((ep) => (
+            <article key={ep.ref || ep.id} className="new-eps__card">
               <Art src={ep.image} title={ep.feedTitle} size="100%" radius={12} className="art--fluid" episodeRef={ep.ref} episodeId={ep.id} />
               <Link href={episodeHref(ep.ref, ep.id)} className="new-eps__title">
                 {ep.title}
               </Link>
-              <div className="not-int__line">
-                <p className="new-eps__show">{ep.feedTitle}</p>
-                <NotInterestedButton uid={uid} episode={ep} onHide={(refs) => setHid((h) => ({ ...h, [k]: { kind: "episode", ...refs } }))} />
-              </div>
+              <p className="new-eps__show">{ep.feedTitle}</p>
               <div className="new-eps__foot">
                 {ep.date > 0 && <span className="new-eps__when mono">{released(ep.date)}</span>}
                 <span className="new-eps__acts">
@@ -174,8 +142,7 @@ export default function NewEpisodes() {
                 </span>
               </div>
             </article>
-            );
-          })}
+          ))}
         </div>
       )}
     </section>

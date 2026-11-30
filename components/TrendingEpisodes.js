@@ -118,14 +118,12 @@ export default function TrendingEpisodes() {
                   <Link href={episodeHref(ep.ref)} className="trending-eps__title">
                     {ep.title}
                   </Link>
-                  <div className="not-int__line">
-                    <p className="trending-eps__show">{ep.feedTitle}</p>
-                    <NotInterestedButton uid={uid} episode={ep} onHide={(refs) => setHid((h) => ({ ...h, [ep.ref]: { kind: "episode", ...refs } }))} />
-                  </div>
+                  <p className="trending-eps__show">{ep.feedTitle}</p>
                   <p className="trending-eps__activity mono">{activity(r)}</p>
                   <div className="trending-eps__acts">
                     <PlayButton episode={ep} icon />
                     <QueueButton episode={ep} icon />
+                    <NotInterestedButton uid={uid} episode={ep} onHide={(refs) => setHid((h) => ({ ...h, [ep.ref]: { kind: "episode", ...refs } }))} />
                   </div>
                 </article>
               );
