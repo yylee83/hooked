@@ -2,7 +2,59 @@
 
 Erin and YY built two versions of Hooked in parallel. This repo (YY's) is the shared base. This file records what we decided and the order we're doing the work in. Update it when a decision changes.
 
-## Where we left off (2026-11-24)
+## Where we left off (2026-11-30)
+
+**Start Claude Code in `~/claude/hooked-shared`** (`cd ~/claude/hooked-shared && claude`). `~/claude/hooked` is Erin's
+archived first version: don't build from it.
+
+**First thing next session:** `gh pr list --repo yylee83/hooked`, `git checkout main && git pull`, then
+`supabase migration list` (shows which migrations live has; reads no user data).
+
+**Open PRs (2026-11-30):**
+- **#208 (Erin): "New from your shows" leaves out episodes you've logged or started** (a saved spot, finished in the
+  player, or playing now; the server skips them too, so the row refills). `lib/new-eps-skip.js`, test
+  `node scripts/check-new-eps-skip.mjs`. No migration. Not yet tried signed in on the preview. Open question for Erin:
+  the card vanishes the moment you press Play on Home; she may prefer it to stay until you leave Home.
+- **#207 (YY): save more episodes for offline.** YY's.
+- **#156 (Erin): "Your reach", private influence stats on your profile** (people who want to listen because of you,
+  episodes added via your reviews and sends; the team also sees "listened" in `insights_influence`). Has a migration,
+  `20261125120000_influences.sql`, already on the **test** database. **Before merging:** live has newer migrations
+  (through `20261129220000_taste_profile.sql`), so `supabase db push` will refuse a file dated earlier. Rename it to a
+  new timestamp (and re-check `npm run db:check`). The test database already has it under the old name, so after the
+  rename either repair the test history (`supabase migration repair`) or re-copy test from live. Erin optionally wanted
+  a rehearsal on a fresh export of live first (`scripts/rehearse-migrations.mjs`, checks in `scripts/checks/influences.sql`).
+
+**Waiting on Erin:**
+- **Stuck bottom bar in the Home Screen app** (bar stuck mid-screen, until the app is closed). A temporary readout,
+  shown only to @erin, is live (`components/ViewportReadout.js`, mounted in `app/layout.js`, #183). Next time it
+  sticks, she screenshots the readout. **Remove the readout once the bug is understood.** Theory: iOS standalone mode
+  changes the viewport height after the keyboard or a page change.
+- **Lock screen skip buttons** (2026-11-28): once, in the Home Screen app only, they showed greyed out ⏪ ⏩ instead of
+  the "10" buttons; restarting the app fixed it, and Safari was fine. The code was unchanged (`applyNowPlaying` in
+  `components/Player.js`). Probably iOS forgetting the buttons after a long time in the background. If it happens again, ask what came before (long in the
+  background, another app's audio, a call, starting from the lock screen) and re-send the buttons at that moment.
+
+**Redesign ("calmer look"), done slowly:**
+- **Merged in #188:** Bagel Fat One only for the logo (`--logo`); headings are Geist 800 (`--display`); no shadows or
+  tilted covers; "+ Up next" as text beside reviews; featured list titles the same size as listener lists; thin
+  lines in Search. **Merged in #189:** Home's row is "New from your shows", times like Apple ("7h ago").
+- **Mockups:** design canvases with every page in the new language (Schibsted Grotesk, violet accent, cobalt bands,
+  lighter beige, cool neutrals): directions https://claude.ai/artifact/BHFB1HQ8GXYprvmocfpoto, full pages
+  https://claude.ai/artifact/7FMxk6HHsV6gq8XW29QsRy. The player stays the real box at the bottom that tucks away,
+  not full screen. Friends listening now and New episodes stay on Home.
+- **Offered, not yet asked for:** slim the thick dividers elsewhere (profiles, episode and show pages); the small round
+  + on Trending and New cards as text; the logo's playhead color. Style changes only; no product changes (communities
+  etc. come later).
+
+**Lessons from this stretch:**
+- Push follow-ups to a PR only before it's merged. Check `gh pr view <n> --json state` first. If it's merged, start a fresh
+  branch from main (that's how #189 happened).
+- Preview links are behind Vercel's login: share them with the Vercel MCP `get_access_to_vercel_url` (team
+  `team_XQThrn8SGwIJADfwPQqHzZdY`). Previews use the test database. For "listening now" sections to show there, the
+  test accounts (maya.test, jo.test, sam.test) need a `now_playing` from the last 24 hours.
+- The Supabase CLI asks for explicit consent (`--yes`) before pushing, even to the test database. Ask Erin first.
+
+## Earlier: where we left off (2026-11-24)
 
 **Start Claude Code in `~/claude/hooked-shared`** (`cd ~/claude/hooked-shared && claude`). Some of YY's PRs say
 "`~/hooked`": on Erin's computer that means this folder. `~/claude/hooked` is Erin's archived first version: don't build
