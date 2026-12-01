@@ -9,7 +9,8 @@ import { PlayButton } from "./Player";
 import { QueueButton } from "./Social";
 import { showKey, useStore } from "@/lib/store";
 import { episodeHref } from "@/lib/addresses";
-import { recordPicks, setNotForMe, useMyTaste } from "@/lib/taste";
+import { recordPicks, useMyTaste } from "@/lib/taste";
+import { isNotInterested, setShowNotInterested, useNotInterested } from "@/lib/not-interested";
 
 function inputsFrom(state) {
   // Ordered: shows you're hooked on first (newest first), then shows you rate highly.
@@ -50,6 +51,7 @@ export default function ForYou({ compact = false }) {
   const [picks, setPicks] = useState(null);
   const [nope, setNope] = useState({}); // showRef -> true, for cards you just said "Not for me" to
   const taste = useMyTaste(state?.user?.id || null);
+  const ni = useNotInterested(state?.user?.id || null); // episodes and shows hidden from Home's "…" (YY, 2026-11-30)
   const inputs = state ? inputsFrom(state) : null;
   // Signed in, wait for the profile (a moment) so the first picks are already ranked by it.
   const key = inputs && taste !== undefined ? JSON.stringify({ ...inputs, taste: tasteInput(taste) }) : "";
@@ -109,7 +111,7 @@ export default function ForYou({ compact = false }) {
         <p className="muted">No picks yet. Log a few episodes or follow friends and they'll show up here.</p>
       ) : (
         <div className="foryou">
-          {picks.map((ep) =>
+          {picks.filter((ep) => nope[ep.showRef] !== undefined || !isNotInterested(ni, ep)).map((ep) =>
             nope[ep.showRef] ? (
               <article key={ep.ref || ep.id} className="foryou__card foryou__card--nope">
                 <p className="small">Got it. Fewer like this.</p>
@@ -118,7 +120,7 @@ export default function ForYou({ compact = false }) {
                   className="foryou__nope"
                   onClick={() => {
                     setNope((n) => ({ ...n, [ep.showRef]: false }));
-                    setNotForMe(ep.showRef, true);
+                    setShowNotInterested(state.user?.id, ep.showRef, true);
                   }}
                 >
                   Undo
@@ -142,7 +144,7 @@ export default function ForYou({ compact = false }) {
                   className="foryou__nope"
                   onClick={() => {
                     setNope((n) => ({ ...n, [ep.showRef]: true }));
-                    setNotForMe(ep.showRef);
+                    setShowNotInterested(state.user?.id, ep.showRef);
                   }}
                 >
                   Not for me

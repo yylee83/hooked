@@ -1225,3 +1225,11 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .show-eps__dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; }
 .show-eps__toggle.is-on .show-eps__dot { background: var(--cobalt); border-color: var(--cobalt); }
 .show-eps__hidden { margin: 0; }
+/* "Not interested" on Home's episode cards (components/NotInterested.js): a small grey X after the play and
+   + buttons, and the "Got it" card with Undo that stands in for a card you just hid. */
+.not-int__btn { display: inline-grid; place-items: center; align-self: center; flex: none; width: 24px; height: 30px; margin: 0 -4px 0 -2px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.not-int__btn:hover, .not-int__btn:focus-visible { color: var(--ink); background: rgba(21, 19, 29, 0.06); }
+.not-int__btn:disabled { opacity: 0.5; }
+.not-int__card { justify-content: center; align-items: flex-start; gap: 4px; min-height: 180px; padding: 12px; border: 2px dashed rgba(21, 19, 29, 0.2); border-radius: 12px; }
+.not-int__card p { margin: 0; }
+.not-int__card .foryou__nope { text-align: left; }

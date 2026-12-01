@@ -268,6 +268,12 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   them out from **public logs only** (Erin's 2026-11-11 rule), but nothing shows them; `components/ForYou.js` just
   doesn't send them to `/api/for-you`. Plan: Claude Doc "Hooked:
   smarter Wrapped and For You". Migration `20261129220000_taste_profile.sql`, test `node scripts/check-taste.mjs`.
+- **"Not interested" on Home (YY, 2026-11-30; a listener asked for Spotify's thumbs down)**: a small grey X after the
+  play and + buttons on Trending episodes cards only (signed in; YY: not on New from your shows) hides the episode in one tap (for
+  good, `not_interested_episodes`; YY didn't want a "…" menu first, and chose an X over a thumbs down). The card turns into "Got it" with Undo and "Hide the
+  whole show" (the same `not_for_me` as For You: 90 days, and it lowers the show in the taste profile) until you leave Home. Those
+  episodes and shows are left out of Trending episodes and For You (`lib/not-interested.js`, `components/NotInterested.js`;
+  read with `my_not_interested`). Migration `20261201180000_not_interested.sql`, test `node scripts/check-not-interested.mjs`.
 - **Shares (team only, 2026-11-22)**: each tap on "Share anywhere" for an episode or brief (share menu, Copy link, Messages,
   Email, WhatsApp, X; a closed share menu doesn't count) is saved in `share_events` through `record_share` (`recordShare` in
   `lib/history.js`, called from `components/Share.js`); in-app sends are `recommendations`. Same rules as history: signed in

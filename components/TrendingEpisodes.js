@@ -13,6 +13,8 @@ import { plural } from "@/lib/format";
 import { useRefreshTick } from "@/lib/home-refresh";
 import { findLog, useStore } from "@/lib/store";
 import { freshOrder, recentLeads, rememberLead, withLuck } from "@/lib/fresh-order";
+import { isNotInterested, useNotInterested } from "@/lib/not-interested";
+import { HiddenCard, NotInterestedButton } from "./NotInterested";
 
 const MAX = 10;
 const ASK = 20; // a few more than shown, so ones you've logged can make room (YY, 2026-11-26)
@@ -31,6 +33,9 @@ export default function TrendingEpisodes() {
   const state = useStore();
   const [got, setGot] = useState(null); // { rows, recent, visit }
   const tick = useRefreshTick();
+  const uid = state?.user?.id || null;
+  const ni = useNotInterested(uid);
+  const [hid, setHid] = useState({}); // episode_ref -> { kind: "episode" | "show", ref, showRef }, cards just hidden here
 
   useEffect(() => {
     const db = supabase();
@@ -52,16 +57,18 @@ export default function TrendingEpisodes() {
   // Not the same episode first every visit (YY, 2026-11-26): a light shuffle of the top few, what led lately pushed
   // down, and episodes you've logged at the end (lib/fresh-order.js).
   const logs = state?.logs;
+  // Episodes and shows you said you're not interested in are left out (YY, 2026-11-30), except a card you just hid,
+  // which stays as "Got it" with Undo until you leave Home.
   const rows = useMemo(
     () =>
       got &&
-      freshOrder(got.rows, {
+      freshOrder(got.rows.filter((r) => hid[r.episode_ref] || !isNotInterested(ni, { ref: r.episode_ref, showRef: r.show_id })), {
         key: (r) => r.episode_ref,
         weight: (r) => (r.score || 0.1) * (r.people >= 2 ? 1.5 : 1),
         done: (r) => !!findLog({ logs }, { ref: r.episode_ref }),
         recent: got.recent,
       }).slice(0, MAX),
-    [got, logs]
+    [got, logs, ni, hid]
   );
   const lead = rows?.[0]?.episode_ref;
   const visit = got?.visit;
@@ -93,6 +100,18 @@ export default function TrendingEpisodes() {
                 duration: r.duration_seconds || 0,
                 showRef: r.show_id,
               };
+              if (hid[ep.ref])
+                return (
+                  <HiddenCard
+                    key={ep.ref}
+                    uid={uid}
+                    episode={hid[ep.ref]}
+                    kind={hid[ep.ref].kind}
+                    className="trending-eps__card"
+                    onKind={(kind) => setHid((h) => ({ ...h, [ep.ref]: { ...h[ep.ref], kind } }))}
+                    onUndo={() => setHid(({ [ep.ref]: _, ...rest }) => rest)}
+                  />
+                );
               return (
                 <article key={r.episode_ref} className="trending-eps__card">
                   <Art src={art} title={ep.feedTitle} size="100%" radius={12} className="art--fluid" episodeRef={ep.ref} />
@@ -104,6 +123,7 @@ export default function TrendingEpisodes() {
                   <div className="trending-eps__acts">
                     <PlayButton episode={ep} icon />
                     <QueueButton episode={ep} icon />
+                    <NotInterestedButton uid={uid} episode={ep} onHide={(refs) => setHid((h) => ({ ...h, [ep.ref]: { kind: "episode", ...refs } }))} />
                   </div>
                 </article>
               );
