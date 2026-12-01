@@ -196,6 +196,7 @@ function ShowItem({ it }) {
         </div>
         <span className="brief__label">WHOLE SHOW</span>
       </div>
+      {it.caption && <p className="brief__caption">{it.caption}</p>}
       {ep && (
         <p className="brief__newest">
           Newest:{" "}

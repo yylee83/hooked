@@ -662,7 +662,7 @@ body:has(.player-tab) .briefbar { bottom: calc(150px + env(safe-area-inset-botto
 
 /* ---------- v11: brief editing ---------- */
 .order { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.order__row { position: relative; display: flex; align-items: center; gap: 8px; background: var(--cream); border: 2px solid rgba(21,19,29,.15); border-radius: 14px; padding: 6px 6px 6px 2px; }
+.order__row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--cream); border: 2px solid rgba(21,19,29,.15); border-radius: 14px; padding: 6px 6px 6px 2px; }
 .order.is-dragging { user-select: none; -webkit-user-select: none; }
 .order__row.is-lifted { z-index: 2; background: var(--white); border-color: var(--ink); box-shadow: none; }
 .order__grip { flex: none; align-self: stretch; width: 26px; display: grid; place-items: center; border: 0; background: none; padding: 0; color: rgba(21,19,29,.4); cursor: grab; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -677,6 +677,7 @@ body:has(.player-tab) .briefbar { bottom: calc(150px + env(safe-area-inset-botto
 .order__arrows svg, .order__remove svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .order__arrows button:disabled { opacity: .2; }
 .order__arrows button:not(:disabled):hover, .order__remove:hover { background: rgba(21,19,29,.07); }
+.order__caption { flex: 1 0 100%; margin: 0 0 2px 28px; width: auto; max-width: calc(100% - 28px); padding: 8px 12px; font-size: 16px; border-width: 2px; border-radius: 10px; }
 .order__remove { width: 30px; height: 30px; flex: none; color: var(--muted); }
 .brief__owner { display: flex; gap: 10px; margin: -10px 0 22px; }
 

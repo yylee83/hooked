@@ -566,11 +566,11 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
             {countText(chosen)}
             {total ? ` · ${briefMode === "clips" ? clock(total) : minutes(total)}${chosen.some((x) => x.kind === "show") ? " of episodes" : " total"}` : ""}
           </p>
-          <BriefOrder items={chosen} keyOf={itemKey} onMove={move} onRemove={toggle} />
+          <BriefOrder items={chosen} keyOf={itemKey} onMove={move} onRemove={toggle} onCaption={(x, caption) => setPool((o) => ({ ...o, [itemKey(x)]: { ...o[itemKey(x)], caption } }))} />
           <textarea
             className="input textarea"
             rows={3}
-            placeholder="One or two lines: why this, why now? (optional)"
+            placeholder="A caption for the whole list (optional)"
             spellCheck
             autoCorrect="on"
             autoCapitalize="sentences"

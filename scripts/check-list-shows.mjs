@@ -1,4 +1,5 @@
-// Test for whole shows in lists (supabase/migrations/20261130230000_list_shows.sql): every migration on an empty
+// Test for whole shows in lists (supabase/migrations/20261130230000_list_shows.sql) and item captions
+// (20261201170000_list_captions.sql): every migration on an empty
 // in-memory database, then: a show item keeps only a show we have, with our own name and cover; made-up shows are
 // dropped and never created; episode items still work as before.
 // Usage (from the repo folder): node scripts/check-list-shows.mjs
@@ -55,6 +56,22 @@ check(items[0].show === "Greeking Out" && items[0].image === "https://img/greek.
 check(items[1].showRef === "shwpirat" && items[1].show === "Story Pirates" && !("feedId" in items[1]), "a show only we have works too");
 check(items[2].episodeRef === "epa22222" && items[2].showRef === "shwgreek", "episodes still get our ids");
 check((await shows()) === before, "saving a list creates no shows");
+
+// ---- Captions ----
+await db.exec(`insert into public.banned_words (word) values ('crud') on conflict do nothing`);
+const long = "x".repeat(250);
+const capped = await save([
+  { kind: "show", showRef: "shwgreek", caption: "  Our car favorite.  " },
+  { episodeId: 555, episode: "Medusa", caption: long },
+  { episodeId: 555, episode: "Medusa", caption: "   " },
+]);
+check(capped[0].caption === "Our car favorite.", "a show keeps its caption, trimmed");
+check(capped[1].caption.length === 200, "a long caption is cut to 200 characters");
+check(!("caption" in capped[2]), "an empty caption is dropped");
+const bad = await save([{ episodeId: 555, episode: "Medusa", caption: "what crud" }]).then(() => null, (e) => e);
+check(bad?.code === "HKW01", "a caption with a banned word is refused");
+const badShow = await save([{ kind: "show", showRef: "shwgreek", caption: "crud!" }]).then(() => null, (e) => e);
+check(badShow?.code === "HKW01", "on a whole show too");
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log("\nAll good.");

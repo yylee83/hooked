@@ -9,7 +9,7 @@ import { haptic } from "@/lib/haptics";
 const EDGE = 70; // px from the top or bottom of the screen where a drag scrolls the page
 const SPEED = 12; // px per frame at the very edge
 
-export default function BriefOrder({ items, keyOf, onMove, onRemove }) {
+export default function BriefOrder({ items, keyOf, onMove, onRemove, onCaption }) {
   const listRef = useRef(null);
   const drag = useRef(null); // { from, to, startY, lastY, rows, shift, scroll, raf }
   const [view, setView] = useState(null); // { from, to, dy, shift } for rendering
@@ -151,6 +151,20 @@ export default function BriefOrder({ items, keyOf, onMove, onRemove }) {
               <path d="M2 2l8 8M10 2l-8 8" />
             </svg>
           </button>
+          {/* A line about this one, shown under it on the list page (YY, 2026-12-01). */}
+          {onCaption && (
+            <input
+              className="input order__caption"
+              placeholder="Add a caption (optional)"
+              aria-label={`Caption for ${x.kind === "show" ? x.show : x.episode}`}
+              spellCheck
+              autoCorrect="on"
+              autoCapitalize="sentences"
+              maxLength={200}
+              value={x.caption || ""}
+              onChange={(e) => onCaption(x, e.target.value)}
+            />
+          )}
         </li>
       ))}
     </ol>
