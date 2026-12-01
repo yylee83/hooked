@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Art from "./Art";
 import { haptic } from "@/lib/haptics";
+import { shortDate } from "@/lib/format";
 
 // The brief's running order. Drag a row by its grip (mouse or finger) to move it; the small arrows
 // do the same one step at a time (and work with a keyboard). Built on pointer events, so phones
@@ -9,7 +10,7 @@ import { haptic } from "@/lib/haptics";
 const EDGE = 70; // px from the top or bottom of the screen where a drag scrolls the page
 const SPEED = 12; // px per frame at the very edge
 
-export default function BriefOrder({ items, keyOf, onMove, onRemove }) {
+export default function BriefOrder({ items, keyOf, onMove, onRemove, onCaption }) {
   const listRef = useRef(null);
   const drag = useRef(null); // { from, to, startY, lastY, rows, shift, scroll, raf }
   const [view, setView] = useState(null); // { from, to, dy, shift } for rendering
@@ -108,7 +109,7 @@ export default function BriefOrder({ items, keyOf, onMove, onRemove }) {
           <button
             type="button"
             className="order__grip"
-            aria-label={`Drag to reorder: ${x.episode}`}
+            aria-label={`Drag to reorder: ${x.kind === "show" ? x.show : x.episode}`}
             onPointerDown={(e) => start(e, i)}
             onPointerMove={moveTo}
             onPointerUp={end}
@@ -128,7 +129,11 @@ export default function BriefOrder({ items, keyOf, onMove, onRemove }) {
           </button>
           <span className="mono order__n">{(view ? position(i, view) : i) + 1}</span>
           <Art src={x.image} title={x.show} size={40} radius={9} />
-          <span className="min0 grow order__title">{x.episode}</span>
+          <span className="min0 grow order__title">
+            <span className="order__showname">{x.kind === "show" ? x.show : x.episode}</span>
+            {/* Show or episode, and when the episode came out (YY, 2026-12-01). */}
+            <span className="order__kind mono">{x.kind === "show" ? "Show" : ["Episode", x.date > 0 ? shortDate(x.date) : null].filter(Boolean).join(" · ")}</span>
+          </span>
           <span className="order__arrows">
             <button type="button" onClick={() => (haptic(), onMove(i, i - 1))} disabled={i === 0} aria-label="Move up">
               <Chevron up />
@@ -142,6 +147,20 @@ export default function BriefOrder({ items, keyOf, onMove, onRemove }) {
               <path d="M2 2l8 8M10 2l-8 8" />
             </svg>
           </button>
+          {/* A line about this one, shown under it on the list page (YY, 2026-12-01). */}
+          {onCaption && (
+            <input
+              className="input order__caption"
+              placeholder="Add a caption (optional)"
+              aria-label={`Caption for ${x.kind === "show" ? x.show : x.episode}`}
+              spellCheck
+              autoCorrect="on"
+              autoCapitalize="sentences"
+              maxLength={200}
+              value={x.caption || ""}
+              onChange={(e) => onCaption(x, e.target.value)}
+            />
+          )}
         </li>
       ))}
     </ol>

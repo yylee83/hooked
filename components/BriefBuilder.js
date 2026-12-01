@@ -10,7 +10,7 @@ import { supabase } from "@/lib/supabase/client";
 import { refreshCatalog } from "@/lib/catalog-client";
 import { briefSeconds, clipSeconds, clock } from "@/lib/clips";
 import { minutes, shortDate } from "@/lib/format";
-import { MAX_ITEMS, UNTITLED, savedItem, withOurIds } from "@/lib/briefs-client";
+import { MAX_ITEMS, UNTITLED, savedItem, showItem, withOurIds } from "@/lib/briefs-client";
 import { cleanWordsMessage } from "@/lib/clean-words";
 
 const DRAFT = "hooked:brief-draft";
@@ -22,7 +22,18 @@ const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 const isLink = (s = "") => /^\s*(https?:\/\/|www\.)|podcasts\.apple\.com|open\.spotify\.com/i.test(s);
 // One key per episode: the Podcast Index number when it has one (so the same episode found by search
 // and by a pasted link match), otherwise our own id (shows read from their own feed).
-const itemKey = (x) => (x.episodeId != null ? `p${x.episodeId}` : x.episodeRef ? `r${x.episodeRef}` : `t${x.episode}`);
+// Whole shows (YY, 2026-11-30) by our show id or the Podcast Index number.
+const itemKey = (x) =>
+  x.kind === "show"
+    ? `s${x.feedId != null ? x.feedId : x.showRef}`
+    : x.episodeId != null ? `p${x.episodeId}` : x.episodeRef ? `r${x.episodeRef}` : `t${x.episode}`;
+// "2 shows · 3 episodes"
+const plural = (n, w) => `${n} ${n === 1 ? w : `${w}s`}`;
+function countText(list) {
+  const shows = list.filter((x) => x.kind === "show").length;
+  const eps = list.length - shows;
+  return [shows ? plural(shows, "show") : null, eps || !shows ? plural(eps, "episode") : null].filter(Boolean).join(" · ");
+}
 // Drafts saved before this change kept bare Podcast Index numbers.
 const asKey = (k) => (/^\d+$/.test(String(k)) ? `p${k}` : String(k));
 
@@ -55,6 +66,9 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
   const [picked, setPicked] = useState([]);
   const [pool, setPool] = useState({});
   const [showAll, setShowAll] = useState(false);
+  // Tapping a show (or pasting a show's link) lists its episodes; "Back to …" returns to the search it came from.
+  const [opening, setOpening] = useState("");
+  const lastSearch = useRef(null);
   const [title, setTitle] = useState("");
   // The title follows the topic until you type your own.
   const [titleTouched, setTitleTouched] = useState(false);
@@ -121,8 +135,9 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
       // The list shows only this search. Your picks stay in the brief.
       setResult(data);
+      lastSearch.current = data;
       setShowAll(false);
-      if (!titleTouched) setTitle(titleCase(t));
+      // The name box is at the top now and stays as you typed it; an unnamed list is saved under its search (briefRow).
     } catch (err) {
       setError(err.message);
     } finally {
@@ -173,7 +188,31 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
   const total = briefSeconds(chosen, briefMode);
   const clipCount = result?.mode === "clips" ? result.items.filter((x) => x.clips?.length).length : 0;
 
-  // Tick or untick an episode (up to 12 in a brief).
+  // A show's newest episodes, to pick from. Keeps the topic you searched (it's the list's topic, not the show).
+  async function openShow(key, note = "") {
+    setOpening(key);
+    setError("");
+    try {
+      const res = await fetch(`/api/briefs/show?${new URLSearchParams({ id: key })}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "We couldn't load that show.");
+      setResult({ topic: lastSearch.current?.topic || "", mode: "full", items: data.items, show: data.show, from: lastSearch.current });
+      setShowAll(false);
+      setLinkMsg(note);
+      requestAnimationFrame(() => document.getElementById("brief-results")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    } catch (err) {
+      setError(err.message);
+    }
+    setOpening("");
+  }
+  function backToSearch() {
+    setResult(lastSearch.current);
+    setShowAll(false);
+  }
+
+  const hasShow = (s) => !!s && picked.includes(itemKey(showItem(s)));
+
+  // Tick or untick an episode or a whole show (up to 12 in a list).
   function toggle(item) {
     const k = itemKey(item);
     if (picked.includes(k)) return setPicked((p) => p.filter((x) => x !== k));
@@ -198,10 +237,15 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
       const t = isLink(typed) ? "" : typed;
       const res = await fetch(`/api/briefs/add?${new URLSearchParams({ url, topic: t, mode: briefMode })}`);
       const data = await res.json();
+      if (res.ok && data.show) {
+        setLink("");
+        setAdding(false);
+        return openShow(data.show, data.note);
+      }
       if (!res.ok || !data.item) throw new Error(data.error || "We couldn't find that episode.");
       const item = data.item;
       const k = itemKey(item);
-      if (!picked.includes(k) && picked.length >= MAX_ITEMS) throw new Error(`A list can hold ${MAX_ITEMS} episodes. Remove one first.`);
+      if (!picked.includes(k) && picked.length >= MAX_ITEMS) throw new Error(`A list can hold ${MAX_ITEMS} picks. Remove one first.`);
       setPool((o) => ({ ...o, [k]: item }));
       setPicked((p) => (p.includes(k) ? p : [...p, k]));
       setLink("");
@@ -322,13 +366,36 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
         {isPublished ? "Edit list" : editing?.draft ? "Your draft" : "New list"}
       </h1>
       <p className="muted" style={{ fontSize: 19 }}>
-        Pick a topic. We'll find episodes about it, and you choose the ones that make your list.
+        Name it, then add episodes from any show, person or topic.
       </p>
 
-      <form onSubmit={submitTopic} className="stack" style={{ marginTop: 22 }}>
+      {/* The name comes first (YY, 2026-11-30): people know what the list is before they know what's in it. */}
+      <label className="mono small brief-step" htmlFor="brief-title">
+        Name
+      </label>
+      <input
+        id="brief-title"
+        className="input"
+        placeholder="Like Kid-friendly pods"
+        spellCheck
+        autoCorrect="on"
+        autoCapitalize="sentences"
+        value={title}
+        onChange={(e) => {
+          setTitle(e.target.value);
+          setTitleTouched(!!e.target.value.trim());
+        }}
+        maxLength={80}
+      />
+
+      <label className="mono small brief-step" htmlFor="brief-search">
+        Add episodes
+      </label>
+      <form onSubmit={submitTopic} className="stack">
         <input
+          id="brief-search"
           className="input"
-          placeholder="A person or topic, like Kara Swisher"
+          placeholder="Search a show, person or topic"
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
           required
@@ -336,13 +403,13 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
           maxLength={600} // room for a pasted link; topics are cut to 80 in find()
         />
         <button className="btn btn--cobalt btn--shadow-sm" disabled={loading || topic.trim().length < 2}>
-          {loading ? (mode === "clips" ? "Reading transcripts…" : "Finding episodes…") : "Find episodes"}
+          {loading ? (mode === "clips" ? "Reading transcripts…" : "Searching…") : "Search"}
         </button>
       </form>
 
-      <form className="paste" onSubmit={addLink} style={{ marginTop: 18 }}>
+      <form className="paste" onSubmit={addLink} style={{ marginTop: 14 }}>
         <label className="mono small paste__label" htmlFor="brief-link">
-          Have a specific episode? Paste its Apple Podcasts or Spotify link
+          Or paste an Apple Podcasts or Spotify link (an episode or a show)
         </label>
         <div className="paste__row">
           <input
@@ -350,7 +417,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
             className="input"
             type="url"
             inputMode="url"
-            placeholder="https://open.spotify.com/episode/…"
+            placeholder="https://open.spotify.com/…"
             value={link}
             onChange={(e) => setLink(e.target.value)}
             onPaste={(e) => {
@@ -371,12 +438,61 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
       {error && <p className="nudge" style={{ marginTop: 14 }}>{error}</p>}
 
       {result && (
-        <section>
-          <h2 className="label">
-            {result.items.length
-              ? `${result.items.length} ${result.items.length === 1 ? "episode" : "episodes"}${result.topic ? ` · “${result.topic}”` : ""}`
-              : `Nothing found for “${result.topic}”`}
-          </h2>
+        <section id="brief-results" style={{ scrollMarginTop: 20 }}>
+          {result.show ? (
+            <>
+              {result.from && (
+                <button type="button" className="brief-back" onClick={backToSearch}>
+                  ← Back to “{result.from.topic}”
+                </button>
+              )}
+              <div className="brief-showhead">
+                <Art src={result.show.image} title={result.show.title} size={56} radius={12} />
+                <span className="min0">
+                  <span className="brief-showhead__title">{result.show.title}</span>
+                  <span className="mono small muted">Newest {result.items.length} episodes</span>
+                </span>
+              </div>
+              <button type="button" className={`btn btn--sm brief-wholeshow ${hasShow(result.show) ? "btn--butter" : ""}`} onClick={() => toggle(showItem(result.show))} aria-pressed={hasShow(result.show)}>
+                {hasShow(result.show) ? "✓ Whole show added" : "+ Add the whole show"}
+              </button>
+              <p className="muted small brief-hint">Or tick just the episodes you want.</p>
+            </>
+          ) : (
+            <>
+              {result.shows?.length > 0 && (
+                <>
+                  <h2 className="label">Shows</h2>
+                  <p className="muted small brief-hint">Tick a show to add the whole show, or open it to pick episodes.</p>
+                  <ul className="brief-shows">
+                    {result.shows.map((s) => (
+                      <li key={s.key} className="brief-show">
+                        <button type="button" className={`brief-show__pick ${hasShow(s) ? "is-on" : ""}`} onClick={() => toggle(showItem(s))} aria-pressed={hasShow(s)}>
+                          <span className="pick__box" aria-hidden="true">{hasShow(s) ? "✓" : ""}</span>
+                          <Art src={s.image} title={s.title} size={44} radius={10} />
+                          <span className="min0 grow">
+                            <span className="brief-show__title">{s.title}</span>
+                            {s.author && <span className="brief-show__by">{s.author}</span>}
+                          </span>
+                        </button>
+                        <button type="button" className="brief-show__go mono small" onClick={() => openShow(s.key)} disabled={!!opening}>
+                          {opening === s.key ? "Opening…" : "Episodes →"}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <h2 className="label">
+                {result.items.length
+                  ? `${result.items.length} ${result.items.length === 1 ? "episode" : "episodes"}${result.topic ? ` · “${result.topic}”` : ""}`
+                  : `No episodes found for “${result.topic}”`}
+              </h2>
+              {!result.items.length && (
+                <p className="muted small">{result.shows?.length ? "Try one of the shows above, or" : "Try"} a show&apos;s name, or a word that&apos;s in episode titles.</p>
+              )}
+            </>
+          )}
 
           {result.mode === "clips" && result.items.length > 0 && clipCount === 0 && (
             <div className="notice">
@@ -401,7 +517,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
                     <span className="pick__box" aria-hidden="true">{on ? "✓" : ""}</span>
                     <Art src={x.image} title={x.show} size={56} radius={12} />
                     <span className="min0 grow">
-                      <span className="pick__show">{x.show}</span>
+                      {!result.show && <span className="pick__show">{x.show}</span>}
                       <span className="pick__title">{x.episode}</span>
                       <span className="pick__meta mono">
                         {partial
@@ -427,7 +543,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
               <span className="briefbar__text">
                 <span className="mono briefbar__label">Your list</span>
                 <span className="briefbar__sum">
-                  {chosen.length} {chosen.length === 1 ? "episode" : "episodes"} · {briefMode === "clips" ? clock(total) : minutes(total)}
+                  {[countText(chosen), total ? (briefMode === "clips" ? clock(total) : minutes(total)) : null].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <button type="button" className="btn btn--sm btn--butter" onClick={scrollToBrief}>
@@ -440,33 +556,25 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
 
       {chosen.length > 0 && (
         <section id="your-brief" className="card stack" style={{ marginTop: 26, scrollMarginTop: 20 }}>
-          <h2 className="label" style={{ margin: 0 }}>Your list</h2>
-          {isDraft && (
-            <p className="mono small muted" style={{ margin: 0 }} role="status">
-              {draftSaved === "failed" ? "Couldn't save the draft just now." : "Draft · saved as you go · only you can see it"}
-            </p>
-          )}
-          <p className="mono">
-            {chosen.length} {chosen.length === 1 ? "episode" : "episodes"} · {briefMode === "clips" ? clock(total) : minutes(total)} total
-          </p>
-          <BriefOrder items={chosen} keyOf={itemKey} onMove={move} onRemove={toggle} />
+          {/* The name can be changed here too (YY, 2026-12-01); it's the same as the box at the top. */}
           <input
-            className="input"
-            placeholder="Title"
+            className="input brief-cardtitle"
+            aria-label="List name"
+            placeholder="Name your list"
             spellCheck
             autoCorrect="on"
             autoCapitalize="sentences"
             value={title}
             onChange={(e) => {
               setTitle(e.target.value);
-              setTitleTouched(true);
+              setTitleTouched(!!e.target.value.trim());
             }}
             maxLength={80}
           />
           <textarea
             className="input textarea"
-            rows={3}
-            placeholder="One or two lines: why this, why now? (optional)"
+            rows={2}
+            placeholder="A caption for the whole list (optional)"
             spellCheck
             autoCorrect="on"
             autoCapitalize="sentences"
@@ -474,6 +582,16 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
             onChange={(e) => setDek(e.target.value)}
             maxLength={300}
           />
+          {isDraft && (
+            <p className="mono small muted" style={{ margin: 0 }} role="status">
+              {draftSaved === "failed" ? "Couldn't save the draft just now." : "Draft · saved as you go · only you can see it"}
+            </p>
+          )}
+          <p className="mono">
+            {countText(chosen)}
+            {total ? ` · ${briefMode === "clips" ? clock(total) : minutes(total)}${chosen.some((x) => x.kind === "show") ? " of episodes" : " total"}` : ""}
+          </p>
+          <BriefOrder items={chosen} keyOf={itemKey} onMove={move} onRemove={toggle} onCaption={(x, caption) => setPool((o) => ({ ...o, [itemKey(x)]: { ...o[itemKey(x)], caption } }))} />
           <div className="row gap center">
             <span className="small" style={{ fontWeight: 700 }}>Color</span>
             {COLORS.map((c) => (
