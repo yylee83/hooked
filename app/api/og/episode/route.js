@@ -48,7 +48,7 @@ export async function GET(request) {
   const who = shared?.profile ? shared.profile.display_name || `@${shared.profile.handle}` : null;
   const log = shared?.log;
   const title = clip(ep.title || "", 80);
-  const titleSize = title.length > 50 ? 40 : title.length > 32 ? 46 : 52;
+  const titleSize = title.length > 50 ? 40 : title.length > 32 ? 46 : 54;
 
   return asJpeg(
     new ImageResponse(
@@ -63,8 +63,6 @@ export async function GET(request) {
               height: 400,
               borderRadius: 40,
               border: `6px solid ${C.ink}`,
-              boxShadow: `14px 14px 0 ${C.ink}`,
-              transform: "rotate(-3deg)",
               overflow: "hidden",
               background: C.butter,
               alignItems: "center",
@@ -76,7 +74,7 @@ export async function GET(request) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={cover} width={400} height={400} style={{ objectFit: "cover" }} alt="" />
             ) : (
-              <div style={{ display: "flex", fontFamily: "Bagel", fontSize: 180, color: C.ink }}>{(ep.feedTitle || "h")[0].toLowerCase()}</div>
+              <div style={{ display: "flex", fontSize: 180, fontWeight: 800, color: C.ink }}>{(ep.feedTitle || "h")[0].toLowerCase()}</div>
             )}
           </div>
         </div>
@@ -91,17 +89,17 @@ export async function GET(request) {
             </div>
           </div>
 
-          <div style={{ display: "flex", fontSize: 30, fontWeight: 700, marginTop: 40, color: C.cobalt }}>
+          <div style={{ display: "flex", fontSize: 30, fontWeight: 700, marginTop: 32, color: C.cobalt, flexShrink: 0 }}>
             {who ? clip(`${who} thinks you'd enjoy this`, 44) : "A podcast for you"}
           </div>
           {/* long titles get smaller type so they stay within two or three lines */}
-          <div style={{ display: "flex", fontFamily: "Bagel", fontSize: titleSize, lineHeight: 1.12, marginTop: 14 }}>{title}</div>
-          <div style={{ display: "flex", fontSize: 28, fontWeight: 500, color: C.muted, marginTop: 14 }}>{clip(ep.feedTitle || show?.title || "", 46)}</div>
+          <div style={{ display: "flex", fontSize: titleSize, fontWeight: 800, letterSpacing: -0.025 * titleSize, lineHeight: 1.08, marginTop: 14, flexShrink: 0 }}>{title}</div>
+          <div style={{ display: "flex", fontSize: 28, fontWeight: 500, color: C.muted, marginTop: 12, flexShrink: 0 }}>{clip(ep.feedTitle || show?.title || "", 46)}</div>
 
           {log && (log.rating > 0 || log.hook) && (
-            <div style={{ display: "flex", flexDirection: "column", marginTop: 26, background: "#fff", border: `4px solid ${C.ink}`, borderRadius: 24, padding: "16px 22px", boxShadow: `6px 6px 0 ${C.ink}` }}>
+            <div style={{ display: "flex", flexDirection: "column", marginTop: 22, flexShrink: 0, background: "#fff", border: `4px solid ${C.ink}`, borderRadius: 24, padding: "16px 22px" }}>
               {log.rating > 0 && <StarRow value={Number(log.rating)} />}
-              {log.hook && <div style={{ display: "flex", fontSize: 26, fontWeight: 500, marginTop: log.rating > 0 ? 6 : 0, lineHeight: 1.3 }}>{`“${clip(log.hook, 110)}”`}</div>}
+              {log.hook && <div style={{ display: "flex", fontSize: 26, fontWeight: 500, marginTop: log.rating > 0 ? 6 : 0, lineHeight: 1.3 }}>{`“${clip(log.hook, 84)}”`}</div>}
             </div>
           )}
         </div>
@@ -118,8 +116,6 @@ export async function GET(request) {
             border: `4px solid ${C.ink}`,
             borderRadius: 999,
             padding: "8px 22px",
-            transform: "rotate(-4deg)",
-            boxShadow: `5px 5px 0 ${C.ink}`,
             alignItems: "center",
           }}
         >

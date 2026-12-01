@@ -27,6 +27,7 @@ export async function GET(request) {
   if (!info) return new Response("Not found", { status: 404 });
   const tone = TONE[info.color] || TONE.cobalt;
   const covers = (await Promise.all(info.covers.slice(0, 4).map((u) => coverDataUrl(u, 240)))).filter(Boolean);
+  const titleSize = info.title.length > 28 ? 68 : 84;
   const line = info.author ? `${countText(info.count)} · picked by @${info.author}` : countText(info.count);
 
   return asJpeg(
@@ -36,11 +37,11 @@ export async function GET(request) {
         <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0, paddingRight: 40 }}>
           <div style={{ display: "flex", alignItems: "center" }}>
             <div style={{ display: "flex", fontFamily: "Bagel", fontSize: 44, color: tone.fg, lineHeight: 1 }}>hooked</div>
-            <div style={{ display: "flex", marginLeft: 18, fontSize: 24, fontWeight: 700, background: C.butter, color: C.ink, border: `4px solid ${C.ink}`, borderRadius: 999, padding: "4px 18px", transform: "rotate(-4deg)" }}>
+            <div style={{ display: "flex", marginLeft: 18, fontSize: 24, fontWeight: 700, background: C.butter, color: C.ink, border: `4px solid ${C.ink}`, borderRadius: 999, padding: "4px 18px" }}>
               List
             </div>
           </div>
-          <div style={{ display: "flex", fontFamily: "Bagel", fontSize: info.title.length > 28 ? 64 : 80, lineHeight: 1.02, marginTop: 44 }}>{clip(info.title, 60)}</div>
+          <div style={{ display: "flex", fontSize: titleSize, fontWeight: 800, letterSpacing: -0.03 * titleSize, lineHeight: 1.02, marginTop: 44 }}>{clip(info.title, 60)}</div>
           {info.dek && <div style={{ display: "flex", fontSize: 30, fontWeight: 500, lineHeight: 1.3, marginTop: 20 }}>{clip(info.dek, 90)}</div>}
           <div style={{ display: "flex", fontSize: 26, fontWeight: 700, color: tone.accent, marginTop: "auto" }}>{line}</div>
         </div>
@@ -61,7 +62,6 @@ export async function GET(request) {
                     height: 230,
                     borderRadius: 28,
                     border: `5px solid ${C.ink}`,
-                    boxShadow: `9px 9px 0 ${C.ink}`,
                     transform: `rotate(${spot.rotate}deg)`,
                     overflow: "hidden",
                     background: C.cream,
