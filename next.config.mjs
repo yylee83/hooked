@@ -43,6 +43,7 @@ const nextConfig = {
   // Make sure the share-image fonts ship with the server code.
   outputFileTracingIncludes: {
     "/api/og/episode": ["./assets/**"],
+    "/api/og/brief": ["./assets/**"],
   },
   images: {
     // Podcast cover art lives on thousands of hosts, so allow any. Used to make a small
