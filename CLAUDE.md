@@ -273,7 +273,7 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   good, `not_interested_episodes`; YY didn't want a "…" menu first, and chose an X over a thumbs down). The card turns into "Got it" with Undo and "Hide the
   whole show" (the same `not_for_me` as For You: 90 days, and it lowers the show in the taste profile) until you leave Home. Those
   episodes and shows are left out of Trending episodes and For You (`lib/not-interested.js`, `components/NotInterested.js`;
-  read with `my_not_interested`). Migration `20261130180000_not_interested.sql`, test `node scripts/check-not-interested.mjs`.
+  read with `my_not_interested`). Migration `20261201180000_not_interested.sql`, test `node scripts/check-not-interested.mjs`.
 - **Shares (team only, 2026-11-22)**: each tap on "Share anywhere" for an episode or brief (share menu, Copy link, Messages,
   Email, WhatsApp, X; a closed share menu doesn't count) is saved in `share_events` through `record_share` (`recordShare` in
   `lib/history.js`, called from `components/Share.js`); in-app sends are `recommendations`. Same rules as history: signed in
