@@ -343,6 +343,12 @@ li:last-child > .pick { border-bottom: var(--line); }
 .pick__show { display: block; color: var(--muted); font-size: 14px; }
 .pick__title { display: block; font-weight: 700; font-size: 17px; line-height: 1.22; }
 .pick__meta { display: block; font-size: 12px; margin-top: 4px; color: var(--cobalt); }
+.pick__tick { padding: 0; color: inherit; cursor: pointer; }
+.pick__open { display: flex; gap: 12px; align-items: center; flex: 1; min-width: 0; text-align: left; padding: 0; }
+.pick__preview { padding: 4px 0 16px 40px; }
+li:last-child > .pick__preview { border-bottom: var(--line); }
+li:last-child > .pick:has(+ .pick__preview) { border-bottom: 0; }
+.pick__about { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
 .pick__quote { display: block; font-size: 14px; font-style: italic; color: var(--muted); margin-top: 4px; }
 /* Brief builder: "Your brief" bar, pinned above the bottom nav (and above the mini player when it's open). */
 .brief-more { display: block; margin: 16px auto 0; }
