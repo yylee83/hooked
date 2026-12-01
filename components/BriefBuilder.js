@@ -556,7 +556,32 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
 
       {chosen.length > 0 && (
         <section id="your-brief" className="card stack" style={{ marginTop: 26, scrollMarginTop: 20 }}>
-          <h2 className="label" style={{ margin: 0 }}>{title.trim() || "Your list"}</h2>
+          {/* The name can be changed here too (YY, 2026-12-01); it's the same as the box at the top. */}
+          <input
+            className="input brief-cardtitle"
+            aria-label="List name"
+            placeholder="Name your list"
+            spellCheck
+            autoCorrect="on"
+            autoCapitalize="sentences"
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              setTitleTouched(!!e.target.value.trim());
+            }}
+            maxLength={80}
+          />
+          <textarea
+            className="input textarea"
+            rows={2}
+            placeholder="A caption for the whole list (optional)"
+            spellCheck
+            autoCorrect="on"
+            autoCapitalize="sentences"
+            value={dek}
+            onChange={(e) => setDek(e.target.value)}
+            maxLength={300}
+          />
           {isDraft && (
             <p className="mono small muted" style={{ margin: 0 }} role="status">
               {draftSaved === "failed" ? "Couldn't save the draft just now." : "Draft · saved as you go · only you can see it"}
@@ -567,17 +592,6 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
             {total ? ` · ${briefMode === "clips" ? clock(total) : minutes(total)}${chosen.some((x) => x.kind === "show") ? " of episodes" : " total"}` : ""}
           </p>
           <BriefOrder items={chosen} keyOf={itemKey} onMove={move} onRemove={toggle} onCaption={(x, caption) => setPool((o) => ({ ...o, [itemKey(x)]: { ...o[itemKey(x)], caption } }))} />
-          <textarea
-            className="input textarea"
-            rows={3}
-            placeholder="A caption for the whole list (optional)"
-            spellCheck
-            autoCorrect="on"
-            autoCapitalize="sentences"
-            value={dek}
-            onChange={(e) => setDek(e.target.value)}
-            maxLength={300}
-          />
           <div className="row gap center">
             <span className="small" style={{ fontWeight: 700 }}>Color</span>
             {COLORS.map((c) => (

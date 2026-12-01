@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Art from "./Art";
 import { haptic } from "@/lib/haptics";
+import { shortDate } from "@/lib/format";
 
 // The brief's running order. Drag a row by its grip (mouse or finger) to move it; the small arrows
 // do the same one step at a time (and work with a keyboard). Built on pointer events, so phones
@@ -129,14 +130,9 @@ export default function BriefOrder({ items, keyOf, onMove, onRemove, onCaption }
           <span className="mono order__n">{(view ? position(i, view) : i) + 1}</span>
           <Art src={x.image} title={x.show} size={40} radius={9} />
           <span className="min0 grow order__title">
-            {x.kind === "show" ? (
-              <>
-                <span className="order__showname">{x.show}</span>
-                <span className="order__kind mono">Whole show</span>
-              </>
-            ) : (
-              x.episode
-            )}
+            <span className="order__showname">{x.kind === "show" ? x.show : x.episode}</span>
+            {/* Show or episode, and when the episode came out (YY, 2026-12-01). */}
+            <span className="order__kind mono">{x.kind === "show" ? "Show" : ["Episode", x.date > 0 ? shortDate(x.date) : null].filter(Boolean).join(" · ")}</span>
           </span>
           <span className="order__arrows">
             <button type="button" onClick={() => (haptic(), onMove(i, i - 1))} disabled={i === 0} aria-label="Move up">

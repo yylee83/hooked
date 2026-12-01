@@ -357,8 +357,9 @@ li:last-child.brief-show { border-bottom: var(--line); }
 .brief-show__go { flex: none; color: var(--cobalt); padding: 10px 0; }
 .brief-hint { margin: -4px 0 10px; }
 .brief-wholeshow { margin-bottom: 10px; }
-.order__showname { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.order__showname { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .brief__showname { display: block; font-size: 19px; font-weight: 700; line-height: 1.2; }
+.brief-cardtitle { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -0.01em; padding: 10px 14px; }
 .order__kind { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; }
 .brief__showby { display: block; font-size: 15px; margin-top: 2px; }
 .brief__newest { margin: 10px 0 0; font-size: 15px; }
@@ -670,7 +671,7 @@ body:has(.player-tab) .briefbar { bottom: calc(150px + env(safe-area-inset-botto
 .order__grip:hover, .is-lifted .order__grip { color: var(--ink); }
 .is-dragging, .is-dragging .order__grip { cursor: grabbing; }
 .order__n { font-size: 13px; width: 14px; text-align: center; color: var(--cobalt); flex: none; }
-.order__title { font-weight: 700; font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.order__title { font-weight: 700; font-size: 14px; line-height: 1.25; }
 .order__arrows { display: flex; flex-direction: column; flex: none; }
 .order__arrows button, .order__remove { display: grid; place-items: center; border: 0; background: none; padding: 0; color: var(--ink); border-radius: 8px; }
 .order__arrows button { width: 30px; height: 22px; }
