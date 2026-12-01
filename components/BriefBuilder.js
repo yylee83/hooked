@@ -12,6 +12,7 @@ import { briefSeconds, clipSeconds, clock } from "@/lib/clips";
 import { minutes, shortDate } from "@/lib/format";
 import { MAX_ITEMS, UNTITLED, savedItem, showItem, withOurIds } from "@/lib/briefs-client";
 import { cleanWordsMessage } from "@/lib/clean-words";
+import { episodeHref } from "@/lib/addresses";
 
 const DRAFT = "hooked:brief-draft";
 const COLORS = ["cobalt", "bubblegum", "butter"];
@@ -68,6 +69,7 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
   const [showAll, setShowAll] = useState(false);
   // Tapping a show (or pasting a show's link) lists its episodes; "Back to …" returns to the search it came from.
   const [opening, setOpening] = useState("");
+  const [preview, setPreview] = useState(null); // the episode whose preview is open
   const lastSearch = useRef(null);
   const [title, setTitle] = useState("");
   // The title follows the topic until you type your own.
@@ -513,8 +515,12 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
               const partial = clips.length > 0 && !clips[0].whole;
               return (
                 <li key={itemKey(x)}>
-                  <button type="button" className={`pick ${on ? "is-on" : ""}`} onClick={() => toggle(x)} aria-pressed={on}>
-                    <span className="pick__box" aria-hidden="true">{on ? "✓" : ""}</span>
+                  {/* The box adds it; the cover and title open a preview, to check it's the right one (YY, 2026-12-01). */}
+                  <div className={`pick ${on ? "is-on" : ""}`}>
+                  <button type="button" className="pick__box pick__tick" onClick={() => toggle(x)} aria-pressed={on} aria-label={on ? `Remove “${x.episode}”` : `Add “${x.episode}”`}>
+                    {on ? "✓" : ""}
+                  </button>
+                  <button type="button" className="pick__open" onClick={() => setPreview((p) => (p === itemKey(x) ? null : itemKey(x)))} aria-expanded={preview === itemKey(x)}>
                     <Art src={x.image} title={x.show} size={56} radius={12} />
                     <span className="min0 grow">
                       {!result.show && <span className="pick__show">{x.show}</span>}
@@ -527,6 +533,22 @@ export default function BriefBuilder({ initialTopic = "", editing = null }) {
                       {partial && clips[0].quote && <span className="pick__quote">“…{clips[0].quote}…”</span>}
                     </span>
                   </button>
+                  </div>
+                  {preview === itemKey(x) && (
+                    <div className="pick__preview">
+                      <p className="pick__about">{x.about || "No description from the show for this one."}</p>
+                      <div className="row gap center wrap">
+                        <button type="button" className={`btn btn--sm ${on ? "btn--butter" : "btn--cobalt"}`} onClick={() => toggle(x)}>
+                          {on ? "✓ In your list" : "+ Add to list"}
+                        </button>
+                        {(x.episodeRef || x.episodeId != null) && (
+                          <a href={episodeHref(x.episodeRef, x.episodeId)} target="_blank" rel="noopener" className="u-link small">
+                            Open episode page ↗
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </li>
               );
             })}
