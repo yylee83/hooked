@@ -13,7 +13,7 @@ needed when something in `ios/` or `capacitor.config.json` changes (icon, openin
 | `ios/App/App/Info.plist` | `UIBackgroundModes: audio` (keeps playing with the screen locked), `WKAppBoundDomains: hookedonpods.com`, no export-compliance question. |
 | `ios/App/App/AppDelegate.swift` | Sets the audio session to playback, so podcasts play with the silent switch on. |
 | `ios/App/App/Assets.xcassets` | The 1024×1024 icon and the cream opening screen, made by `node scripts/make-app-icons.mjs`. |
-| `ios/App/App/MainViewController.swift` | The lock screen's skip buttons: back 15 and forward 30, calling the page's `window.hookedSkip` (the website's own lock-screen buttons can only show 10). Set as the screen's class in `Main.storyboard`. |
+| `ios/App/App/MainViewController.swift` | Asks for lock-screen skips of 15 / 30 (calling the page's `window.hookedSkip`), but iOS ignores it: while the web player plays, WebKit owns the lock screen, so the app shows the website's 10s buttons. Real 15 / 30 (and speed) would need the app to play audio natively. Set as the screen's class in `Main.storyboard`. |
 | Plugins (`package.json`, run `npx cap sync ios` after changing) | `@capacitor/haptics` (real taps, used by `lib/haptics.js`), `@capacitor/file-transfer` + `@capacitor/filesystem` (downloads in `lib/downloads.js`: the phone fetches the file itself, so hosts that block websites, like Conan, save too). The page reaches them through `window.Capacitor.Plugins`, so the website never bundles them. |
 | `mobile/www/` | Two small local pages: a fallback, and "Can't reach Hooked" when the site doesn't load. |
 

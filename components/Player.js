@@ -616,11 +616,10 @@ export function PlayerProvider({ children }) {
     set("pause", () => audio.current?.pause());
     // On the website the lock screen skips 10 seconds each way, matching the "10" its buttons show: websites can't
     // change that picture, so the player's own −15 / +30 would jump further than the button says (Erin, 2026-11-21).
-    // The iPhone app draws its own 15 / 30 buttons (ios/App/App/MainViewController.swift) and calls window.hookedSkip,
-    // so there the page leaves those two buttons to the app (YY, 2026-12-02: match the player).
-    const inApp = /HookedApp/.test(navigator.userAgent);
-    set("seekbackward", inApp ? null : () => actions.current.skip(-10));
-    set("seekforward", inApp ? null : () => actions.current.skip(10));
+    // The iPhone app plays through the same web player, and iOS gives that player's lock-screen controls to WebKit, so
+    // the app's own 15 / 30 buttons (MainViewController.swift) never showed; the app keeps the website's 10s (YY, 2026-12-02).
+    set("seekbackward", () => actions.current.skip(-10));
+    set("seekforward", () => actions.current.skip(10));
     set("seekto", (d) => {
       const t = actions.current.total();
       const el = audio.current;

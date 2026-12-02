@@ -352,9 +352,9 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   changes reach it without an App Store release. `capacitor.config.json`, the Xcode project in `ios/` (iPhone only,
   portrait, keeps playing when locked), `mobile/www/` (the "Can't reach Hooked" page). Inside the app the user agent
   ends with `HookedApp`. Icon and opening screen come from `node scripts/make-app-icons.mjs`. On a Mac: `npm run ios`
-  opens it in Xcode. See `docs/IOS_APP.md`. In the app (YY, 2026-12-02): real haptics (`lib/haptics.js`), lock-screen
-  skips of 15 / 30 drawn by the app (`MainViewController.swift` → `window.hookedSkip`; the page leaves its own 10s
-  buttons off there), and downloads fetched by the phone itself (`lib/downloads.js`), so blocked hosts like Conan save.
+  opens it in Xcode. See `docs/IOS_APP.md`. In the app (YY, 2026-12-02): real haptics (`lib/haptics.js`), the
+  website's 10s lock-screen skips (the app's own 15 / 30 in `MainViewController.swift` never showed: WebKit owns the lock
+  screen while the web player plays; real 15 / 30 and speed would need native audio), and downloads fetched by the phone itself (`lib/downloads.js`), so blocked hosts like Conan save.
   Plugins are reached through `window.Capacitor.Plugins`, never imported. Native changes need a new build in Xcode.
 - **Sleep timer (YY, 2026-12-02, like Spotify)**: a moon next to the player's X (`SleepButton` in
   `components/Player.js`): 5, 15, 30, 45 minutes, 1 hour or End of episode; yellow with the minutes left while on.
