@@ -13,7 +13,8 @@ import { NotificationBell } from "./Notifications";
 import { OPEN_SETTINGS } from "./AccountMenu";
 import { supabase as sb } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
-import { hookedShows, initialsOf, saveProfile, signOut, useStore } from "@/lib/store";
+import { hookedShows, initialsOf, saveProfile, setAutolog, signOut, useStore } from "@/lib/store";
+import { autologOn } from "@/lib/autolog-rule";
 import { Diary, UpNextView } from "./LogViews";
 import UpNextCard from "./UpNextCard";
 import { myBriefs } from "@/lib/briefs-client";
@@ -21,6 +22,29 @@ import { minutes, plural, starStats } from "@/lib/format";
 import { showHref } from "@/lib/addresses";
 
 // Notification emails (lib/notify-email.js): follows, replies, sends, thumbs up and + on your reviews.
+// Autolog (Erin, 2026-12-02): log episodes for you near the end, then ask how they were. On unless turned off.
+function AutologToggle({ state }) {
+  const on = autologOn(state.profile);
+  const [busy, setBusy] = useState(false);
+  async function flip() {
+    setBusy(true);
+    await setAutolog(!on).catch(() => {});
+    setBusy(false);
+  }
+  return (
+    <label className="digest autolog-toggle">
+      <input type="checkbox" checked={on} onChange={flip} disabled={busy} />
+      <span>
+        <b>Log episodes automatically when I finish them</b>
+        <span className="autolog-toggle__note">
+          With 4 minutes left (or the last 15% of a short episode) of one you&apos;ve mostly listened to, Hooked logs it
+          for you, then asks how it was. It shows on your profile and in friends&apos; feeds like any log.
+        </span>
+      </span>
+    </label>
+  );
+}
+
 function NotifyEmailToggle({ state }) {
   const [on, setOn] = useState(state.profile?.email_notify !== false);
   const [busy, setBusy] = useState(false);
@@ -208,6 +232,7 @@ function ProfilePanel({ state }) {
           {pwSaved ? "Password saved ✓" : "Set password"}
         </button>
       </div>
+      <AutologToggle state={state} />
       <NotifyEmailToggle state={state} />
       <DigestToggle state={state} />
       <HistoryNote style={{ marginTop: 10 }} />

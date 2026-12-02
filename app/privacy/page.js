@@ -8,7 +8,7 @@ export const metadata = {
   description: "What Hooked on Pods collects, who sees it, and how to get it deleted.",
 };
 
-const UPDATED = "December 1, 2026";
+const UPDATED = "December 2, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -66,7 +66,11 @@ export default function PrivacyPage() {
       <p className="legal__lead">Anyone, including search engines</p>
       <ul>
         <li>Your handle, name and profile page.</li>
-        <li>Your logs, ratings and reviews, the shows you&rsquo;re hooked on, and your published lists.</li>
+        <li>
+          Your logs, ratings and reviews, the shows you&rsquo;re hooked on, and your published lists. Episodes you finish
+          in Hooked&rsquo;s player are logged for you automatically (with about 4 minutes left, once you&rsquo;ve heard
+          most of it), unless you turn that off in My log &rarr; the gear. You can undo any of them.
+        </li>
         <li>Your replies and reactions on reviews, and who you follow and who follows you.</li>
         <li>What you&rsquo;re playing right now: people who follow you see it under &ldquo;Friends listening now&rdquo; for a day.</li>
       </ul>
