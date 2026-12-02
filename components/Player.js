@@ -6,12 +6,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Art from "./Art";
 import FinishPrompt from "./FinishPrompt";
-import { findLog, getState, needsAccount, removeFromList, sameEpisode, setNowPlaying, upNext, useStore } from "@/lib/store";
+import { addLog, findLog, getState, needsAccount, removeFromList, sameEpisode, setNowPlaying, upNext, useStore } from "@/lib/store";
 import { signInHref } from "@/lib/sign-in-first";
 import { episodeHref, logHref } from "@/lib/addresses";
 import { clearLast, clearProgress, loadLast, resumeAt, savedLength, saveLast, saveProgress } from "@/lib/progress";
 import { flushSpots, pullSpots } from "@/lib/progress-sync";
-import { markFinished, useFinished } from "@/lib/finished";
+import { finishedStage, markFinished, useFinished } from "@/lib/finished";
+import { autologOn, shouldAutolog } from "@/lib/autolog-rule";
+import { addHeard, flushHeard, heardOf } from "@/lib/heard";
 import { pullFinished } from "@/lib/finished-sync";
 import { listenPlay, listenSave, listenTick } from "@/lib/history";
 import { ensureRefs } from "@/lib/catalog-client";
@@ -25,10 +27,28 @@ const FINISH = 60; // the last minute of an episode counts as finished
 const marked = new Set();
 const finished = (ep) => {
   const key = ep?.ref || ep?.id;
-  if (!key || marked.has(key)) return;
+  if (!key || marked.has(key) || autologging.has(key)) return; // autolog is asking instead
   marked.add(key);
   const st = getState();
   if (!findLog(st, ep) && !needsAccount(st)) markFinished(ep); // signed out: nothing to log it to
+};
+
+// Autolog (Erin, 2026-12-02): near the end of an episode you've mostly heard, log it for you (no stars yet), then
+// ask "How was it?" (lib/autolog-rule.js, components/FinishPrompt.js). Signed in with the setting on only; never an
+// episode you've logged or one whose autolog you undid. If it can't save, the last minute still asks "Log it?".
+const HEARD_STEP = 5; // a jump bigger than this (seconds) is a skip, not listening
+const autologged = new Set(); // looked at once per visit
+const autologging = new Set(); // logged (or being logged) for you: the "Log it?" in the last minute stays out of it
+const maybeAutolog = (ep, t, duration) => {
+  const key = ep?.ref || ep?.id;
+  if (!key || autologged.has(key) || !shouldAutolog({ duration, t, heard: heardOf(ep) })) return;
+  autologged.add(key);
+  const st = getState();
+  if (!st?.user || needsAccount(st) || !autologOn(st.profile) || findLog(st, ep) || finishedStage(ep) === "gone") return;
+  autologging.add(key);
+  addLog({ ...ep, rating: 0, hook: "" })
+    .then(() => markFinished(ep))
+    .catch(() => autologging.delete(key)); // couldn't save: the last minute asks "Log it?" as before
 };
 
 // Where a play started, for listening history (lib/history.js): the page you were on.
@@ -81,6 +101,7 @@ export function PlayerProvider({ children }) {
   // `pending` holds the spot (in seconds) to start from when you press play.
   const pending = useRef(null);
   const lastSaved = useRef(0);
+  const heardAt = useRef(0); // where the player was at the last tick, to count seconds heard (lib/heard.js)
   const path = usePathname() || "";
   const pathRef = useRef(path);
   const source = useRef("other"); // where the episode now playing was started from (listening history)
@@ -454,6 +475,11 @@ export function PlayerProvider({ children }) {
       } else {
         setProgress(end ? el.currentTime / end : 0);
         setTimes({ elapsed: el.currentTime, length: end || 0 });
+        // Seconds actually heard (small steps forward while playing; jumps are skips).
+        const step = el.currentTime - heardAt.current;
+        if (!el.paused && !el.seeking && step > 0 && step <= HEARD_STEP) addHeard(s.ep, step);
+        heardAt.current = el.currentTime;
+        if (end && !el.paused && !el.seeking) maybeAutolog(s.ep, el.currentTime, end);
         if (end > FINISH && !el.paused && !el.seeking && el.currentTime >= end - FINISH) finished(s.ep);
         // Two minutes from the end, look up what's next on Up next so it can start the moment this one ends.
         if (end && !el.paused && el.currentTime >= end - 120) prefetchNext(s.ep);
@@ -470,7 +496,7 @@ export function PlayerProvider({ children }) {
       const s = seg();
       if (s && !q.current.meta && src.current === s.ep.audio) listenPlay(s.ep, el.currentTime, el.duration, source.current);
     };
-    const off = () => setPlaying(false);
+    const off = () => (setPlaying(false), flushHeard());
     el.addEventListener("timeupdate", onTime);
     el.addEventListener("play", on);
     el.addEventListener("pause", off);

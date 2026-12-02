@@ -1292,3 +1292,27 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .acct-menu__rule { height: 2px; margin: 6px 4px; background: rgba(21, 19, 29, 0.12); }
 .acct-menu__fine { margin: 4px 12px 6px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .acct-menu__fine a { color: var(--muted); }
+
+/* Autolog's "✓ Logged · How was it?" (components/FinishPrompt.js, Erin 2026-12-02) */
+.finish-prompt__hook-label { font-weight: 700; font-size: 14px; }
+.finish-prompt__hook { padding: 10px 14px; font-size: 16px; border-radius: 14px; }
+.finish-prompt__row--even > * { flex: 1 1 0; min-width: 0; justify-content: center; min-height: 44px; padding-inline: 12px; }
+.finish-prompt__row--even .hook-pill { min-height: 44px; border-width: 3px; font-size: 15px; }
+.finish-prompt__note { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
+.finish-prompt__undo { font-size: 13px; font-weight: 600; color: var(--cobalt); }
+/* "Rate what you just heard" on My log (components/FinishedNotLogged.js, Erin 2026-12-02) */
+.finished-list--rate { background: var(--butter); border: var(--line); border-radius: 22px; padding: 14px 16px 4px; }
+.finished-list--rate .finished-list__head { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--ink); }
+.finished-list__intro { margin: 0 0 8px; color: var(--ink); }
+.finished-list--rate .finished-list__row { border-top: 2px solid rgba(21, 19, 29, 0.15); }
+.finished-list--rate .finished-list__row:last-child { border-bottom: 0; }
+.finished-list__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.finished-list__top .finished-list__title { white-space: normal; }
+.finished-list__skip { flex: none; width: 30px; height: 30px; }
+.finished-list__when { margin: 2px 0 0; color: var(--ink); }
+.finished-list__rate { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.finished-list__review { font-size: 14px; font-weight: 700; color: var(--ink); }
+.autolog-toggle { align-items: flex-start; }
+.autolog-toggle input { margin-top: 2px; }
+.autolog-toggle b { display: block; font-size: inherit; font-weight: inherit; } /* same as the email switches */
+.autolog-toggle__note { display: block; margin-top: 3px; font-weight: 400; font-size: 14px; line-height: 1.35; color: var(--muted); }

@@ -235,6 +235,16 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   other request alone. The player uses a saved copy by itself (`localAudioUrl`). When a download finishes, the next download plays (in the Downloads tab's order, carrying on down and wrapping round, skipping ones played to the end since the page opened and ones you've logged; `nextDownload`), then Up next once they're all done; a downloaded Up next item plays from its saved details with no signal. The offline page does the same with downloads, then says "That's all your downloads." (YY, 2026-11-25). Hosts that don't allow other sites to
   read their files (no CORS) show "Can't save this one". The list is its own My log tab, "Downloads" (YY, 2026-11-25). iPhone Safari
   may clear a site's saved files after about a week without opening it (until Hooked is a Home Screen app).
+- **Autolog (Erin, 2026-12-02)**: near the end of an episode you've mostly heard, Hooked logs it for you (no stars),
+  then asks "✓ Logged · How was it?" (`components/FinishPrompt.js`): stars and "What's the hook?" save only on **Save**;
+  "+ Hook show" and Save are the same size; Undo log deletes it and marks it skipped so it isn't autologged again. When:
+  4 minutes left or the last 15%, whichever comes later, and never later than the last minute (`autologAt` in
+  `lib/autolog-rule.js`), once at least half was heard in Hooked's player on that device (`lib/heard.js`; jumps don't
+  count). Signed in, setting on (`profiles.autolog`, default on; My log gear "Log episodes automatically when I finish
+  them", `setAutolog` in `lib/store.js`), never an episode already logged. Missed or ✕'d prompts wait on My log under
+  "Rate what you just heard" (stars, then Save; or Write a review). Autologs are ordinary logs: they show in feeds and
+  count toward Trending like any log (Erin: more activity is the point). If autolog is off or can't save, the old
+  last-minute "Log it?" below still runs. Migration `20261202180000_autolog.sql`, test `node scripts/check-autolog.mjs`.
 - **"Log it?" after listening** (`lib/finished.js`): the last minute of an episode (not a brief's clip) counts as
   finished. If you're looking, the player turns into "✓ Finished · log it?" (`components/FinishPrompt.js`: optional stars,
   a small **Hook show** pill, then **Log it**; it stays ("Saving…") until saved, then shows "✓ Logged" briefly); ✕, or finishing with the screen off, puts it under "Finished, not logged" at the top of My log's
