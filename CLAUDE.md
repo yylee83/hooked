@@ -240,7 +240,7 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   Thumbs up (`agree`) and thumbs down (`disagree`; the two cancel each other out) vote on the review, under it
   (`LogThread`). + (`adding`: wants to listen, and adds the episode to Up next) is `ReviewAdd`, next to the episode
   in lists of reviews (Home, profiles); episode pages leave it out (they have their own "+ Up next"). Older "same", "ooh" and "great" all count as thumbs up.
-  `reviewScore()` ranks reviews on episode pages (adding it > thumbs up > replies > thumbs down). If someone
+  `reviewScore()` ranks reviews on episode pages (adding it > thumbs up > replies; thumbs down counts against; your own review is not pinned first, YY 2026-12-02). If someone
   who tapped + later logs the episode, the review "got them to listen" (that can be worked out from the data).
 - **Shared review links (YY, 2026-12-02)**: `?from=<handle>` on an episode page points at that person's review. Only
   when they sent the link themselves (`s=1`: their own Share sheet, or a send; older own shares carry `v` and no `r`;

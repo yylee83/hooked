@@ -158,8 +158,7 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = nul
       </section>
     );
   const stars = starStats(logs);
-  // Your own review first.
-  if (me) logs = [...logs.filter((l) => l.user_id === me), ...logs.filter((l) => l.user_id !== me)];
+  // Most liked first, like Reddit (YY, 2026-12-02): your own review sits in its place, not pinned to the top.
   return (
     <section>
       <h2 className="label">What listeners think</h2>
