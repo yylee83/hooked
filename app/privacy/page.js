@@ -8,7 +8,7 @@ export const metadata = {
   description: "What Hooked on Pods collects, who sees it, and how to get it deleted.",
 };
 
-const UPDATED = "November 30, 2026";
+const UPDATED = "December 1, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -150,7 +150,7 @@ export default function PrivacyPage() {
 
       <h2>How long we keep it</h2>
       <ul>
-        <li>Your account and what you post: until you delete them or ask us to delete your account.</li>
+        <li>Your account and what you post: until you delete them or delete your account.</li>
         <li>Listening, search and share history, and minutes in the app: one year, then it&rsquo;s deleted automatically.</li>
         <li>Notifications: until you clear them.</li>
       </ul>
@@ -161,7 +161,12 @@ export default function PrivacyPage() {
         <li>Change your handle and name in My log → Edit profile.</li>
         <li>Turn notification emails on or off in My log → the gear.</li>
         <li>
-          To get a copy of your data, correct it, or delete your account and everything in it, email{" "}
+          Delete your account and everything in it in My log → the gear → Delete account. It takes effect right away.
+          Reports other people made about something you posted keep a copy of those words for our safety records, without
+          your name.
+        </li>
+        <li>
+          To get a copy of your data or correct it, or if you&rsquo;d rather we delete your account for you, email{" "}
           <a href="mailto:hello@hookedonpods.com">hello@hookedonpods.com</a> from the address on your account. We&rsquo;ll
           do it within 30 days.
         </li>

@@ -321,6 +321,12 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   `feedNewest` as New episodes, kept 10 minutes), saves what Podcast Index lacks as ours and asks it to re-read the feed;
   those go first (last when sorted oldest). It waits at most 2.5 seconds, then shows Podcast Index's list alone
   (`earlyShowEpisodes` in `lib/catalog.js`, `lib/show-early.js`, test `node scripts/check-show-early.mjs`).
+- **Delete account (YY, 2026-12-01; Apple requires it for the iPhone app)**: My log gear → "Delete account" under Log out
+  (`DeleteAccount` in `components/MyLog.js`; type your handle to confirm). `/api/account/delete` checks the sign-in, removes
+  the rows that hold the id or email with no link to the profile (`invite_uses`, `log_sends_archive`, `allowed_emails`,
+  `waitlist`), then deletes the sign-in account; every other table goes with the profile (`on delete cascade`; reports
+  keep their copied words, names set to empty). Needs `SUPABASE_SERVICE_ROLE_KEY`. **A new table that points at a person
+  must use `on delete cascade`** (or be added to the route). Test: `node scripts/check-account-delete.mjs`.
 - **Show page episodes (Erin, 2026-11-27, like Apple)**: one pill that flips between "Newest ↓" and "Oldest ↑" (`?sort=oldest`: the server fetches
   the whole list, up to Podcast Index's 1,000, and flips it; "Load more" keeps it; the links replace the page so Back
   doesn't step through toggles, `noteReplace` in `components/BackButton.js`) and "Hide logged" (signed in, when you've
