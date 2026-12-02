@@ -14,7 +14,7 @@ import { isPodcastLink, linkTarget, resolveLink } from "@/lib/links";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppleCharts, PopularOnHooked, SectionLoading } from "@/components/SearchSections";
-import { SignInButton } from "@/components/Account";
+import AccountMenu from "@/components/AccountMenu";
 import { searchOwnShows, withRefs, withShowRefs } from "@/lib/catalog";
 import SearchRecorder from "@/components/SearchRecorder";
 import { FollowTopicButton } from "@/components/FollowTopic";
@@ -267,7 +267,7 @@ export default async function SearchPage({ searchParams }) {
     <>
       <div className="row center page-head">
         <h1 className="display h-lg cobalt">Search</h1>
-        <SignInButton />
+        <AccountMenu />
       </div>
       <p className="muted" style={{ marginTop: 6 }}>
         Find your next listen. Search a show, an episode, or anyone who's been a guest.

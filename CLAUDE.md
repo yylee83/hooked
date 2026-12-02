@@ -201,6 +201,12 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   ("+ Up next"), `HookShowButton`; on episode pages also `AddToBriefButton` ("+ Brief", `components/AddToBrief.js`: add to one
   of your briefs or start a draft; helpers in `lib/briefs-client.js`). Done states are yellow (`btn--butter`). `SignInButton` (`components/Account.js`)
   sits in page headers when signed out.
+- **Account menu (Erin, 2026-12-02)**: your initials at the top right of Home, Search (and its results) and Lists open a
+  small menu (`components/AccountMenu.js`): your name and @handle (opens your profile), **Invite friends** (pink; the same
+  invite link as Find people's card, in the `LinkSheet` share sheet), Find people, Your Wrapped, Settings (`/me?settings=1`
+  opens My log's gear panel; on My log itself an `OPEN_SETTINGS` event does), Send feedback (an email to hello@), Sign out,
+  then Privacy · Terms. Signed out, the same spot is the Sign in button. Home keeps its Find friends icon for now (Erin may
+  remove it after talking with YY). Tapping your initials used to open My log (it's in the bottom bar).
 - **API routes** (`app/api/`): `resolve` (paste a link), `episode`, `for-you`, `top-episodes`,
   `genres`, `new-episodes`, `listening-now`, `briefs/draft`, `briefs/add`, `og/episode` (share images), `cron/digest`, `unsubscribe`.
 - **Client state**: `lib/store.js` (useSyncExternalStore). Saves to Supabase. **Logging, Up next and hooking a show

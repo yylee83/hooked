@@ -1258,3 +1258,23 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 }
 .review-scroll.is-end { -webkit-mask-image: none; mask-image: none; }
 .review-when { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+/* ---------- Account menu: your initials on Home, Search and Lists (components/AccountMenu.js, Erin 2026-12-02) ---------- */
+.acct-menu { position: relative; flex: none; }
+.acct-menu__btn { width: 44px; height: 44px; font-size: 16px; padding: 0; color: var(--ink); font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.acct-menu__btn.is-open { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.acct-menu__backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(21, 19, 29, 0.28); animation: fade 0.15s ease; }
+.acct-menu__panel { position: absolute; top: calc(100% + 12px); right: -6px; z-index: 31; width: 272px; max-width: calc(100vw - 24px); display: flex; flex-direction: column; padding: 8px; background: var(--white); border: var(--line); border-radius: 22px; animation: fade 0.15s ease; }
+.acct-menu__me { display: flex; align-items: center; gap: 12px; padding: 8px 10px 12px; border-bottom: 2px solid rgba(21, 19, 29, 0.12); color: var(--ink); text-decoration: none; }
+.acct-menu__face { width: 44px; height: 44px; font-size: 16px; }
+.acct-menu__who { display: flex; flex-direction: column; min-width: 0; }
+.acct-menu__name { font-weight: 800; font-size: 18px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct-menu__sub { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct-menu__row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: inherit; font-weight: 600; font-size: 17px; text-align: left; text-decoration: none; cursor: pointer; }
+.acct-menu__row:hover, .acct-menu__row:focus-visible { background: rgba(21, 19, 29, 0.06); }
+.acct-menu__row:disabled { opacity: 0.6; cursor: default; }
+.acct-menu__row--invite { margin: 8px 0 2px; background: var(--bubblegum); border: 2px solid var(--ink); font-weight: 700; }
+.acct-menu__row--invite:hover, .acct-menu__row--invite:focus-visible { background: var(--bubblegum); filter: brightness(1.04); }
+.acct-menu__rule { height: 2px; margin: 6px 4px; background: rgba(21, 19, 29, 0.12); }
+.acct-menu__fine { margin: 4px 12px 6px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.acct-menu__fine a { color: var(--muted); }

@@ -2,7 +2,7 @@ import Link from "next/link";
 // Searching changes the page without reloading the site, so whatever is playing keeps playing (Erin, 2026-11-19).
 import Form from "next/form";
 import { briefs } from "@/lib/briefs";
-import { SignInButton } from "@/components/Account";
+import AccountMenu from "@/components/AccountMenu";
 import { BriefCard } from "@/components/BriefCards";
 import { recentBriefs } from "@/lib/supabase/public";
 import { searchBriefs } from "@/lib/search-community";
@@ -67,10 +67,10 @@ export default async function BriefsPage({ searchParams }) {
       <div className="row center page-head">
         <h1 className="display h-lg cobalt">Lists</h1>
         <div className="row center page-head__actions">
-          <SignInButton />
           <Link href="/lists/new" className="btn btn--sm btn--cobalt btn--shadow-sm">
             + New list
           </Link>
+          <AccountMenu />
         </div>
       </div>
       <p className="muted" style={{ margin: "8px 0 16px", fontSize: 19 }}>
