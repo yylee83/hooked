@@ -22,17 +22,17 @@ const description = "Log the podcasts you love, see what your friends are hooked
 
 export const metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: `${site.name}: ${site.slogan}`, template: `%s · ${site.name}` },
+  title: { default: `${site.name}: ${site.tagline}`, template: `%s · ${site.name}` },
   description,
   applicationName: site.name,
   openGraph: {
     type: "website",
     siteName: site.name,
-    title: site.slogan,
+    title: `${site.name}: ${site.tagline}`,
     description,
     locale: "en_US",
   },
-  twitter: { card: "summary_large_image", title: site.slogan, description },
+  twitter: { card: "summary_large_image", title: `${site.name}: ${site.tagline}`, description },
   // Added to an iPhone's Home Screen: opens full screen as "Hooked", with the cream splash while it loads.
   appleWebApp: { capable: true, title: site.name, statusBarStyle: "default", startupImage: startupImages },
 };
