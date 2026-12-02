@@ -8,7 +8,7 @@ needed when something in `ios/` or `capacitor.config.json` changes (icon, openin
 
 | Where | What |
 |---|---|
-| `capacitor.config.json` | App id `com.hookedonpods.app`, name "Hooked", loads `https://hookedonpods.com`. Adds `HookedApp` to the browser's user agent, so the site can tell it's inside the app. Navigation is limited to app-bound domains so the site's service worker (downloads, offline page) runs. |
+| `capacitor.config.json` | App id `com.hookedonpods.app`, name "Hooked", loads `https://hookedonpods.com`. Adds `HookedApp` to the browser's user agent, so the site can tell it's inside the app. `contentInset: always` keeps pages below the clock and above the home bar (the site doesn't use `viewport-fit=cover`). Navigation is limited to app-bound domains so the site's service worker (downloads, offline page) runs. |
 | `ios/` | The Xcode project (made by `npx cap add ios`; Swift Package Manager, no CocoaPods). iPhone only, portrait only. |
 | `ios/App/App/Info.plist` | `UIBackgroundModes: audio` (keeps playing with the screen locked), `WKAppBoundDomains: hookedonpods.com`, no export-compliance question. |
 | `ios/App/App/AppDelegate.swift` | Sets the audio session to playback, so podcasts play with the silent switch on. |

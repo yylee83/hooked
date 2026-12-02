@@ -9,7 +9,7 @@
   "ios": {
     "appendUserAgent": "HookedApp",
     "backgroundColor": "#FFF7EE",
-    "contentInset": "never",
+    "contentInset": "always",
     "scrollEnabled": true,
     "limitsNavigationsToAppBoundDomains": true
   }
