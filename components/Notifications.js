@@ -96,7 +96,7 @@ function describe(n, myHandle) {
     case "follow":
       return { text: <><b>{who}</b> followed you</>, href: `/u/${n.actor?.handle || ""}` };
     case "rec":
-      return { text: <><b>{who}</b> sent you {ep}</>, quote: n.body, href: `${page}?from=${encodeURIComponent(n.actor?.handle || "")}` };
+      return { text: <><b>{who}</b> sent you {ep}</>, quote: n.body, href: `${page}?from=${encodeURIComponent(n.actor?.handle || "")}&s=1` };
     case "list": {
       const l = listNote(n);
       return { text: <><b>{who}</b> sent you the list “{l.title}”</>, quote: n.body, href: l.href };

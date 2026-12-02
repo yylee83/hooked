@@ -1241,3 +1241,9 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .not-int__card { justify-content: center; align-items: flex-start; gap: 4px; min-height: 180px; padding: 12px; border: 2px dashed rgba(21, 19, 29, 0.2); border-radius: 12px; }
 .not-int__card p { margin: 0; }
 .not-int__card .foryou__nope { text-align: left; }
+
+/* Share a review (YY, 2026-12-02): a share icon at the end of a review's thumbs and Reply, and the review a shared
+   link opens on, softly marked. */
+.thread__share { margin-left: auto; color: var(--muted); }
+.thread__share:hover { color: var(--ink); }
+.review-focus { scroll-margin-top: 18px; margin: 0 -12px; padding: 12px 12px 4px; border-radius: 16px; background: rgba(255, 225, 77, 0.28); box-shadow: inset 3px 0 0 var(--butter); }

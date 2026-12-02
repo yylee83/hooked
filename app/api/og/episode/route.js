@@ -1,10 +1,12 @@
-// The preview image for a shared episode link: the cover, the episode, and the sharer's take.
+// The preview image for a shared episode link: the cover, the episode, and the sharer's take. When someone shares
+// another person's review (`r=1`), the picture is that review, with the episode underneath (YY, 2026-12-02).
 import { ImageResponse } from "next/og";
 import { artOf } from "@/lib/podcastindex";
 import { REF, loadEpisode } from "@/lib/catalog";
 import { getSharedLog } from "@/lib/supabase/public";
 import { asJpeg, coverDataUrl, loadFonts } from "@/lib/og-image";
 import { atHandle } from "@/lib/deleted-person";
+import { sentByAuthor } from "@/lib/og-paths";
 
 const C = { cobalt: "#2340FF", pink: "#FF7AC6", butter: "#FFE14D", ink: "#15131D", cream: "#FFF7EE", muted: "#55526A" };
 
@@ -50,6 +52,9 @@ export async function GET(request) {
   const log = shared?.log;
   const title = clip(ep.title || "", 80);
   const titleSize = title.length > 50 ? 40 : title.length > 32 ? 46 : 54;
+  const sent = sentByAuthor(Object.fromEntries(url.searchParams));
+
+  if (who && log && (log.rating > 0 || log.hook) && !sent) return reviewImage({ ep, show, cover, who, log, fonts: f });
 
   return asJpeg(
     new ImageResponse(
@@ -91,7 +96,7 @@ export async function GET(request) {
           </div>
 
           <div style={{ display: "flex", fontSize: 30, fontWeight: 700, marginTop: 32, color: C.cobalt, flexShrink: 0 }}>
-            {who ? clip(`${who} thinks you'd enjoy this`, 44) : "A podcast for you"}
+            {who && sent ? clip(`${who} thinks you'd enjoy this`, 44) : "A podcast for you"}
           </div>
           {/* long titles get smaller type so they stay within two or three lines */}
           <div style={{ display: "flex", fontSize: titleSize, fontWeight: 800, letterSpacing: -0.025 * titleSize, lineHeight: 1.08, marginTop: 14, flexShrink: 0 }}>{title}</div>
@@ -129,6 +134,51 @@ export async function GET(request) {
       </div>
     ),
     { width: 1200, height: 630, fonts: f }
+    )
+  );
+}
+
+// Someone's review as the picture: the words big, their stars and name, then the episode it's about.
+function reviewImage({ ep, show, cover, who, log, fonts }) {
+  // Cut long reviews at a word, not mid-word.
+  const full = String(log.hook || "");
+  const hook = full.length > 200 ? `${full.slice(0, 199).replace(/\s+\S*$/, "").replace(/[,;:—–-]+$/, "").trimEnd()}…` : full;
+  const quoteSize = hook.length > 150 ? 38 : hook.length > 95 ? 44 : hook.length > 50 ? 52 : 60;
+  return asJpeg(
+    new ImageResponse(
+      (
+        <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", background: C.cream, fontFamily: "Geist", color: C.ink, padding: "52px 72px 48px" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", fontFamily: "Bagel", fontSize: 44, color: C.cobalt, lineHeight: 1 }}>hooked</div>
+            {log.rating > 0 && <StarRow value={Number(log.rating)} size={40} />}
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", minHeight: 0 }}>
+            {hook ? (
+              <div style={{ display: "flex", fontSize: quoteSize, fontWeight: 500, lineHeight: 1.22, letterSpacing: -0.01 * quoteSize }}>{`“${hook}”`}</div>
+            ) : (
+              <div style={{ display: "flex", fontSize: 56, fontWeight: 800, letterSpacing: -1.4 }}>{`${clip(who, 30)} rated this`}</div>
+            )}
+            {hook && <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: C.cobalt, marginTop: 22 }}>{clip(who, 40)}</div>}
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", paddingTop: 26, borderTop: `3px solid ${C.ink}` }}>
+            <div style={{ display: "flex", width: 96, height: 96, flexShrink: 0, borderRadius: 20, border: `4px solid ${C.ink}`, overflow: "hidden", background: C.butter, alignItems: "center", justifyContent: "center" }}>
+              {cover ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={cover} width={96} height={96} style={{ objectFit: "cover" }} alt="" />
+              ) : (
+                <div style={{ display: "flex", fontSize: 48, fontWeight: 800 }}>{(ep.feedTitle || "h")[0].toLowerCase()}</div>
+              )}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", marginLeft: 24, minWidth: 0, flex: 1 }}>
+              <div style={{ display: "flex", fontSize: 32, fontWeight: 800, letterSpacing: -0.8, lineHeight: 1.1 }}>{clip(ep.title || "", 58)}</div>
+              <div style={{ display: "flex", fontSize: 24, fontWeight: 500, color: C.muted, marginTop: 6 }}>{clip(ep.feedTitle || show?.title || "", 60)}</div>
+            </div>
+          </div>
+        </div>
+      ),
+      { width: 1200, height: 630, fonts }
     )
   );
 }

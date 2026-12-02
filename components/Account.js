@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Art from "./Art";
@@ -94,10 +94,25 @@ export function FreshLogs() {
 // What people on Hooked said about one episode.
 // `initial`: the same reviews, read on the server, so they're in the page itself (search engines and AI tools read
 // them there). The browser then reads them again, so your own review and fresh ones show up.
-export function EpisodeLogs({ episodeId, episodeRef, initial = null }) {
+// `focus`: the handle whose review a shared link points at (`?from=`). The page opens on it, highlighted, with its
+// replies open, like a shared Reddit comment. `episode` (title and ids) lets each review be shared.
+export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = null, episode = null }) {
   const state = useStore();
   const me = state?.user?.id;
   let [logs, setLogs] = useState(initial);
+  // Scroll to the shared review, and again if the list re-sorts once it's read in the browser, until you scroll yourself.
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!focus) return;
+    const stop = () => (moved.current = true);
+    const events = ["wheel", "touchstart", "keydown"];
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, stop));
+  }, [focus]);
+  useEffect(() => {
+    if (!focus || moved.current) return;
+    document.getElementById(`review-${focus}`)?.scrollIntoView({ block: "start" });
+  }, [focus, logs, me, state?.blocked]);
   useEffect(() => {
     const db = supabase();
     if (!db) return setLogs([]);
@@ -160,7 +175,7 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null }) {
       </p>
       <ul>
         {logs.map((l) => (
-          <li key={l.who.handle} className="fresh">
+          <li key={l.who.handle} id={`review-${l.who.handle}`} className={`fresh ${focus === l.who.handle ? "review-focus" : ""}`}>
             <div className="min0 grow">
               <p className="small row gap-xs center wrap">
                 <b>{l.user_id === me ? "You" : atHandle(l.who.handle)}</b>
@@ -172,7 +187,15 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null }) {
                   Edit your review
                 </Link>
               )}
-              <LogThread logUserId={l.user_id} episodeRef={episodeRef} episodeId={episodeId} handle={l.who.handle} />
+              <LogThread
+                logUserId={l.user_id}
+                episodeRef={episodeRef}
+                episodeId={episodeId}
+                handle={l.who.handle}
+                share={episode}
+                review={{ rating: l.rating, hook: l.hook }}
+                {...(focus === l.who.handle ? { defaultOpen: true, id: "thread" } : {})}
+              />
             </div>
           </li>
         ))}
