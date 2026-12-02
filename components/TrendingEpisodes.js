@@ -79,7 +79,7 @@ export default function TrendingEpisodes() {
   if (rows && rows.length < 2) return null;
   return (
     <section className="trending-eps">
-      <h2 className="section-title">Trending episodes</h2>
+      <h2 className="section-title">Trending on Hooked</h2>
       <div className="trending-eps__row">
         {!rows
           ? [0, 1, 2].map((i) => (
