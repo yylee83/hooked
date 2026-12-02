@@ -26,8 +26,9 @@ import { plainText } from "@/lib/podcastindex";
 import { minutes, shortDate } from "@/lib/format";
 import { site } from "@/lib/site";
 import { episodePreviewPath } from "@/lib/og-paths";
+import { atHandle, isDeletedHandle, personHref } from "@/lib/deleted-person";
 
-const cleanFrom = (v) => (typeof v === "string" && /^[a-z0-9._]{2,24}$/i.test(v) ? v.toLowerCase() : null);
+const cleanFrom = (v) => (typeof v === "string" && /^([a-z0-9._]{2,24}|deleted-[0-9a-f]{8})$/i.test(v) ? v.toLowerCase() : null);
 
 export async function generateMetadata({ params, searchParams }) {
   const { id } = await params;
@@ -35,7 +36,7 @@ export async function generateMetadata({ params, searchParams }) {
   const data = (await loadEpisode(id)).data?.episode;
   if (!data) return { title: "Episode" };
   const shared = from ? await getSharedLog(from, { ref: data.ref, id: data.id }) : null;
-  const who = shared?.profile ? shared.profile.display_name || `@${shared.profile.handle}` : null;
+  const who = shared?.profile ? shared.profile.display_name || atHandle(shared.profile.handle) : null;
   const title = who ? `${who} thinks you'd enjoy "${data.title}"` : data.title;
   const notes = plainText(data.description || "");
   // For search results: the show, then the start of the show notes.
@@ -86,9 +87,13 @@ export default async function EpisodePage({ params, searchParams }) {
           <div className="row gap center">
             <Avatar person={shared.profile} size={44} />
             <p className="min0">
-              <Link href={`/u/${shared.profile.handle}`}>
-                <b>{shared.profile.display_name || `@${shared.profile.handle}`}</b>
-              </Link>{" "}
+              {personHref(shared.profile.handle) ? (
+                <Link href={personHref(shared.profile.handle)}>
+                  <b>{shared.profile.display_name || `@${shared.profile.handle}`}</b>
+                </Link>
+              ) : (
+                <b>{atHandle(shared.profile.handle)}</b>
+              )}{" "}
               {talk ? "started this conversation." : "thinks you'd enjoy this."}
             </p>
           </div>
@@ -130,7 +135,7 @@ export default async function EpisodePage({ params, searchParams }) {
         <DownloadButton episode={card} />
       </div>
 
-      {shared?.profile && <JoinNudge from={shared.profile.handle} />}
+      {shared?.profile && !isDeletedHandle(shared.profile.handle) && <JoinNudge from={shared.profile.handle} />}
 
       <EpisodeLogs episodeId={card.id} episodeRef={card.ref} initial={reviews} />
       <JsonLd data={episodeData({ card, description: e.description, path: `/episode/${card.ref || card.id}`, reviews: reviews || [] })} />

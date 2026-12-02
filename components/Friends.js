@@ -15,13 +15,14 @@ import { LOG_EPISODE, episodeOf, withEpisode } from "@/lib/log-episode";
 import DiscoverPeople from "./DiscoverPeople";
 import { timeAgo } from "@/lib/social";
 import { useRefreshTick } from "@/lib/home-refresh";
+import { atHandle, isDeletedHandle, personHref } from "@/lib/deleted-person";
 
 const HOUR = 3600 * 1000;
 
 export function Avatar({ person, size = 48 }) {
   return (
     <span className="avatar" style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }} aria-hidden="true">
-      {initialsOf(person, "?")}
+      {isDeletedHandle(person?.handle) ? "?" : initialsOf(person, "?")}
     </span>
   );
 }
@@ -285,9 +286,13 @@ export function FriendsFeed() {
                 <Art src={l.image || l.feed_image} title={l.feed_title || ""} size={60} radius={12} episodeRef={l.episode_ref} episodeId={l.episode_id} />
                 <div className="min0 grow">
                   <p className="small">
-                    <Link href={`/u/${l.who.handle}`}>
-                      <b>@{l.who.handle}</b>
-                    </Link>{" "}
+                    {personHref(l.who.handle) ? (
+                      <Link href={personHref(l.who.handle)}>
+                        <b>@{l.who.handle}</b>
+                      </Link>
+                    ) : (
+                      <b>{atHandle(l.who.handle)}</b>
+                    )}{" "}
                     {logVerb(l)}
                     {l.logged_at && (
                       <time className="muted" dateTime={l.logged_at} title={new Date(l.logged_at).toLocaleString()}>

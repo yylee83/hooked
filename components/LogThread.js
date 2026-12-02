@@ -8,6 +8,7 @@ import MoreMenu from "./MoreMenu";
 import { MentionInput, MentionText } from "./Mentions";
 import { REACTIONS, deleteComment, postComment, timeAgo, toggleReaction, useThread } from "@/lib/social";
 import { haptic } from "@/lib/haptics";
+import { atHandle, personHref } from "@/lib/deleted-person";
 
 // Small black icons for the reactions. Yours are filled in (and + turns into a check).
 const THUMB = "M7 10.5V21H3.5V10.5z M7 10.5l4.2-7.3c1.6 0 2.8 1.3 2.6 2.9L13.3 9.5h5.4a2 2 0 0 1 2 2.4l-1.5 7.3A2.2 2.2 0 0 1 17 21H7";
@@ -153,9 +154,13 @@ export default function LogThread({ logUserId, episodeRef, episodeId, defaultOpe
               {comments.map((c) => (
                 <li key={c.id} className="comment">
                   <p className="comment__meta">
-                    <Link href={`/u/${c.author?.handle || ""}`} className="comment__who">
-                      @{c.author?.handle || "someone"}
-                    </Link>
+                    {personHref(c.author?.handle) ? (
+                      <Link href={personHref(c.author.handle)} className="comment__who">
+                        @{c.author.handle}
+                      </Link>
+                    ) : (
+                      <span className="comment__who">{c.author?.handle ? atHandle(c.author.handle) : "@someone"}</span>
+                    )}
                     {c.author_id === logUserId && <span className="comment__op">author</span>}
                     <span className="muted"> · {timeAgo(c.created_at)}</span>
                     {(me?.id === c.author_id || isOwner) && (

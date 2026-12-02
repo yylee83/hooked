@@ -74,6 +74,84 @@ function LogOutButton() {
   );
 }
 
+// Delete account, under Log out (Apple requires it in any app with accounts). Asks once, with the handle typed in, so
+// it can't happen by a slip. Reviews, replies and lists stay up under "[deleted]" unless the box is ticked (YY,
+// 2026-12-01, Reddit style). The server does the deleting (app/api/account/delete/route.js).
+function DeleteAccount({ state }) {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [deletePosts, setDeletePosts] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const router = useRouter();
+  const handle = state.profile?.handle || "";
+  const ready = typed.trim().replace(/^@/, "").toLowerCase() === handle.toLowerCase();
+
+  async function remove() {
+    setBusy(true);
+    setError("");
+    try {
+      const { data } = await sb().auth.getSession();
+      const token = data?.session?.access_token;
+      const res = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ deletePosts }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.deleted) throw new Error(out.error || "Couldn't delete your account just now. Try again.");
+      await signOut({ local: true });
+      router.replace("/");
+    } catch (e) {
+      setError(e.message);
+      setBusy(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <button type="button" className="link-btn small account-delete__open" onClick={() => setOpen(true)}>
+        Delete account
+      </button>
+    );
+  }
+  return (
+    <div className="account-delete">
+      <p className="account-delete__title">Delete your account?</p>
+      <p className="muted small">
+        This removes your profile, name, email, follows, Up next and listening history for good. It can&rsquo;t be undone.
+        Your reviews, replies and lists stay up as by &ldquo;[deleted]&rdquo;, so conversations still make sense.
+      </p>
+      <label className="digest account-delete__posts">
+        <input type="checkbox" checked={deletePosts} onChange={(e) => setDeletePosts(e.target.checked)} disabled={busy} />
+        <span>Also delete my reviews, replies and lists</span>
+      </label>
+      <label className="small account-delete__label" htmlFor="account-delete-handle">
+        Type your handle, @{handle}, to confirm
+      </label>
+      <input
+        id="account-delete-handle"
+        className="input"
+        value={typed}
+        onChange={(e) => setTyped(e.target.value)}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        disabled={busy}
+      />
+      {error && <p className="small account-delete__error">{error}</p>}
+      <div className="row gap center" style={{ marginTop: 12 }}>
+        <button type="button" className="btn btn--sm btn--ink" disabled={!ready || busy} onClick={remove}>
+          {busy ? "Deleting…" : "Delete my account"}
+        </button>
+        <button type="button" className="link-btn small" disabled={busy} onClick={() => (setOpen(false), setTyped(""), setError(""))}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // Sign-in prompt, first-time handle setup, or profile controls.
 function ProfilePanel({ state }) {
   const [editing, setEditing] = useState(false);
@@ -133,6 +211,7 @@ function ProfilePanel({ state }) {
       <DigestToggle state={state} />
       <HistoryNote style={{ marginTop: 10 }} />
       <LogOutButton />
+      <DeleteAccount state={state} />
       {pwOpen && (
         <div className="card" style={{ marginTop: 16 }}>
           <p className="label" style={{ marginTop: 0 }}>Set a password</p>

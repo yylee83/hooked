@@ -15,6 +15,7 @@ import { useRefreshTick } from "@/lib/home-refresh";
 import { findLog, isBlocked, useStore } from "@/lib/store";
 import { timeAgo } from "@/lib/social";
 import { freshOrder, recentLeads, rememberLead, withLuck } from "@/lib/fresh-order";
+import { atHandle } from "@/lib/deleted-person";
 
 const MAX = 15; // conversations loaded
 const SCROLL_FROM = 7; // more than this many: the list scrolls inside its own box (YY, 2026-11-22; 4 → 7 with the taller box, 2026-11-29)
@@ -192,7 +193,7 @@ export default function FeaturedDiscussions() {
             <p className="featured-talk__who">
               <Avatar person={c.person} size={24} />
               <span className="featured-talk__name">
-                {c.person.display_name ? <b>{c.person.display_name}</b> : <b>@{c.person.handle}</b>}
+                {c.person.display_name ? <b>{c.person.display_name}</b> : <b>{atHandle(c.person.handle)}</b>}
                 {c.person.display_name && <span className="featured-talk__handle">@{c.person.handle}</span>}
               </span>
               {c.at && (
@@ -204,7 +205,7 @@ export default function FeaturedDiscussions() {
             <p className="featured-talk__hook">{c.hook}</p>
             {c.reply && (
               <p className="featured-talk__reply">
-                ↳ <b>@{c.reply.author.handle}</b> {c.reply.body}
+                ↳ <b>{atHandle(c.reply.author.handle)}</b> {c.reply.body}
               </p>
             )}
             <div className="featured-talk__ep">

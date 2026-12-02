@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { block, isBlocked, unblock, useStore } from "@/lib/store";
 import { REPORT_REASONS, sendReport } from "@/lib/report-client";
 import { haptic } from "@/lib/haptics";
+import { atHandle, isDeletedHandle } from "@/lib/deleted-person";
 
 const NOUN = { review: "review", reply: "reply", list: "list", profile: "profile" };
 
@@ -46,7 +47,7 @@ function MoreSheet({ person, what, blocked, onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const noun = NOUN[what?.kind] || "post";
-  const who = `@${person.handle || "this person"}`;
+  const who = person.handle ? atHandle(person.handle) : "@this person";
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -127,7 +128,7 @@ function MoreSheet({ person, what, blocked, onClose }) {
               onChange={(e) => setNote(e.target.value)}
               aria-label="Anything else we should know"
             />
-            <p className="small muted more-sheet__fine">Only the Hooked team sees reports. {person.handle ? `@${person.handle}` : "They"} won&apos;t know it was you.</p>
+            <p className="small muted more-sheet__fine">Only the Hooked team sees reports. {person.handle && !isDeletedHandle(person.handle) ? `@${person.handle}` : "They"} won&apos;t know it was you.</p>
             <button className="btn btn--cobalt btn--shadow-sm" disabled={!reason || busy} onClick={() => run(() => sendReport(what, reason, note), "reported")}>
               {busy ? "Sending…" : "Send report"}
             </button>
@@ -209,7 +210,7 @@ export function BlockedNote({ person }) {
   if (!isBlocked(state, person.id)) return null;
   return (
     <p className="blocked-note">
-      You blocked @{person.handle}. Their reviews and replies are hidden from you. To unblock, tap “…” above.
+      You blocked {atHandle(person.handle)}. Their reviews and replies are hidden from you. To unblock, tap “…” above.
     </p>
   );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { featuredBriefsFor } from "@/lib/briefs-server";
 import { briefsWithEpisode } from "@/lib/supabase/public";
+import { atHandle } from "@/lib/deleted-person";
 
 export default async function FeaturedInBriefs({ episode }) {
   const [featured, listeners] = await Promise.all([
@@ -21,7 +22,7 @@ export default async function FeaturedInBriefs({ episode }) {
         {list.map((b) => (
           <Link key={b.key} href={b.href} className={`ep-briefs__item ep-briefs__item--${b.color || "cobalt"}`}>
             <span className="ep-briefs__title">{b.title}</span>
-            {b.note ? <span className="ep-briefs__note">{b.note}</span> : b.by && <span className="ep-briefs__by">A list by @{b.by}</span>}
+            {b.note ? <span className="ep-briefs__note">{b.note}</span> : b.by && <span className="ep-briefs__by">A list by {atHandle(b.by)}</span>}
           </Link>
         ))}
       </div>
