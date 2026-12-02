@@ -215,22 +215,6 @@ export function FriendsFeed() {
 
   return (
     <>
-      {sent.length > 0 && (
-        <>
-          <h2 className="section-title">Sent to you</h2>
-          <ul className="sent">
-            {(allSent ? sent : sent.slice(0, 2)).map((g) => (
-              <SentRow key={g[0].id} sends={g} onDismiss={() => setData({ ...data, recs: data.recs.filter((x) => !g.includes(x)) })} />
-            ))}
-          </ul>
-          {sent.length > 2 && (
-            <button className="link-btn small sent__more" onClick={() => setAllSent(!allSent)} aria-expanded={allSent}>
-              {allSent ? "Show fewer" : `Show all ${sent.length}`}
-            </button>
-          )}
-        </>
-      )}
-
       {/* No friends have played anything in the last day: what everyone on Hooked is listening to (no names). */}
       {data && !data.listening?.length && <ListeningOnHooked always />}
 
@@ -249,6 +233,23 @@ export function FriendsFeed() {
               );
             })}
           </div>
+        </>
+      )}
+
+      {/* Sent to you, after Friends listening now (Erin, 2026-12-02). */}
+      {sent.length > 0 && (
+        <>
+          <h2 className="section-title">Sent to you</h2>
+          <ul className="sent">
+            {(allSent ? sent : sent.slice(0, 2)).map((g) => (
+              <SentRow key={g[0].id} sends={g} onDismiss={() => setData({ ...data, recs: data.recs.filter((x) => !g.includes(x)) })} />
+            ))}
+          </ul>
+          {sent.length > 2 && (
+            <button className="link-btn small sent__more" onClick={() => setAllSent(!allSent)} aria-expanded={allSent}>
+              {allSent ? "Show fewer" : `Show all ${sent.length}`}
+            </button>
+          )}
         </>
       )}
 
