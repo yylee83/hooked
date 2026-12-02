@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Art from "./Art";
 import Stars from "./Stars";
 import { logVerb, plural, starStats } from "@/lib/format";
-import { initialsOf, isBlocked, useStore } from "@/lib/store";
+import { isBlocked, useStore } from "@/lib/store";
 import { supabase } from "@/lib/supabase/client";
 import LogThread, { ReviewAdd } from "./LogThread";
 import { reviewScore, timeAgo } from "@/lib/social";
@@ -13,7 +13,6 @@ import { episodeHref, logHref } from "@/lib/addresses";
 import { LOG_EPISODE, withEpisode } from "@/lib/log-episode";
 import { atHandle } from "@/lib/deleted-person";
 
-// Top-right avatar: your initials when signed in, a sign-in prompt when not.
 // "Sign in" for page headers. Shows only when signed out, and brings you back here afterwards.
 export function SignInButton() {
   const state = useStore();
@@ -23,16 +22,6 @@ export function SignInButton() {
   return (
     <Link href={`/login${next}`} className="btn btn--sm btn--shadow-sm">
       Sign in
-    </Link>
-  );
-}
-
-export function AvatarLink() {
-  const state = useStore();
-  if (state?.accounts && !state.user) return <SignInButton />;
-  return (
-    <Link href="/me" className="avatar" aria-label="My log">
-      {state?.user ? initialsOf(state.profile) : "me"}
     </Link>
   );
 }

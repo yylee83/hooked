@@ -2,7 +2,7 @@ import Form from "next/form";
 import { Suspense } from "react";
 import ForYou from "@/components/ForYou";
 import SearchFilters from "@/components/SearchFilters";
-import { SignInButton } from "@/components/Account";
+import AccountMenu from "@/components/AccountMenu";
 import { AppleCharts, PopularOnHooked, SectionLoading } from "@/components/SearchSections";
 import NewsExplained from "@/components/NewsExplained";
 
@@ -20,7 +20,7 @@ export default function SearchHome() {
     <>
       <div className="row center page-head">
         <h1 className="display h-lg cobalt">Search</h1>
-        <SignInButton />
+        <AccountMenu />
       </div>
       <p className="muted" style={{ marginTop: 6 }}>
         Find your next listen. Search a show, an episode, or anyone who&apos;s been a guest.

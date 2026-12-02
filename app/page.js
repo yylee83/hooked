@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Wordmark from "@/components/Wordmark";
 import KeysNotice from "@/components/KeysNotice";
-import { AvatarLink } from "@/components/Account";
+import AccountMenu from "@/components/AccountMenu";
 import { FriendsFeed } from "@/components/Friends";
 import UpNextHome from "@/components/UpNextHome";
 import NewEpisodes from "@/components/NewEpisodes";
@@ -31,7 +31,7 @@ export default function FriendsPage() {
             </svg>
           </Link>
           <NotificationBell />
-          <AvatarLink />
+          <AccountMenu holdSpace />
         </div>
       </header>
 

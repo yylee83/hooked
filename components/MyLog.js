@@ -10,6 +10,7 @@ import HookedShows from "./HookedShows";
 import { listenedHours, useMyListening } from "@/lib/my-listening";
 import PasswordForm from "./PasswordForm";
 import { NotificationBell } from "./Notifications";
+import { OPEN_SETTINGS } from "./AccountMenu";
 import { supabase as sb } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
 import { hookedShows, initialsOf, saveProfile, signOut, useStore } from "@/lib/store";
@@ -334,6 +335,17 @@ export default function MyLog() {
   const state = useStore();
   const [tab, setTab] = useTab();
   const [settings, setSettings] = useState(false);
+  // The account menu's Settings (components/AccountMenu.js) opens the gear panel: /me?settings=1 from another page,
+  // or an event when you're already here.
+  useEffect(() => {
+    const show = () => {
+      setSettings(true);
+      requestAnimationFrame(() => document.querySelector(".me-top")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    };
+    if (new URLSearchParams(window.location.search).get("settings") === "1") show();
+    window.addEventListener(OPEN_SETTINGS, show);
+    return () => window.removeEventListener(OPEN_SETTINGS, show);
+  }, []);
   const listening = useMyListening(state?.user?.id || null);
   if (!state) return <div className="loading" aria-label="Loading" />;
 
