@@ -316,6 +316,11 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   reactions and sends between them, `HKB01`, and skips notifications; the app hides their reviews and replies via
   `isBlocked` in `lib/store.js`). Team view: `insights_reports`. How to act on a report: `docs/MODERATION.md`. Test:
   `node scripts/check-reports-blocks.mjs`.
+- **Show pages list brand-new episodes from the show's own feed (Erin, 2026-12-01)**: Podcast Index can take hours to list
+  a new episode (Flightless Bird was on Apple first). A show page also reads the top of the show's feed (the same
+  `feedNewest` as New episodes, kept 10 minutes), saves what Podcast Index lacks as ours and asks it to re-read the feed;
+  those go first (last when sorted oldest). It waits at most 2.5 seconds, then shows Podcast Index's list alone
+  (`earlyShowEpisodes` in `lib/catalog.js`, `lib/show-early.js`, test `node scripts/check-show-early.mjs`).
 - **Show page episodes (Erin, 2026-11-27, like Apple)**: one pill that flips between "Newest ↓" and "Oldest ↑" (`?sort=oldest`: the server fetches
   the whole list, up to Podcast Index's 1,000, and flips it; "Load more" keeps it; the links replace the page so Back
   doesn't step through toggles, `noteReplace` in `components/BackButton.js`) and "Hide logged" (signed in, when you've

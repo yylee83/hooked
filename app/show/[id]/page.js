@@ -7,7 +7,8 @@ import BackButton from "@/components/BackButton";
 import { HideLoggedControl, ShowEpisodeRow, SortLink } from "@/components/ShowEpisodes";
 import { HookShowButton, LogButton, QueueButton } from "@/components/Social";
 import { artOf, episodeCard, getEpisodes, plainText, safe } from "@/lib/podcastindex";
-import { REF, loadShow, ownShowEpisodes, showRefFor, withRefs } from "@/lib/catalog";
+import { REF, earlyShowEpisodes, loadShow, ownShowEpisodes, showRefFor, withRefs } from "@/lib/catalog";
+import { withEarly } from "@/lib/show-early";
 import { episodeHref, withQuery } from "@/lib/addresses";
 import { minutes, plural, shortDate } from "@/lib/format";
 import ShowRatings from "@/components/ShowRatings";
@@ -64,14 +65,19 @@ export default async function ShowPage({ params, searchParams }) {
   const fromPi = s.id && s.source !== "feed" && s.source !== "spotify";
   const [eps, community] = await Promise.all([fromPi ? safe(getEpisodes(s.id, want, true)) : { data: [] }, showStats({ ref: s.ref, feedId: s.id })]);
   let raws = eps.data || [];
+  // Episodes already in the show's own feed that Podcast Index hasn't listed yet go first (Erin, 2026-12-01: Apple had
+  // a new Flightless Bird episode hours before Podcast Index did). Podcast Index's list comes newest first.
+  const early = raws.length ? await earlyShowEpisodes(s, raws.slice(0, 4).map((e) => episodeCard(e, s))) : [];
   if (!raws.length && s.ref) raws = await ownShowEpisodes(s.ref, want);
   const capped = oldest && raws.length >= MOST; // more than 1,000: "oldest" is the oldest of the latest 1,000
   if (oldest) raws = [...raws].reverse();
-  const more = raws.length > max && max < MOST;
-  raws = raws.slice(0, max);
+  const page = withEarly(raws.map((raw) => ({ raw, card: null })), early.map((card) => ({ raw: {}, card })), { max, oldest, most: MOST });
+  const more = page.more;
   const sortHref = (to) => withQuery(`/show/${id}`, { ...query, note: undefined, max: undefined, sort: to === "oldest" ? "oldest" : undefined });
-  const cards = await withRefs(raws.map((e) => episodeCard(e, s)));
-  const episodes = raws.map((e, i) => ({ raw: e, card: cards[i] }));
+  const listed = page.list.filter((e) => !e.card);
+  const cards = await withRefs(listed.map((e) => episodeCard(e.raw, s)));
+  listed.forEach((e, i) => (e.card = cards[i]));
+  const episodes = page.list;
   const categories = Object.values(s.categories || {}).slice(0, 2);
 
   return (
