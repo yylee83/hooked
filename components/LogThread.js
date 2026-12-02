@@ -136,8 +136,16 @@ export default function LogThread({ logUserId, episodeRef, episodeId, defaultOpe
           </svg>
           {comments.length ? `${comments.length} ${comments.length === 1 ? "reply" : "replies"}` : "Reply"}
         </button>
-        {share && <ReviewShareButton episode={share} author={handle} review={review} />}
-        <MoreMenu person={{ id: logUserId, handle }} what={{ kind: "review", userId: logUserId, episodeRef }} className={share ? "" : "more-menu--end"} />
+        {share ? (
+          // Share always sits at the far right, in the same spot on every review; "…" (others' reviews only) goes
+          // just before it.
+          <span className="thread__end">
+            <MoreMenu person={{ id: logUserId, handle }} what={{ kind: "review", userId: logUserId, episodeRef }} />
+            <ReviewShareButton episode={share} author={handle} review={review} />
+          </span>
+        ) : (
+          <MoreMenu person={{ id: logUserId, handle }} what={{ kind: "review", userId: logUserId, episodeRef }} className="more-menu--end" />
+        )}
       </div>
 
       {error === "signin" ? (

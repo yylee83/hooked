@@ -1244,7 +1244,8 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 
 /* Share a review (YY, 2026-12-02): a share icon at the end of a review's thumbs and Reply, and the review a shared
    link opens on, softly marked. */
-.thread__share { margin-left: auto; color: var(--muted); }
+.thread__end { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; }
+.thread__share { color: var(--muted); }
 .thread__share:hover { color: var(--ink); }
 /* Square, inside the list's own top and bottom lines: rounding those lines made the corners look cut off. */
 .review-focus { scroll-margin-top: 18px; padding-left: 12px; padding-right: 12px; background: rgba(255, 225, 77, 0.28); }
