@@ -660,7 +660,7 @@ body:has(.player-tab) .briefbar { bottom: calc(150px + env(safe-area-inset-botto
 .note__time { display: block; font-size: 11px; color: var(--muted); margin-top: 5px; }
 .note__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--cobalt); flex: none; margin-top: 8px; }
 .digest { display: flex; gap: 10px; align-items: center; margin-top: 14px; font-weight: 600; font-size: 15px; cursor: pointer; }
-.digest input { width: 20px; height: 20px; accent-color: var(--cobalt); }
+.digest input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--cobalt); }
 .topbar { gap: 10px; align-items: center; }
 .topbar > .row { gap: 8px; flex: none; }
 .topbar .find-friends, .topbar .bell, .topbar .avatar { width: 44px; height: 44px; }
