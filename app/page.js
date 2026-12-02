@@ -44,11 +44,11 @@ export default function FriendsPage() {
       {/* The top of Home: the episodes with the most going on lately (Erin, 2026-11-21). */}
       <TrendingEpisodes />
 
-      {/* Up next lives on My log; this slim line leads back there. */}
-      <UpNextHome />
-
       {/* The newest episodes of your hooked shows (signed out: of popular shows), ready to play. */}
       <NewEpisodes />
+
+      {/* Up next lives on My log; this slim line leads back there. After New from your shows (Erin, 2026-12-02). */}
+      <UpNextHome />
 
       {/* Signed out: what people on Hooked are listening to, without names. Signed in: Friends listening now, in the feed. */}
       <ListeningOnHooked />
