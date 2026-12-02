@@ -245,6 +245,10 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   "Rate what you just heard" (stars, then Save; or Write a review). Autologs are ordinary logs: they show in feeds and
   count toward Trending like any log (Erin: more activity is the point). If autolog is off or can't save, the old
   last-minute "Log it?" below still runs. Migration `20261202180000_autolog.sql`, test `node scripts/check-autolog.mjs`.
+- **Settings card (Erin, 2026-12-02, from the mockup)**: My log's gear (and Settings in the account menu) shows a white
+  "Settings" card of on/off switch rows (`SettingSwitch` in `components/MyLog.js`, real `role="switch"` buttons): autolog
+  (with a small grey note), notification emails, weekly email, then Log out, Privacy · Terms and Delete account. Every
+  row's text is the same size (Erin). Add new settings as `SettingSwitch` rows (`ProfileSwitch` for a profiles column).
 - **"Log it?" after listening** (`lib/finished.js`): the last minute of an episode (not a brief's clip) counts as
   finished. If you're looking, the player turns into "✓ Finished · log it?" (`components/FinishPrompt.js`: optional stars,
   a small **Hook show** pill, then **Log it**; it stays ("Saving…") until saved, then shows "✓ Logged" briefly); ✕, or finishing with the screen off, puts it under "Finished, not logged" at the top of My log's

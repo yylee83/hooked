@@ -21,7 +21,31 @@ import { myBriefs } from "@/lib/briefs-client";
 import { minutes, plural, starStats } from "@/lib/format";
 import { showHref } from "@/lib/addresses";
 
-// Notification emails (lib/notify-email.js): follows, replies, sends, thumbs up and + on your reviews.
+// Settings (the gear on My log, or Settings in the account menu): a white card of on/off rows, each saved to your
+// profile straight away (Erin, 2026-12-02, from the mockup). Every row's text is the same size; a note under one is
+// small and grey.
+function SettingSwitch({ id, label, note, on, onFlip, busy }) {
+  return (
+    <div className="settings-card__row">
+      <div className="settings-card__text">
+        <label htmlFor={id} className="settings-card__label">{label}</label>
+        {note && <p className="settings-card__note">{note}</p>}
+      </div>
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={on}
+        className={`settings-switch ${on ? "is-on" : ""}`}
+        onClick={onFlip}
+        disabled={busy}
+      >
+        <span className="settings-switch__knob" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 // Autolog (Erin, 2026-12-02): log episodes for you near the end, then ask how they were. On unless turned off.
 function AutologToggle({ state }) {
   const on = autologOn(state.profile);
@@ -32,57 +56,41 @@ function AutologToggle({ state }) {
     setBusy(false);
   }
   return (
-    <label className="digest autolog-toggle">
-      <input type="checkbox" checked={on} onChange={flip} disabled={busy} />
-      <span>
-        <b>Log episodes automatically when I finish them</b>{/* same size as the other switches (Erin) */}
-        <span className="autolog-toggle__note">
-          With 4 minutes left (or the last 15% of a short episode) of one you&apos;ve mostly listened to, Hooked logs it
-          for you, then asks how it was. It shows on your profile and in friends&apos; feeds like any log.
-        </span>
-      </span>
-    </label>
+    <SettingSwitch
+      id="setting-autolog"
+      label="Log episodes automatically when I finish them"
+      note="With 4 minutes left (or the last 15% of a short episode) of one you've mostly listened to, Hooked logs it for you, then asks how it was. It shows on your profile and in friends' feeds like any log."
+      on={on}
+      onFlip={flip}
+      busy={busy}
+    />
   );
 }
 
-function NotifyEmailToggle({ state }) {
-  const [on, setOn] = useState(state.profile?.email_notify !== false);
+// An on/off column on your profile (email_notify, email_digest): on unless turned off; taken back if the save fails.
+function ProfileSwitch({ state, column, id, label }) {
+  const [on, setOn] = useState(state.profile?.[column] !== false);
   const [busy, setBusy] = useState(false);
   async function flip() {
     setBusy(true);
     const next = !on;
     setOn(next);
-    const { error } = await sb().from("profiles").update({ email_notify: next }).eq("id", state.user.id);
+    const { error } = await sb().from("profiles").update({ [column]: next }).eq("id", state.user.id);
     if (error) setOn(!next);
     setBusy(false);
   }
-  return (
-    <label className="digest">
-      <input type="checkbox" checked={on} onChange={flip} disabled={busy} />
-      <span>Email me when someone follows me, replies or sends me an episode</span>
-    </label>
-  );
+  return <SettingSwitch id={id} label={label} on={on} onFlip={flip} busy={busy} />;
 }
+
+// Notification emails (lib/notify-email.js): follows, replies, sends, thumbs up and + on your reviews.
+const NotifyEmailToggle = ({ state }) => (
+  <ProfileSwitch state={state} column="email_notify" id="setting-notify" label="Email me when someone follows me, replies or sends me an episode" />
+);
 
 // Weekly email: a Sunday roundup of what friends logged and sent you.
-function DigestToggle({ state }) {
-  const [on, setOn] = useState(state.profile?.email_digest !== false);
-  const [busy, setBusy] = useState(false);
-  async function flip() {
-    setBusy(true);
-    const next = !on;
-    setOn(next);
-    const { error } = await sb().from("profiles").update({ email_digest: next }).eq("id", state.user.id);
-    if (error) setOn(!next);
-    setBusy(false);
-  }
-  return (
-    <label className="digest">
-      <input type="checkbox" checked={on} onChange={flip} disabled={busy} />
-      <span>Weekly email: what friends logged and sent you</span>
-    </label>
-  );
-}
+const DigestToggle = ({ state }) => (
+  <ProfileSwitch state={state} column="email_digest" id="setting-digest" label="Weekly email: what friends logged and sent you" />
+);
 
 // Log out, at the bottom of settings (the gear on My log). YY, 2026-11-21: there was no clear way to log out.
 function LogOutButton() {
@@ -232,12 +240,17 @@ function ProfilePanel({ state }) {
           {pwSaved ? "Password saved ✓" : "Set password"}
         </button>
       </div>
-      <AutologToggle state={state} />
-      <NotifyEmailToggle state={state} />
-      <DigestToggle state={state} />
+      <section className="settings-card" aria-label="Settings">
+        <p className="settings-card__title">Settings</p>
+        <AutologToggle state={state} />
+        <NotifyEmailToggle state={state} />
+        <DigestToggle state={state} />
+        <div className="settings-card__end">
+          <LogOutButton />
+          <DeleteAccount state={state} />
+        </div>
+      </section>
       <HistoryNote style={{ marginTop: 10 }} />
-      <LogOutButton />
-      <DeleteAccount state={state} />
       {pwOpen && (
         <div className="card" style={{ marginTop: 16 }}>
           <p className="label" style={{ marginTop: 0 }}>Set a password</p>
