@@ -140,7 +140,7 @@ function reviewImage({ ep, show, cover, who, log, fonts }) {
   // Cut long reviews at a word, not mid-word.
   const full = String(log.hook || "");
   const hook = full.length > 200 ? `${full.slice(0, 199).replace(/\s+\S*$/, "").replace(/[,;:—–-]+$/, "").trimEnd()}…` : full;
-  const quoteSize = hook.length > 150 ? 38 : hook.length > 95 ? 44 : hook.length > 50 ? 52 : 60;
+  const bubbleSize = hook.length > 150 ? 32 : hook.length > 95 ? 38 : hook.length > 50 ? 46 : 54;
   return asJpeg(
     new ImageResponse(
       (
@@ -151,12 +151,19 @@ function reviewImage({ ep, show, cover, who, log, fonts }) {
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", minHeight: 0 }}>
+            {/* "Comment by @x", then the review in a speech bubble. */}
+            <div style={{ display: "flex", alignItems: "center", marginBottom: 18 }}>
+              <div style={{ display: "flex", fontSize: 22, fontWeight: 800, letterSpacing: 2, color: C.ink, background: C.pink, border: `3px solid ${C.ink}`, borderRadius: 999, padding: "4px 16px" }}>{hook ? "COMMENT" : "RATING"}</div>
+              <div style={{ display: "flex", fontSize: 28, fontWeight: 500, color: C.muted, marginLeft: 14 }}>by</div>
+              <div style={{ display: "flex", fontSize: 28, fontWeight: 800, color: C.cobalt, marginLeft: 8 }}>{clip(who, 40)}</div>
+            </div>
             {hook ? (
-              <div style={{ display: "flex", fontSize: quoteSize, fontWeight: 500, lineHeight: 1.22, letterSpacing: -0.01 * quoteSize }}>{`“${hook}”`}</div>
+              <div style={{ display: "flex", position: "relative", background: "#fff", border: `3px solid ${C.ink}`, borderRadius: 28, padding: "26px 34px 28px" }}>
+                <div style={{ display: "flex", fontSize: bubbleSize, fontWeight: 500, lineHeight: 1.22, letterSpacing: -0.01 * bubbleSize }}>{`“${hook}”`}</div>
+              </div>
             ) : (
               <div style={{ display: "flex", fontSize: 56, fontWeight: 800, letterSpacing: -1.4 }}>{`${clip(who, 30)} rated this`}</div>
             )}
-            {hook && <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: C.cobalt, marginTop: 22 }}>{clip(who, 40)}</div>}
           </div>
 
           <div style={{ display: "flex", alignItems: "center", paddingTop: 26, borderTop: `3px solid ${C.ink}` }}>
