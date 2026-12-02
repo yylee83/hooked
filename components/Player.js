@@ -53,6 +53,16 @@ export function PlayerProvider({ children }) {
   const [rate, setRate] = useState(1);
   const rateRef = useRef(1);
   const [drag, setDrag] = useState(null); // fraction while dragging the knob
+  // Sleep timer (YY, 2026-12-02, like Spotify): { until: ms } pauses at that time, { end: true } pauses when the episode
+  // (or a list's clip) ends instead of moving on to Up next. Off when null. Only for this visit.
+  const [sleep, setSleepState] = useState(null);
+  const sleepRef = useRef(null);
+  const [sleepNow, setSleepNow] = useState(0); // the clock the minutes left are counted from
+  const setSleep = useCallback((v) => {
+    sleepRef.current = v;
+    setSleepState(v);
+    setSleepNow(Date.now());
+  }, []);
   // Minimized: the X tucks the player into a small tab in the bottom-left corner (it keeps playing).
   // Remembered on this device, so it stays tucked away across pages and reloads.
   const [min, setMin] = useState(false);
@@ -401,6 +411,17 @@ export function PlayerProvider({ children }) {
     if (!el) return;
     const next = () => {
       const { i, segs } = q.current;
+      // Sleep timer set to the end of the episode: stop here. Play again carries on with the next clip of a list.
+      if (sleepRef.current?.end) {
+        setSleep(null);
+        if (!q.current.meta && segs[i]) {
+          finished(segs[i].ep);
+          clearProgress(segs[i].ep);
+          clearLast();
+        }
+        el.pause();
+        return;
+      }
       if (i + 1 < segs.length) startSeg(i + 1);
       else {
         // Finished: next time this episode starts from the top.
@@ -414,6 +435,11 @@ export function PlayerProvider({ children }) {
       }
     };
     const onTime = () => {
+      // Sleep timer: checked as it plays too, since a locked phone can hold back the page's own clock.
+      if (sleepRef.current?.until && Date.now() >= sleepRef.current.until) {
+        setSleep(null);
+        el.pause();
+      }
       const s = seg();
       // Ignore the audio element while it isn't playing this episode (e.g. just emptied to swap episodes).
       if (!s || src.current !== s.ep.audio) return;
@@ -455,7 +481,19 @@ export function PlayerProvider({ children }) {
       el.removeEventListener("pause", off);
       el.removeEventListener("ended", next);
     };
-  }, [startSeg, advanceUpNext, prefetchNext]);
+  }, [startSeg, advanceUpNext, prefetchNext, setSleep]);
+
+  // Sleep timer's clock: pauses on time even between the audio's own updates, and keeps the minutes left fresh.
+  useEffect(() => {
+    if (!sleep?.until) return;
+    const id = setInterval(() => {
+      if (Date.now() >= sleepRef.current?.until) {
+        setSleep(null);
+        audio.current?.pause();
+      } else setSleepNow(Date.now());
+    }, 1000);
+    return () => clearInterval(id);
+  }, [sleep, setSleep]);
 
   // Jump to a point, as a fraction of the episode (or of the whole cut).
   function seekTo(f) {
@@ -576,10 +614,13 @@ export function PlayerProvider({ children }) {
     };
     set("play", () => audio.current?.play().catch(() => {}));
     set("pause", () => audio.current?.pause());
-    // The lock screen skips 10 seconds each way, matching the "10" its buttons show: websites can't change that picture,
-    // so the player's own −15 / +30 would jump further than the button says (Erin, 2026-11-21).
-    set("seekbackward", () => actions.current.skip(-10));
-    set("seekforward", () => actions.current.skip(10));
+    // On the website the lock screen skips 10 seconds each way, matching the "10" its buttons show: websites can't
+    // change that picture, so the player's own −15 / +30 would jump further than the button says (Erin, 2026-11-21).
+    // The iPhone app draws its own 15 / 30 buttons (ios/App/App/MainViewController.swift) and calls window.hookedSkip,
+    // so there the page leaves those two buttons to the app (YY, 2026-12-02: match the player).
+    const inApp = /HookedApp/.test(navigator.userAgent);
+    set("seekbackward", inApp ? null : () => actions.current.skip(-10));
+    set("seekforward", inApp ? null : () => actions.current.skip(10));
     set("seekto", (d) => {
       const t = actions.current.total();
       const el = audio.current;
@@ -596,6 +637,14 @@ export function PlayerProvider({ children }) {
   useEffect(() => {
     applyNowPlaying.current();
   }, [msKey]);
+
+  // The iPhone app's lock-screen buttons (back 15, forward 30) call this.
+  useEffect(() => {
+    window.hookedSkip = (seconds) => actions.current.skip(Number(seconds) || 0);
+    return () => {
+      delete window.hookedSkip;
+    };
+  }, []);
 
   useEffect(() => {
     const el = audio.current;
@@ -691,6 +740,7 @@ export function PlayerProvider({ children }) {
                 </Link>
                 <p className="mini__show">{s.ep.feedTitle}</p>
               </div>
+              <SleepButton sleep={sleep} now={sleepNow} setSleep={setSleep} />
               <button className="mini__close" onClick={() => minimize(true)} aria-label="Minimize player" aria-expanded="true">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
@@ -748,6 +798,63 @@ export function PlayerProvider({ children }) {
         </div>
       )}
     </PlayerContext.Provider>
+  );
+}
+
+// Sleep timer (YY, 2026-12-02, like Spotify): a moon next to the player's X. Tap it to pick when to stop; while it's
+// on, the moon is yellow and shows the minutes left ("12m") or "End".
+const SLEEP_CHOICES = [5, 15, 30, 45, 60];
+function SleepButton({ sleep, now, setSleep }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => {
+      if (!box.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+  const left = sleep?.until ? Math.max(1, Math.ceil((sleep.until - now) / 60000)) : null;
+  const label = sleep?.end ? "End" : left ? `${left}m` : null;
+  const pick = (v) => {
+    haptic();
+    setSleep(v);
+    setOpen(false);
+  };
+  return (
+    <div className="sleep-timer" ref={box}>
+      <button
+        type="button"
+        className={`sleep-timer__btn ${sleep ? "is-on" : ""}`}
+        onClick={() => setOpen((o) => !o)}
+        aria-label={sleep ? `Sleep timer: ${sleep.end ? "end of episode" : `${left} minutes left`}. Change it.` : "Sleep timer"}
+        aria-expanded={open}
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor" />
+        </svg>
+        {label && <span className="sleep-timer__left mono">{label}</span>}
+      </button>
+      {open && (
+        <div className="sleep-timer__menu" role="menu">
+          <p className="sleep-timer__title mono">Sleep timer</p>
+          {SLEEP_CHOICES.map((m) => (
+            <button key={m} type="button" role="menuitem" onClick={() => pick({ until: Date.now() + m * 60000 })}>
+              {m === 60 ? "1 hour" : `${m} minutes`}
+            </button>
+          ))}
+          <button type="button" role="menuitem" className={sleep?.end ? "is-picked" : ""} onClick={() => pick({ end: true })}>
+            End of episode
+          </button>
+          {sleep && (
+            <button type="button" role="menuitem" className="sleep-timer__off" onClick={() => pick(null)}>
+              Turn off
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

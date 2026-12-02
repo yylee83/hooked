@@ -26,6 +26,9 @@
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.2",
+    "@capacitor/file-transfer": "2.0.6",
+    "@capacitor/filesystem": "8.1.5",
+    "@capacitor/haptics": "8.0.2",
     "@capacitor/ios": "8.6.2",
     "@electric-sql/pglite": "^0.3.16",
     "eslint": "^9.39.5",
