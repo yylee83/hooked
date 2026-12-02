@@ -8,10 +8,12 @@
     "build": "next build",
     "start": "next start",
     "db:check": "node scripts/check-migrations.mjs",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "ios": "cap sync ios && cap open ios"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@capacitor/core": "8.6.2",
     "@fontsource/bagel-fat-one": "^5.2.6",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
@@ -23,6 +25,8 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.2",
+    "@capacitor/ios": "8.6.2",
     "@electric-sql/pglite": "^0.3.16",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6"

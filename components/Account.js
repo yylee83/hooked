@@ -235,7 +235,7 @@ function ReviewScroll({ count, children }) {
   };
   if (!scrolls) return <ul>{children}</ul>;
   return (
-    <ul ref={ref} className={`review-scroll ${atEnd ? "is-end" : ""}`} style={height ? { maxHeight: height } : undefined} onScroll={onScroll}>
+    <ul ref={ref} className={`review-scroll ${atEnd ? "is-end" : ""}`} style={height ? { maxHeight: `min(${height}px, 70svh)` } : undefined} onScroll={onScroll}>
       {children}
     </ul>
   );

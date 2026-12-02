@@ -7,6 +7,8 @@
 //   public/icons/icon-512.png
 //   public/icons/maskable-512.png the same with more room around it, for phones that cut icons into circles
 //   public/splash/*.png           one per iPhone screen size, listed in lib/app-splash.js
+//   ios/App/App/Assets.xcassets/  the App Store app (docs/IOS_APP.md): its 1024×1024 icon, and the opening screen, one
+//                                 square that iPhone crops to fit the screen (so the wordmark sits in the middle)
 import { readFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -85,6 +87,16 @@ for (const s of SPLASH_SCREENS) {
   const w = s.width * s.ratio;
   const h = s.height * s.ratio;
   await shoot(splashHtml(w, h, s.ratio), w, h, join(root, "public", s.file));
+}
+
+// The App Store app. Its icon must have no alpha channel: an opaque screenshot is saved without one.
+const xc = join(root, "ios/App/App/Assets.xcassets");
+await shoot(iconHtml(1024, 0.66), 1024, 1024, join(xc, "AppIcon.appiconset/AppIcon-512@2x.png"));
+// The square is scaled to cover the screen (its side becomes the screen's height, ~844 points on most iPhones), so the
+// wordmark is sized as a share of it: about as big as on the Home Screen splash.
+const SQUARE = 2732;
+for (const name of ["splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"]) {
+  await shoot(splashHtml(SQUARE, SQUARE, SQUARE / 844), SQUARE, SQUARE, join(xc, "Splash.imageset", name));
 }
 
 await browser.close();

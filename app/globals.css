@@ -874,9 +874,10 @@ body:has(.player-tab) .briefbar { bottom: calc(150px + env(safe-area-inset-botto
 /* A list (Erin, 2026-11-21): one row per conversation, divided by thin lines. */
 .featured-talk__row { display: flex; flex-direction: column; }
 /* More than 7 conversations: the list scrolls inside a box (about 1000px; YY made it longer 2026-11-29, it was 500px, so a cut-off card shows there is more), with a fade at the bottom
-   that hints at more and goes away at the end. */
+   that hints at more and goes away at the end. Never taller than 70% of the screen, and once the box reaches its end
+   the page carries on scrolling (YY, 2026-12-02: on a phone the box filled the screen and trapped the page). */
 .featured-talk__row--scroll {
-  max-height: 1000px; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
+  max-height: min(1000px, 70svh); overflow-y: auto; -webkit-overflow-scrolling: touch;
   -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent);
 }
 .featured-talk__row--scroll.is-end { -webkit-mask-image: none; mask-image: none; }
@@ -1251,9 +1252,10 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .review-focus { scroll-margin-top: 18px; padding-left: 12px; padding-right: 12px; background: rgba(255, 225, 77, 0.28); }
 
 /* Reviews on an episode page past 3 scroll inside a box, like Top conversations on Home (YY, 2026-12-02). The height
-   is set from the first 3 reviews (ReviewScroll in components/Account.js); 620px until it's measured. */
+   is set from the first 3 reviews (ReviewScroll in components/Account.js); 620px until it's measured. Like Top
+   conversations: at most 70% of the screen, and the page carries on scrolling past its ends. */
 .review-scroll {
-  position: relative; max-height: 620px; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
+  position: relative; max-height: min(620px, 70svh); overflow-y: auto; -webkit-overflow-scrolling: touch;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent);
 }
 .review-scroll.is-end { -webkit-mask-image: none; mask-image: none; }
