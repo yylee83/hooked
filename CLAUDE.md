@@ -289,9 +289,9 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   (`record_app_minute`; never read back; kept a year by `prune_history`). Migration `20261125220000_team_stats.sql`,
   test `node scripts/check-team-stats.mjs`. **Growth (Erin, 2026-12-02)**: a second function, `team_growth(tz)`, adds the
   "Growth" section: share who ever logged (any log, and one added by hand) and the typical time to a first log, share
-  following at least one real friend (not the team or their inviter, which are automatic), and logs per week for 8 weeks
-  (all, by hand, people logging, per person, per active person). `logs.auto` marks autologs (sent only as true by
-  `logToDb`, so it survives a later rating; earlier logs count as by hand). Retention columns read "Back after a week /
+  following at least one real friend (not the team or their inviter, which are automatic), and a "Week by week" chart like
+  Day by day (8 weeks; chips: Logs, Autologged, People logging, Logs per person logging, Logs per active person; Erin). `logs.auto` marks autologs (sent only as true by
+  `logToDb`, so it survives a later rating; earlier logs count as not autologged). Retention columns read "Back after a week /
   after a month". Migration `20261202200000_team_growth.sql`, test `node scripts/check-team-growth.mjs`.
 - **Taste profile: For You and Wrapped (YY, 2026-11-29)**: one private profile per person, `my_taste` in the database
   (`lib/taste.js`), scoring shows from everything they do (finishing beats stars; points halve every 60 days). For You
