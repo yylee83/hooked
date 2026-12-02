@@ -1,0 +1,40 @@
+# The iPhone app
+
+The App Store app is a thin native shell (Capacitor) around the live site: it opens https://hookedonpods.com full
+screen, so every change merged to `main` reaches the app too, with no new App Store release. A new release is only
+needed when something in `ios/` or `capacitor.config.json` changes (icon, opening screen, native features).
+
+## What's in the repo
+
+| Where | What |
+|---|---|
+| `capacitor.config.json` | App id `com.hookedonpods.app`, name "Hooked", loads `https://hookedonpods.com`. Adds `HookedApp` to the browser's user agent, so the site can tell it's inside the app. Navigation is limited to app-bound domains so the site's service worker (downloads, offline page) runs. |
+| `ios/` | The Xcode project (made by `npx cap add ios`; Swift Package Manager, no CocoaPods). iPhone only, portrait only. |
+| `ios/App/App/Info.plist` | `UIBackgroundModes: audio` (keeps playing with the screen locked), `WKAppBoundDomains: hookedonpods.com`, no export-compliance question. |
+| `ios/App/App/AppDelegate.swift` | Sets the audio session to playback, so podcasts play with the silent switch on. |
+| `ios/App/App/Assets.xcassets` | The 1024×1024 icon and the cream opening screen, made by `node scripts/make-app-icons.mjs`. |
+| `mobile/www/` | Two small local pages: a fallback, and "Can't reach Hooked" when the site doesn't load. |
+
+## Run it on a Mac (first time)
+
+1. Install **Xcode** from the Mac App Store, open it once, and let it install the iOS components.
+2. In Terminal:
+   ```
+   cd ~/hooked
+   git pull
+   npm install
+   npm run ios
+   ```
+   `npm run ios` copies the settings into the Xcode project and opens it in Xcode.
+3. In Xcode, click **App** at the top of the left sidebar → **Signing & Capabilities** → **Team**: pick the Apple
+   Developer account. Leave the bundle identifier as `com.hookedonpods.app`.
+4. At the top of the window, pick an iPhone simulator (or plug in your iPhone and pick it), then press ▶ (Run).
+   On a real iPhone the first time: Settings → Privacy & Security → **Developer Mode** → on, restart, then allow it.
+
+After pulling changes to `ios/` or `capacitor.config.json`, run `npm run ios` again before pressing ▶.
+
+## Still to come (docs/PLAN.md, iPhone app)
+
+Lock-screen controls with artwork (Now Playing), downloads saved as files, push notifications, haptics, links that open
+the app (universal links), then TestFlight and the App Store listing. The App Store needs a test account for the
+reviewer (sign-up is invite-only) and in-app account deletion (done: My log gear → Delete account).

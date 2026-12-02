@@ -342,6 +342,11 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   `isDeletedHandle` from `lib/deleted-person.js` ("[deleted]", no profile link), and leave deleted handles out of people
   lists (`.not("handle", "like", "deleted-%")`). Migration `20261202120000_keep_deleted_reviews.sql`, test
   `node scripts/check-account-delete.mjs`. Needs `SUPABASE_SERVICE_ROLE_KEY`.
+- **iPhone app (YY, 2026-12-02; Capacitor)**: a native shell that opens https://hookedonpods.com, so merged site
+  changes reach it without an App Store release. `capacitor.config.json`, the Xcode project in `ios/` (iPhone only,
+  portrait, keeps playing when locked), `mobile/www/` (the "Can't reach Hooked" page). Inside the app the user agent
+  ends with `HookedApp`. Icon and opening screen come from `node scripts/make-app-icons.mjs`. On a Mac: `npm run ios`
+  opens it in Xcode. See `docs/IOS_APP.md`.
 - **Show page episodes (Erin, 2026-11-27, like Apple)**: one pill that flips between "Newest ↓" and "Oldest ↑" (`?sort=oldest`: the server fetches
   the whole list, up to Podcast Index's 1,000, and flips it; "Load more" keeps it; the links replace the page so Back
   doesn't step through toggles, `noteReplace` in `components/BackButton.js`) and "Hide logged" (signed in, when you've

@@ -1,0 +1,16 @@
+{
+  "appId": "com.hookedonpods.app",
+  "appName": "Hooked",
+  "webDir": "mobile/www",
+  "server": {
+    "url": "https://hookedonpods.com",
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "appendUserAgent": "HookedApp",
+    "backgroundColor": "#FFF7EE",
+    "contentInset": "never",
+    "scrollEnabled": true,
+    "limitsNavigationsToAppBoundDomains": true
+  }
+}
