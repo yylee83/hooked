@@ -30,7 +30,7 @@ export default function LoginForm({ next = "/me", linkError, startMode = "signin
   const [sent, setSent] = useState(null); // what we emailed: "link" | "confirm" | "reset", or "waitlist"
   const [code, setCode] = useState(invite);
   const [otp, setOtp] = useState(""); // the 6-digit code from the email
-  const [resent, setResent] = useState(false);
+  const [resent, setResent] = useState(null); // when "Send it again" last went through, shown as a time so each tap visibly does something
   const [unconfirmed, setUnconfirmed] = useState(false);
   useEffect(() => {
     if (invite) rememberInvite(invite);
@@ -72,7 +72,7 @@ export default function LoginForm({ next = "/me", linkError, startMode = "signin
       if (sent === "confirm" || unconfirmed) await resendConfirmation(addr, firstStep);
       else if (sent === "reset") await sendPasswordReset(addr);
       else await sendLoginLink(addr, next);
-      setResent(true);
+      setResent(new Date());
       if (unconfirmed) setSent("confirm");
     } catch (err) {
       setError(err.message);
@@ -137,15 +137,17 @@ export default function LoginForm({ next = "/me", linkError, startMode = "signin
             </form>
             {error && <p className="nudge" role="alert">{error}</p>}
             <p className="muted small" style={{ marginTop: 14 }}>
-              {resent ? "Sent again. Use the newest email: older links and codes stop working. " : "Didn't get it? "}
+              {resent
+                ? `Sent again at ${resent.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. Use the newest email: older links and codes stop working. It can take a minute or two. `
+                : "Didn't get it? "}
               <button type="button" className="link-btn small" onClick={sendAgain} disabled={busy}>
-                Send it again
+                {busy ? "Sending…" : "Send it again"}
               </button>
             </p>
             <button
               className="link-btn small"
               style={{ marginTop: 6 }}
-              onClick={() => (setSent(null), setResent(false), setOtp(""), setError(""), setMode("signin"))}
+              onClick={() => (setSent(null), setResent(null), setOtp(""), setError(""), setMode("signin"))}
             >
               Back to sign in
             </button>

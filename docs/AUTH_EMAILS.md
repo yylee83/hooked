@@ -36,3 +36,12 @@ Also check Authentication → URL Configuration: Site URL `https://hookedonpods.
 DNS checked 2026-11-24: DKIM (`resend._domainkey`), SPF for the `send.` subdomain, and DMARC (`p=quarantine`, relaxed)
 are all in place, so mail passes the checks. A new domain still lands in spam sometimes until it has a sending history;
 "Not spam" taps from early users help. Keep auth emails plain (one button, no images).
+
+## The test project (`hooked-test`, used by preview links)
+
+Until it gets the same setup, preview sign-ups get Supabase's plain starter email: from `noreply@mail.app.supabase.io`,
+a link only, no code. Supabase's starter mailer sends only a couple of emails an hour and is slow, so "Send it again"
+can look like it did nothing (found 2026-12-01). To match live: paste the three templates above into `hooked-test`,
+and turn on custom SMTP there with the same settings as live (Authentication → Emails → SMTP Settings:
+`smtp.resend.com`, port 587, user `resend`, a Resend API key as the password, sender `hello@hookedonpods.com`,
+name "Hooked on Pods").
