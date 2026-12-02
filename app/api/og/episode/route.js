@@ -7,6 +7,7 @@ import { getSharedLog } from "@/lib/supabase/public";
 import { asJpeg, coverDataUrl, loadFonts } from "@/lib/og-image";
 import { atHandle } from "@/lib/deleted-person";
 import { sentByAuthor } from "@/lib/og-paths";
+import { OgLogo } from "@/lib/og-logo";
 
 const C = { cobalt: "#2340FF", pink: "#FF7AC6", butter: "#FFE14D", ink: "#15131D", cream: "#FFF7EE", muted: "#55526A" };
 
@@ -87,12 +88,8 @@ export async function GET(request) {
 
         {/* right: words */}
         <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-            <div style={{ display: "flex", fontFamily: "Bagel", fontSize: 54, color: C.cobalt, lineHeight: 1 }}>hooked</div>
-            <div style={{ display: "flex", position: "relative", width: 300, height: 16, border: `3px solid ${C.ink}`, borderRadius: 999, background: "#fff", marginTop: 10 }}>
-              <div style={{ display: "flex", width: 102, height: 10, background: C.pink, borderRadius: 999 }} />
-              <div style={{ display: "flex", position: "absolute", left: 88, top: -10, width: 30, height: 30, borderRadius: 999, border: `3px solid ${C.ink}`, background: C.butter }} />
-            </div>
+          <div style={{ display: "flex" }}>
+            <OgLogo size={54} />
           </div>
 
           <div style={{ display: "flex", fontSize: 30, fontWeight: 700, marginTop: 32, color: C.cobalt, flexShrink: 0 }}>
@@ -142,24 +139,29 @@ export async function GET(request) {
 function reviewImage({ ep, show, cover, who, log, fonts }) {
   // Cut long reviews at a word, not mid-word.
   const full = String(log.hook || "");
-  const hook = full.length > 200 ? `${full.slice(0, 199).replace(/\s+\S*$/, "").replace(/[,;:—–-]+$/, "").trimEnd()}…` : full;
-  const quoteSize = hook.length > 150 ? 38 : hook.length > 95 ? 44 : hook.length > 50 ? 52 : 60;
+  const hook = full.length > 340 ? `${full.slice(0, 339).replace(/\s+\S*$/, "").replace(/[,;:—–-]+$/, "").trimEnd()}…` : full;
+  const quoteSize = hook.length > 240 ? 30 : hook.length > 150 ? 35 : hook.length > 95 ? 42 : hook.length > 50 ? 50 : 58;
   return asJpeg(
     new ImageResponse(
       (
         <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", background: C.cream, fontFamily: "Geist", color: C.ink, padding: "52px 72px 48px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontFamily: "Bagel", fontSize: 44, color: C.cobalt, lineHeight: 1 }}>hooked</div>
+            <OgLogo size={44} />
             {log.rating > 0 && <StarRow value={Number(log.rating)} size={40} />}
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", minHeight: 0 }}>
+            {/* "Comment by @x", then the review. */}
+            <div style={{ display: "flex", alignItems: "center", marginBottom: 16 }}>
+              <div style={{ display: "flex", fontSize: 22, fontWeight: 800, letterSpacing: 2, color: "#fff", background: C.cobalt, border: `3px solid ${C.cobalt}`, borderRadius: 999, padding: "4px 16px" }}>{hook ? "COMMENT" : "RATING"}</div>
+              <div style={{ display: "flex", fontSize: 28, fontWeight: 500, color: C.muted, marginLeft: 14 }}>by</div>
+              <div style={{ display: "flex", fontSize: 28, fontWeight: 800, color: C.cobalt, marginLeft: 8 }}>{clip(who, 40)}</div>
+            </div>
             {hook ? (
-              <div style={{ display: "flex", fontSize: quoteSize, fontWeight: 500, lineHeight: 1.22, letterSpacing: -0.01 * quoteSize }}>{`“${hook}”`}</div>
+              <div style={{ display: "flex", fontSize: quoteSize, fontWeight: 500, lineHeight: 1.25, letterSpacing: -0.01 * quoteSize }}>{`“${hook}”`}</div>
             ) : (
               <div style={{ display: "flex", fontSize: 56, fontWeight: 800, letterSpacing: -1.4 }}>{`${clip(who, 30)} rated this`}</div>
             )}
-            {hook && <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: C.cobalt, marginTop: 22 }}>{clip(who, 40)}</div>}
           </div>
 
           <div style={{ display: "flex", alignItems: "center", paddingTop: 26, borderTop: `3px solid ${C.ink}` }}>
