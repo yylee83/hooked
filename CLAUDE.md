@@ -346,7 +346,14 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   changes reach it without an App Store release. `capacitor.config.json`, the Xcode project in `ios/` (iPhone only,
   portrait, keeps playing when locked), `mobile/www/` (the "Can't reach Hooked" page). Inside the app the user agent
   ends with `HookedApp`. Icon and opening screen come from `node scripts/make-app-icons.mjs`. On a Mac: `npm run ios`
-  opens it in Xcode. See `docs/IOS_APP.md`.
+  opens it in Xcode. See `docs/IOS_APP.md`. In the app (YY, 2026-12-02): real haptics (`lib/haptics.js`), lock-screen
+  skips of 15 / 30 drawn by the app (`MainViewController.swift` → `window.hookedSkip`; the page leaves its own 10s
+  buttons off there), and downloads fetched by the phone itself (`lib/downloads.js`), so blocked hosts like Conan save.
+  Plugins are reached through `window.Capacitor.Plugins`, never imported. Native changes need a new build in Xcode.
+- **Sleep timer (YY, 2026-12-02, like Spotify)**: a moon next to the player's X (`SleepButton` in
+  `components/Player.js`): 5, 15, 30, 45 minutes, 1 hour or End of episode; yellow with the minutes left while on.
+  Pauses on time (checked on each audio update too, so a locked phone stops on time); End of episode pauses instead of
+  moving on to Up next. Only for this visit.
 - **Show page episodes (Erin, 2026-11-27, like Apple)**: one pill that flips between "Newest ↓" and "Oldest ↑" (`?sort=oldest`: the server fetches
   the whole list, up to Podcast Index's 1,000, and flips it; "Load more" keeps it; the links replace the page so Back
   doesn't step through toggles, `noteReplace` in `components/BackButton.js`) and "Hide logged" (signed in, when you've

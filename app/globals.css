@@ -526,6 +526,18 @@ body:has(.mini) .app { padding-bottom: 300px; }
 .mini__close { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--white); color: var(--ink); align-self: flex-start; }
 .mini__close:hover { background: var(--cream); }
 .mini__close:active { transform: scale(0.92); }
+/* Sleep timer, next to the player's X (components/Player.js). Yellow with the minutes left while it's on. */
+.sleep-timer { position: relative; flex: none; align-self: flex-start; }
+.sleep-timer__btn { display: flex; align-items: center; gap: 4px; height: 34px; min-width: 34px; justify-content: center; padding: 0 8px; border-radius: 999px; border: 2.5px solid var(--ink); background: var(--white); color: var(--ink); }
+.sleep-timer__btn.is-on { background: var(--butter); }
+.sleep-timer__btn:active { transform: scale(0.92); }
+.sleep-timer__left { font-size: 12px; font-weight: 700; }
+.sleep-timer__menu { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 30; min-width: 180px; display: flex; flex-direction: column; background: var(--white); border: var(--line); border-radius: 16px; padding: 6px; }
+.sleep-timer__title { margin: 4px 10px 6px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.sleep-timer__menu button { text-align: left; padding: 10px; border-radius: 10px; font-weight: 600; background: none; border: 0; color: var(--ink); }
+.sleep-timer__menu button:hover, .sleep-timer__menu button:focus-visible { background: var(--cream); }
+.sleep-timer__menu button.is-picked { background: var(--butter); }
+.sleep-timer__off { color: var(--muted) !important; }
 
 /* Minimized player: a small tab in the bottom-left corner that opens it back up (Player.js). */
 .player-tab { position: fixed; left: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); translate: 0 var(--vv-shift, 0px); z-index: 19; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; background: var(--white); color: var(--ink); border: var(--line); border-radius: 16px; box-shadow: var(--shadow-sm); }
