@@ -5,7 +5,8 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 
-const WHO = new Set(["erin"]);
+// Off for now (Erin, 2026-12-02). If the bottom bar gets stuck again, put her handle back: new Set(["erin"]).
+const WHO = new Set([]);
 const round = (n) => (typeof n === "number" ? Math.round(n) : "–");
 
 function read() {
