@@ -197,22 +197,8 @@ export function FriendsFeed() {
 
   if (!state || !state.accounts) return null;
 
-  if (!state.user) {
-    return (
-      <section className="card friends-cta">
-        <p className="display h-md" style={{ margin: 0 }}>Podcasts are better with friends.</p>
-        <p style={{ margin: "8px 0 16px" }}>Follow people to see what they're listening to, what they're hooked on, and what they send you.</p>
-        <div className="row gap wrap">
-          <Link href="/login?mode=signup" className="btn btn--cobalt btn--shadow-sm">
-            Make a profile
-          </Link>
-          <Link href="/login" className="btn">
-            Sign in
-          </Link>
-        </div>
-      </section>
-    );
-  }
+  // Signed out: Home opens with what Hooked is (components/HomeIntro.js), so nothing here.
+  if (!state.user) return null;
 
   const noFollows = !state.following?.length;
   // A send leaves the list once you've put it in Up next or logged it. Sends of the same episode (from one friend or

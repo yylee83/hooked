@@ -1329,3 +1329,7 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .settings-card__end { border-top: 2px solid rgba(21, 19, 29, 0.12); }
 .settings-card__end .me-logout { margin-top: 0; border-top: 0; }
 @media (prefers-reduced-motion: reduce) { .settings-switch, .settings-switch__knob { transition: none; } }
+/* Signed-out Home opens with what Hooked is (components/HomeIntro.js, Erin 2026-12-02) */
+.home-intro { margin-top: 16px; }
+.home-intro__title { margin: 0; }
+.home-intro__text { margin: 8px 0 16px; }
