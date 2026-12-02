@@ -6,10 +6,10 @@ import Link from "next/link";
 import Art from "./Art";
 import Stars from "./Stars";
 import { findLog, sendList, sendRecommendation, useStore } from "@/lib/store";
-import { episodeHref } from "@/lib/addresses";
 import { site } from "@/lib/site";
 import { recordShare } from "@/lib/history";
-import { briefPreviewPath, episodePreviewPath, reviewVersion, warmPreview } from "@/lib/og-paths";
+import { briefPreviewPath, episodePreviewPath, reviewSharePath, warmPreview } from "@/lib/og-paths";
+import { isDeletedHandle } from "@/lib/deleted-person";
 
 export function starText(rating) {
   if (!rating) return "";
@@ -75,8 +75,7 @@ export function ShareSheet({ episode, onClose }) {
   // Our short address when we know it; otherwise the Podcast Index number, which redirects to it.
   // With a review, `v` changes whenever the review does, so Messages treats it as a new link and shows the new preview
   // instead of one it saved earlier (the page itself ignores it).
-  const v = handle ? reviewVersion(review) : "";
-  const url = `${origin}${episodeHref(episode.ref, episode.id)}${handle ? `?from=${encodeURIComponent(handle)}${v ? `&v=${v}` : ""}` : ""}`;
+  const url = `${origin}${reviewSharePath(episode, handle, review, handle)}`;
   const text = shareText(episode, review);
   const full = `${text}\n${url}`;
   const enc = encodeURIComponent;
@@ -357,6 +356,57 @@ export function BriefShareButton({ title, path, count, briefId }) {
           {signedIn && <SendInHooked what="lists" onClose={() => setOpen(false)} onSend={(ids, note) => sendList(ids, briefId, { note })} />}
         </LinkSheet>
       )}
+    </>
+  );
+}
+
+// A small share icon on a review, next to its thumbs and Reply (YY, 2026-12-02: share someone's review, like a Reddit
+// comment). Your own review opens the usual Share sheet. Someone else's gets a link that opens the episode page on
+// their review, highlighted, and whose preview picture is the review itself. `episode` needs ref (or id) and title.
+export function ReviewShareButton({ episode, author, review }) {
+  const state = useStore();
+  const [open, setOpen] = useState(false);
+  if (!author || isDeletedHandle(author) || !episode?.title) return null;
+  const me = state?.profile?.handle;
+  const own = !!me && me === author;
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const url = `${origin}${reviewSharePath(episode, author, review, me)}`;
+  const text = `@${author} on "${episode.title}"${review?.hook ? `: “${review.hook}”` : ""}`;
+  const noteShare = (method) => recordShare({ ep: episode, method, withReview: true });
+
+  function show() {
+    // Get the preview picture drawn while the sheet is open, so it's ready when Messages asks for it.
+    if (!own && episode.ref) warmPreview(episodePreviewPath(episode.ref, author, review, false));
+    setOpen(true);
+  }
+
+  async function nativeShare() {
+    try {
+      await navigator.share({ title: `@${author} on ${episode.title} · ${site.name}`, text, url });
+      noteShare("share_menu");
+    } catch {}
+  }
+
+  return (
+    <>
+      <button type="button" className="react-i thread__share" onClick={show} aria-label="Share this review" title="Share this review">
+        <ShareIcon size={17} />
+      </button>
+      {open &&
+        (own ? (
+          <ShareSheet episode={episode} onClose={() => setOpen(false)} />
+        ) : (
+          <LinkSheet
+            title="Share this review"
+            url={url}
+            text={text}
+            subject={`@${author} on ${episode.title}`}
+            note="The link opens this review. Anyone can read it and listen, no sign-up needed."
+            onShare={noteShare}
+            onNative={nativeShare}
+            onClose={() => setOpen(false)}
+          />
+        ))}
     </>
   );
 }

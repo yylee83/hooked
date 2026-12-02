@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { addToList, inUpNext, isBlocked, useStore } from "@/lib/store";
 import MoreMenu from "./MoreMenu";
+import { ReviewShareButton } from "./Share";
 import { MentionInput, MentionText } from "./Mentions";
 import { REACTIONS, deleteComment, postComment, timeAgo, toggleReaction, useThread } from "@/lib/social";
 import { haptic } from "@/lib/haptics";
@@ -34,7 +35,9 @@ function Icon({ kind, on }) {
 
 // episodeRef is our episode id (the thread's key); episodeId is the Podcast Index number, when there is one.
 // handle is the review's author, for the "…" menu (Report / Block).
-export default function LogThread({ logUserId, episodeRef, episodeId, defaultOpen = false, id, handle }) {
+// With `share` (the episode: ref, id, title, feedTitle, image) and `review` ({ rating, hook }), a share icon sits before
+// the "…" (episode pages only).
+export default function LogThread({ logUserId, episodeRef, episodeId, defaultOpen = false, id, handle, share, review }) {
   const state = useStore();
   const ep = { ref: episodeRef, id: episodeId ?? undefined };
   const data = useThread(logUserId, episodeRef);
@@ -133,7 +136,8 @@ export default function LogThread({ logUserId, episodeRef, episodeId, defaultOpe
           </svg>
           {comments.length ? `${comments.length} ${comments.length === 1 ? "reply" : "replies"}` : "Reply"}
         </button>
-        <MoreMenu person={{ id: logUserId, handle }} what={{ kind: "review", userId: logUserId, episodeRef }} className="more-menu--end" />
+        {share && <ReviewShareButton episode={share} author={handle} review={review} />}
+        <MoreMenu person={{ id: logUserId, handle }} what={{ kind: "review", userId: logUserId, episodeRef }} className={share ? "" : "more-menu--end"} />
       </div>
 
       {error === "signin" ? (
