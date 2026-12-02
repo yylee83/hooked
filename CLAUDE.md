@@ -242,6 +242,13 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   in lists of reviews (Home, profiles); episode pages leave it out (they have their own "+ Up next"). Older "same", "ooh" and "great" all count as thumbs up.
   `reviewScore()` ranks reviews on episode pages (adding it > thumbs up > replies > thumbs down). If someone
   who tapped + later logs the episode, the review "got them to listen" (that can be worked out from the data).
+- **Shared review links (YY, 2026-12-02)**: `?from=<handle>` on an episode page points at that person's review. Only
+  when they sent the link themselves (`s=1`: their own Share sheet, or a send; older own shares carry `v` and no `r`;
+  `sentByAuthor` in `lib/og-paths.js`) does the page say "@x thinks you'd enjoy this". Any other `?from=` (a profile,
+  a notification, someone else sharing it) opens the page on that review in "What listeners think", highlighted with
+  its replies open (`focus` on `EpisodeLogs`); talk=1 keeps "started this conversation". Every review on an episode
+  page has a share icon (`ReviewShareButton`, `components/Share.js`): someone else's gets a `r=1` link
+  (`reviewSharePath`) whose preview picture is the review (`reviewImage` in `app/api/og/episode/route.js`).
 - **Listening and search history (team only)**: `lib/history.js` records each play in the player (where it started from,
   how far, skips, finished) and each search with the first result tapped (`components/SearchRecorder.js`, results inside
   `[data-search-results]`). Signed-in people only, written through `record_listen` / `record_search` / `record_search_tap`;
