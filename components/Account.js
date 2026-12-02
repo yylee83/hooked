@@ -158,7 +158,7 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = nul
       </section>
     );
   const stars = starStats(logs);
-  // Your own review first.
+  // Your own review first (YY, 2026-12-02), then the rest most liked first, like Reddit.
   if (me) logs = [...logs.filter((l) => l.user_id === me), ...logs.filter((l) => l.user_id !== me)];
   return (
     <section>
