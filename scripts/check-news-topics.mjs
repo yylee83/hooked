@@ -39,15 +39,34 @@ const all = topics.flatMap((t) => t.episodes.map((e) => e.id));
 assert.equal(all.length, new Set(all).size, "each episode in one topic");
 assert.ok(topics.every((t) => t.shows >= 2), "two shows or more");
 
-// Fresh news wins (2026-11-26): six shows on a story five days ago lose to three shows on one this morning.
+// Fresh news wins (2026-11-26): six shows on a story a day and a half ago lose to three shows on one this morning.
 const at = (feedId, title, hoursAgo) => ({ id: ++n, feedId, title, description: "", date: now - hoursAgo * 3600 });
 const days = [
-  ...[1, 2, 3, 4, 5, 6].map((f) => at(f, `What Jensen Huang said`, 120 + f)),
+  ...[1, 2, 3, 4, 5, 6].map((f) => at(f, `What Jensen Huang said`, 38 + f)),
   ...[1, 2, 3].map((f) => at(f, `The Louvre heist`, 2 + f)),
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((f) => at(f, `Episode ${f} of something else`, 30 + f)),
 ];
 const order = groupTopics(days, { now }).map((t) => t.topic);
-assert.deepEqual(order.slice(0, 2), ["Louvre", "Jensen Huang"], "this morning's story before last week's");
+assert.deepEqual(order.slice(0, 2), ["Louvre", "Jensen Huang"], "this morning's story before yesterday's");
+
+// Stale stories leave (YY, 2026-12-01: "Jensen Huang" lingered all week).
+// Only the last 4 days count: six shows five days ago aren't a chip at all.
+const filler4 = Array.from({ length: 20 }, (_, i) => at(i + 1, `Episode ${i + 1} of more things`, 4 + i));
+const old5 = [1, 2, 3, 4, 5, 6].map((f) => at(f, `What Jensen Huang said`, 120 + f));
+const louvre = [1, 2, 3].map((f) => at(f, `The Louvre heist`, 2 + f));
+assert.deepEqual(groupTopics([...old5, ...louvre, ...filler4], { now }).map((t) => t.topic), ["Louvre"], "older than 4 days: gone");
+// No show for 2 days: gone, however big it was.
+const quiet3 = [1, 2, 3, 4, 5, 6].map((f) => at(f, `The Jensen Huang return`, 50 + f));
+const dropped = [];
+const qq = groupTopics([...quiet3, ...louvre, ...filler4], { now, dropped }).map((t) => t.topic);
+assert.ok(!qq.includes("Jensen Huang"), `quiet for 2 days: gone (${qq})`);
+assert.ok(dropped.some((d) => d.startsWith("Jensen Huang (no mention")), `listed as dropped: ${dropped}`);
+// Started 3+ days ago: one passing mention today doesn't keep it...
+const lingering = [...[1, 2, 3, 4].map((f) => at(f, `The Jensen Huang return`, 76 + f)), { ...at(5, "Tech news", 10), description: "Plus, Jensen Huang." }];
+assert.ok(!groupTopics([...lingering, ...louvre, ...filler4], { now }).some((t) => t.topic === "Jensen Huang"), "one show today isn't enough");
+// ...but two shows still covering it today do.
+const ongoing = [...lingering, at(6, "Jensen Huang on Capitol Hill", 8)];
+assert.ok(groupTopics([...ongoing, ...louvre, ...filler4], { now }).some((t) => t.topic === "Jensen Huang"), "still news: stays");
 
 // Rising beats played out (2026-11-26): a story five shows have covered every day for five days, now down to one
 // show today, gives way to a new one three shows picked up in the last day.
@@ -60,10 +79,11 @@ const rising = [1, 2, 3].map((f) => at(f, "The Nvidia antitrust case", 4 + f * 3
 const ranked = groupTopics([...worn, ...rising, ...filler2], { now });
 console.log(ranked.map((t) => `${t.topic}: ${t.score} ${JSON.stringify(t.parts)}`).join("\n"));
 assert.equal(ranked[0].topic, "Nvidia", "the rising story leads");
-assert.ok(ranked.some((t) => t.topic.startsWith("Gaza")), "the worn story is still a chip, just lower");
+// (Its first two days fall outside the 4-day window since 2026-12-01, so it's younger than 3 days here and stays, lower.)
+assert.ok(ranked.findIndex((t) => t.topic.startsWith("Gaza")) > 0, "the worn story is still a chip, just lower");
 
-// Gone quiet: nothing for three days drops behind anything mentioned today, however big it was.
-const quietBig = [1, 2, 3, 4, 5, 6].map((f) => at(f, "The Louvre heist", 80 + f));
+// Quiet for a day and a half: behind anything mentioned today, however big it was.
+const quietBig = [1, 2, 3, 4, 5, 6].map((f) => at(f, "The Louvre heist", 38 + f));
 const smallNow = [1, 2].map((f) => at(f, "The Venezuela vote", 2 + f));
 const q = groupTopics([...quietBig, ...smallNow, ...filler2], { now });
 assert.equal(q[0].topic, "Venezuela", "today's story first");

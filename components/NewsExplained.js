@@ -9,7 +9,7 @@ const day = (t, opts) => new Date(t * 1000).toLocaleDateString("en-US", { timeZo
 
 // "Nov 19–25", or "Nov 28 – Dec 4" across months.
 function weekLabel(since, until) {
-  since += 86400; // a 7-day window, counted in whole days
+  since += 86400; // the chips' window (4 days since 2026-12-01), counted in whole days
   const a = day(since, { month: "short" });
   const b = day(until, { month: "short" });
   return a === b ? `${a} ${day(since, { day: "numeric" })}–${day(until, { day: "numeric" })}` : `${a} ${day(since, { day: "numeric" })} – ${b} ${day(until, { day: "numeric" })}`;
