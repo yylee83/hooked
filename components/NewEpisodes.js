@@ -1,7 +1,7 @@
 "use client";
 // Home: "New from your shows", leaving out episodes you've logged or started (Erin, 2026-11-30) (was "...from shows you listen to" until 2026-11-28), a swipe row of small cards with play and + Up next icons. "Shows you
 // listen to" (YY, 2026-11-22): shows you've hooked, shows with an episode you rated 4+ stars, and shows you've played at
-// least 5 minutes of in Hooked's player (lib/my-listening.js, signed in only), in that order.
+// least 10 minutes of in Hooked's player (lib/my-listening.js, signed in only), in that order.
 // Signed out, or with none of those, the row is left out (YY, 2026-11-22: "popular on Hooked" repeated Trending
 // episodes). Data: /api/new-episodes.
 // The last row shown is remembered on this device (`hooked:new-eps`, with whose it was), so Home shows it at once and
@@ -22,7 +22,8 @@ import { isListened, listenedKeys } from "@/lib/new-eps-skip";
 
 const SAVED = "hooked:new-eps";
 const LOVED = 4; // stars: a rating this high counts the show as one you listen to
-const PLAYED = 5 * 60; // seconds played in Hooked's player, across the show's episodes
+const PLAYED = 10 * 60; // seconds played in Hooked's player, across the show's episodes (Erin, 2026-12-01: was 5,
+// which opening ads alone could reach)
 const MAX_SHOWS = 20;
 
 // Your shows, most important first: hooked, then loved (newest rating first), then most played.
