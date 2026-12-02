@@ -1246,4 +1246,5 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
    link opens on, softly marked. */
 .thread__share { margin-left: auto; color: var(--muted); }
 .thread__share:hover { color: var(--ink); }
-.review-focus { scroll-margin-top: 18px; margin: 0 -12px; padding: 12px 12px 4px; border-radius: 16px; background: rgba(255, 225, 77, 0.28); box-shadow: inset 3px 0 0 var(--butter); }
+/* Square, inside the list's own top and bottom lines: rounding those lines made the corners look cut off. */
+.review-focus { scroll-margin-top: 18px; padding-left: 12px; padding-right: 12px; background: rgba(255, 225, 77, 0.28); }
