@@ -8,7 +8,7 @@ import { logVerb, plural, starStats } from "@/lib/format";
 import { initialsOf, isBlocked, useStore } from "@/lib/store";
 import { supabase } from "@/lib/supabase/client";
 import LogThread, { ReviewAdd } from "./LogThread";
-import { reviewScore } from "@/lib/social";
+import { reviewScore, timeAgo } from "@/lib/social";
 import { episodeHref, logHref } from "@/lib/addresses";
 import { LOG_EPISODE, withEpisode } from "@/lib/log-episode";
 import { atHandle } from "@/lib/deleted-person";
@@ -173,13 +173,18 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = nul
           plural(logs.length, "review")
         )}
       </p>
-      <ul>
+      <ReviewScroll count={logs.length}>
         {logs.map((l) => (
           <li key={l.who.handle} id={`review-${l.who.handle}`} className={`fresh ${focus === l.who.handle ? "review-focus" : ""}`}>
             <div className="min0 grow">
               <p className="small row gap-xs center wrap">
                 <b>{l.user_id === me ? "You" : atHandle(l.who.handle)}</b>
                 {l.rating > 0 && <Stars value={Number(l.rating)} size={14} />}
+                {l.logged_at && (
+                  <time className="review-when" dateTime={l.logged_at} title={new Date(l.logged_at).toLocaleString()} suppressHydrationWarning>
+                    · {timeAgo(l.logged_at)}
+                  </time>
+                )}
               </p>
               {l.hook && <p className="log__hook">“{l.hook}”</p>}
               {l.user_id === me && (
@@ -199,7 +204,39 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = nul
             </div>
           </li>
         ))}
-      </ul>
+      </ReviewScroll>
     </section>
+  );
+}
+
+// Reviews on an episode page (YY, 2026-12-02, like Top conversations on Home): the first 3 show in full, with the top
+// of the 4th peeking out, and the rest scroll inside the box, with a fade at the bottom until you reach the end.
+// 3 or fewer: a plain list. The box's height follows the first 3 (opening their replies makes it taller).
+function ReviewScroll({ count, children }) {
+  const ref = useRef(null);
+  const [height, setHeight] = useState(null);
+  const [atEnd, setAtEnd] = useState(false);
+  const scrolls = count > 3;
+  useEffect(() => {
+    const ul = ref.current;
+    if (!scrolls || !ul) return;
+    const measure = () => {
+      const fourth = ul.children[3];
+      if (fourth) setHeight(fourth.offsetTop + 64); // the box is the 4th's offset parent
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    [...ul.children].slice(0, 4).forEach((li) => ro.observe(li));
+    return () => ro.disconnect();
+  }, [scrolls, count]);
+  const onScroll = (e) => {
+    const el = e.currentTarget;
+    setAtEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 8);
+  };
+  if (!scrolls) return <ul>{children}</ul>;
+  return (
+    <ul ref={ref} className={`review-scroll ${atEnd ? "is-end" : ""}`} style={height ? { maxHeight: height } : undefined} onScroll={onScroll}>
+      {children}
+    </ul>
   );
 }

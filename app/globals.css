@@ -1248,3 +1248,12 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .thread__share:hover { color: var(--ink); }
 /* Square, inside the list's own top and bottom lines: rounding those lines made the corners look cut off. */
 .review-focus { scroll-margin-top: 18px; padding-left: 12px; padding-right: 12px; background: rgba(255, 225, 77, 0.28); }
+
+/* Reviews on an episode page past 3 scroll inside a box, like Top conversations on Home (YY, 2026-12-02). The height
+   is set from the first 3 reviews (ReviewScroll in components/Account.js); 620px until it's measured. */
+.review-scroll {
+  position: relative; max-height: 620px; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent);
+}
+.review-scroll.is-end { -webkit-mask-image: none; mask-image: none; }
+.review-when { color: var(--muted); font-size: 12px; white-space: nowrap; }

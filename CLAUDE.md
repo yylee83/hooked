@@ -249,6 +249,9 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   its replies open (`focus` on `EpisodeLogs`); talk=1 keeps "started this conversation". Every review on an episode
   page has a share icon (`ReviewShareButton`, `components/Share.js`): someone else's gets a `r=1` link
   (`reviewSharePath`) whose preview picture is the review (`reviewImage` in `app/api/og/episode/route.js`).
+- **Reviews on episode pages (YY, 2026-12-02)**: each shows when it was written ("· 2d", `timeAgo`). Past 3 reviews,
+  the list scrolls inside a box (`ReviewScroll` in `components/Account.js`): the first 3 in full plus the top of the
+  4th, a fade at the bottom until the end, like Top conversations on Home. 3 or fewer: a plain list.
 - **Listening and search history (team only)**: `lib/history.js` records each play in the player (where it started from,
   how far, skips, finished) and each search with the first result tapped (`components/SearchRecorder.js`, results inside
   `[data-search-results]`). Signed-in people only, written through `record_listen` / `record_search` / `record_search_tap`;
