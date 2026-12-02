@@ -131,6 +131,54 @@ function TopList({ title, rows, render, empty = "Nothing yet." }) {
   );
 }
 
+// How long until someone's first log, said simply.
+const sinceSignup = (h) => (h == null ? "–" : h < 1 ? "within the hour" : h < 48 ? `${Math.round(h)} hours` : `${Math.round(h / 24)} days`);
+
+// Growth (Erin, 2026-12-02; team_growth() in 20261202200000_team_growth.sql): who has ever logged, who follows a real
+// friend, and logs per week. "By hand" leaves out autologs (logs.auto), which started on 2026-12-02.
+function Growth({ g }) {
+  const ever = g.ever || {};
+  const fr = g.friends || {};
+  return (
+    <>
+      <h2 className="stats-h">Growth</h2>
+      <div className="stats-tiles">
+        <Tile
+          label="Ever logged an episode"
+          value={pct(ever.logged_any, ever.people)}
+          note={`${n(ever.logged_any)} of ${n(ever.people)} people · ${n(ever.logged_self)} added one by hand · first log after ${sinceSignup(ever.median_hours_to_first)} (typical)`}
+        />
+        <Tile
+          label="Follow at least one friend"
+          value={pct(fr.following_friend, fr.people)}
+          note={`${n(fr.following_friend)} of ${n(fr.people)} people · not counting the team or whoever invited them`}
+        />
+      </div>
+      <table className="stats-table">
+        <thead>
+          <tr><th>Week of</th><th>Logs</th><th>By hand</th><th>People logging</th><th>Logs each</th><th>Per active person</th></tr>
+        </thead>
+        <tbody>
+          {(g.weeks || []).map((w) => (
+            <tr key={w.week}>
+              <td>{fmtDay(w.week)}</td>
+              <td>{n(w.logs)}</td>
+              <td>{n(w.self_logs)}</td>
+              <td>{n(w.loggers)}</td>
+              <td>{w.loggers ? (w.logs / w.loggers).toFixed(1) : "–"}</td>
+              <td>{w.active ? (w.logs / w.active).toFixed(1) : "–"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted small stats-note">
+        Weeks run Monday to Sunday. By hand = not logged automatically (autolog started Dec 2, so earlier weeks are all by
+        hand). Logs each = per person who logged that week; per active person = per person who did anything.
+      </p>
+    </>
+  );
+}
+
 export default function TeamStats() {
   const state = useStore();
   const uid = state?.user?.id;
@@ -138,7 +186,19 @@ export default function TeamStats() {
   const [series, setSeries] = useState(SERIES[0]);
   const [crowd, setCrowd] = useState("active");
   const [res, setRes] = useState({ status: "loading", key: "" });
+  const [growth, setGrowth] = useState(null); // team_growth(): not tied to the chosen days
   const key = `${uid}|${days}`;
+
+  useEffect(() => {
+    if (!uid) return;
+    let live = true;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    supabase()
+      .rpc("team_growth", { p_tz: tz })
+      .then(({ data }) => live && setGrowth(data ? { uid, data } : null)); // missing before its migration: section hidden
+    return () => { live = false; };
+  }, [uid]);
+  const g = growth && growth.uid === uid ? growth.data : null;
 
   useEffect(() => {
     if (!uid) return;
@@ -236,7 +296,7 @@ export default function TeamStats() {
           </div>
           <table className="stats-table">
             <thead>
-              <tr><th>Signed up, week of</th><th>People</th><th>Back week 2</th><th>Back week 5</th></tr>
+              <tr><th>Signed up, week of</th><th>People</th><th>Back after a week</th><th>Back after a month</th></tr>
             </thead>
             <tbody>
               {(s.cohorts || []).map((c) => (
@@ -249,7 +309,9 @@ export default function TeamStats() {
               ))}
             </tbody>
           </table>
-          <p className="muted small stats-note">Back = did anything on Hooked 7–13 days (week 2) or 28–34 days (week 5) after signing up.</p>
+          <p className="muted small stats-note">Back = did anything on Hooked 7–13 days (after a week) or 28–34 days (after a month) after signing up.</p>
+
+          {g ? <Growth g={g} /> : null}
 
           <h2 className="stats-h">First week of new people</h2>
           {s.funnel?.signed_up ? (

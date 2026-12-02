@@ -287,7 +287,12 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   heard, and the 15 most active people by handle (days here, listening, time in the app, logs, reviews, replies). For product, UX and sales (YY, 2026-11-25): retention by sign-up week (back in week 2 / week 5), daily habit (average day vs month), the first-week funnel, where plays start (`listening_sessions.source`), three kinds of superusers (listeners, critics, connectors), word of mouth (sends then played / logged), and taste (categories by listening, countries with their top categories, cities). **Time in the app**: `components/AppTime.js` (in the root layout) adds one row to `app_minutes` per signed-in
   person per minute while Hooked is on screen and they tapped, scrolled or typed in the last 2 minutes
   (`record_app_minute`; never read back; kept a year by `prune_history`). Migration `20261125220000_team_stats.sql`,
-  test `node scripts/check-team-stats.mjs`.
+  test `node scripts/check-team-stats.mjs`. **Growth (Erin, 2026-12-02)**: a second function, `team_growth(tz)`, adds the
+  "Growth" section: share who ever logged (any log, and one added by hand) and the typical time to a first log, share
+  following at least one real friend (not the team or their inviter, which are automatic), and logs per week for 8 weeks
+  (all, by hand, people logging, per person, per active person). `logs.auto` marks autologs (sent only as true by
+  `logToDb`, so it survives a later rating; earlier logs count as by hand). Retention columns read "Back after a week /
+  after a month". Migration `20261202200000_team_growth.sql`, test `node scripts/check-team-growth.mjs`.
 - **Taste profile: For You and Wrapped (YY, 2026-11-29)**: one private profile per person, `my_taste` in the database
   (`lib/taste.js`), scoring shows from everything they do (finishing beats stars; points halve every 60 days). For You
   (`components/ForYou.js`, `/api/for-you`) gathers picks from loved shows, friends and topics; scores them, mixes (one per show, at most 3 per source, always one new show) and leans toward the sources
