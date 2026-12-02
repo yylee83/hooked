@@ -2,6 +2,7 @@
 import { ImageResponse } from "next/og";
 import { briefShareInfo, countText } from "@/lib/brief-share";
 import { asJpeg, coverDataUrl, loadFonts } from "@/lib/og-image";
+import { OgLogo } from "@/lib/og-logo";
 
 const C = { cobalt: "#2340FF", pink: "#FF7AC6", butter: "#FFE14D", ink: "#15131D", cream: "#FFF7EE" };
 // Background and text for each brief color, like the brief page.
@@ -36,7 +37,7 @@ export async function GET(request) {
       <div style={{ width: 1200, height: 630, display: "flex", background: tone.bg, fontFamily: "Geist", color: tone.fg, padding: "56px 64px", position: "relative" }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0, paddingRight: 40 }}>
           <div style={{ display: "flex", alignItems: "center" }}>
-            <div style={{ display: "flex", fontFamily: "Bagel", fontSize: 44, color: tone.fg, lineHeight: 1 }}>hooked</div>
+            <OgLogo size={44} color={tone.fg} />
             <div style={{ display: "flex", marginLeft: 18, fontSize: 24, fontWeight: 700, background: C.butter, color: C.ink, border: `4px solid ${C.ink}`, borderRadius: 999, padding: "4px 18px" }}>
               List
             </div>

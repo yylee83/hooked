@@ -7,6 +7,7 @@ import { getSharedLog } from "@/lib/supabase/public";
 import { asJpeg, coverDataUrl, loadFonts } from "@/lib/og-image";
 import { atHandle } from "@/lib/deleted-person";
 import { sentByAuthor } from "@/lib/og-paths";
+import { OgLogo } from "@/lib/og-logo";
 
 const C = { cobalt: "#2340FF", pink: "#FF7AC6", butter: "#FFE14D", ink: "#15131D", cream: "#FFF7EE", muted: "#55526A" };
 
@@ -87,12 +88,8 @@ export async function GET(request) {
 
         {/* right: words */}
         <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-            <div style={{ display: "flex", fontFamily: "Bagel", fontSize: 54, color: C.cobalt, lineHeight: 1 }}>hooked</div>
-            <div style={{ display: "flex", position: "relative", width: 300, height: 16, border: `3px solid ${C.ink}`, borderRadius: 999, background: "#fff", marginTop: 10 }}>
-              <div style={{ display: "flex", width: 102, height: 10, background: C.pink, borderRadius: 999 }} />
-              <div style={{ display: "flex", position: "absolute", left: 88, top: -10, width: 30, height: 30, borderRadius: 999, border: `3px solid ${C.ink}`, background: C.butter }} />
-            </div>
+          <div style={{ display: "flex" }}>
+            <OgLogo size={54} />
           </div>
 
           <div style={{ display: "flex", fontSize: 30, fontWeight: 700, marginTop: 32, color: C.cobalt, flexShrink: 0 }}>
@@ -149,7 +146,7 @@ function reviewImage({ ep, show, cover, who, log, fonts }) {
       (
         <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", background: C.cream, fontFamily: "Geist", color: C.ink, padding: "52px 72px 48px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontFamily: "Bagel", fontSize: 44, color: C.cobalt, lineHeight: 1 }}>hooked</div>
+            <OgLogo size={44} />
             {log.rating > 0 && <StarRow value={Number(log.rating)} size={40} />}
           </div>
 
