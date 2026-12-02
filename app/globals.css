@@ -1314,5 +1314,5 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .finished-list__review { font-size: 14px; font-weight: 700; color: var(--ink); }
 .autolog-toggle { align-items: flex-start; }
 .autolog-toggle input { margin-top: 2px; }
-.autolog-toggle b { display: block; font-size: 16px; }
+.autolog-toggle b { display: block; font-size: inherit; font-weight: inherit; } /* same as the email switches */
 .autolog-toggle__note { display: block; margin-top: 3px; font-weight: 400; font-size: 14px; line-height: 1.35; color: var(--muted); }

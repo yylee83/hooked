@@ -35,7 +35,7 @@ function AutologToggle({ state }) {
     <label className="digest autolog-toggle">
       <input type="checkbox" checked={on} onChange={flip} disabled={busy} />
       <span>
-        <b>Log episodes automatically when I finish them</b>
+        <b>Log episodes automatically when I finish them</b>{/* same size as the other switches (Erin) */}
         <span className="autolog-toggle__note">
           With 4 minutes left (or the last 15% of a short episode) of one you&apos;ve mostly listened to, Hooked logs it
           for you, then asks how it was. It shows on your profile and in friends&apos; feeds like any log.
