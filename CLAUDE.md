@@ -322,11 +322,16 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   those go first (last when sorted oldest). It waits at most 2.5 seconds, then shows Podcast Index's list alone
   (`earlyShowEpisodes` in `lib/catalog.js`, `lib/show-early.js`, test `node scripts/check-show-early.mjs`).
 - **Delete account (YY, 2026-12-01; Apple requires it for the iPhone app)**: My log gear → "Delete account" under Log out
-  (`DeleteAccount` in `components/MyLog.js`; type your handle to confirm). `/api/account/delete` checks the sign-in, removes
-  the rows that hold the id or email with no link to the profile (`invite_uses`, `log_sends_archive`, `allowed_emails`,
-  `waitlist`), then deletes the sign-in account; every other table goes with the profile (`on delete cascade`; reports
-  keep their copied words, names set to empty). Needs `SUPABASE_SERVICE_ROLE_KEY`. **A new table that points at a person
-  must use `on delete cascade`** (or be added to the route). Test: `node scripts/check-account-delete.mjs`.
+  (`DeleteAccount` in `components/MyLog.js`; type your handle to confirm). **Reddit style** (YY): reviews, replies and
+  published lists stay, shown as by "[deleted]"; everything private goes; a tick box "Also delete my reviews, replies and
+  lists" removes those too. `/api/account/delete` calls the database function `delete_account(user, keep_posts)` (service
+  role only; it finds every table pointing at `profiles` by itself, so new tables are covered), then deletes the sign-in
+  account. A kept profile gets `deleted_at` and the handle `deleted-<8 hex>` (no one can pick it: handles have no
+  hyphen, and a check refuses it); `profiles` no longer has a foreign key to `auth.users`: a trigger on `auth.users`
+  deletes the profile unless it's a kept "[deleted]" one. **Showing a person:** use `atHandle` / `personHref` /
+  `isDeletedHandle` from `lib/deleted-person.js` ("[deleted]", no profile link), and leave deleted handles out of people
+  lists (`.not("handle", "like", "deleted-%")`). Migration `20261202120000_keep_deleted_reviews.sql`, test
+  `node scripts/check-account-delete.mjs`. Needs `SUPABASE_SERVICE_ROLE_KEY`.
 - **Show page episodes (Erin, 2026-11-27, like Apple)**: one pill that flips between "Newest ↓" and "Oldest ↑" (`?sort=oldest`: the server fetches
   the whole list, up to Podcast Index's 1,000, and flips it; "Load more" keeps it; the links replace the page so Back
   doesn't step through toggles, `noteReplace` in `components/BackButton.js`) and "Hide logged" (signed in, when you've

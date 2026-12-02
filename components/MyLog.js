@@ -75,10 +75,12 @@ function LogOutButton() {
 }
 
 // Delete account, under Log out (Apple requires it in any app with accounts). Asks once, with the handle typed in, so
-// it can't happen by a slip. The server does the deleting (app/api/account/delete/route.js).
+// it can't happen by a slip. Reviews, replies and lists stay up under "[deleted]" unless the box is ticked (YY,
+// 2026-12-01, Reddit style). The server does the deleting (app/api/account/delete/route.js).
 function DeleteAccount({ state }) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
+  const [deletePosts, setDeletePosts] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -91,7 +93,11 @@ function DeleteAccount({ state }) {
     try {
       const { data } = await sb().auth.getSession();
       const token = data?.session?.access_token;
-      const res = await fetch("/api/account/delete", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ deletePosts }),
+      });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || !out.deleted) throw new Error(out.error || "Couldn't delete your account just now. Try again.");
       await signOut({ local: true });
@@ -113,9 +119,13 @@ function DeleteAccount({ state }) {
     <div className="account-delete">
       <p className="account-delete__title">Delete your account?</p>
       <p className="muted small">
-        This removes your profile, logs, reviews, replies, lists, follows and listening history for good. It can&rsquo;t
-        be undone.
+        This removes your profile, name, email, follows, Up next and listening history for good. It can&rsquo;t be undone.
+        Your reviews, replies and lists stay up as by &ldquo;[deleted]&rdquo;, so conversations still make sense.
       </p>
+      <label className="digest account-delete__posts">
+        <input type="checkbox" checked={deletePosts} onChange={(e) => setDeletePosts(e.target.checked)} disabled={busy} />
+        <span>Also delete my reviews, replies and lists</span>
+      </label>
       <label className="small account-delete__label" htmlFor="account-delete-handle">
         Type your handle, @{handle}, to confirm
       </label>

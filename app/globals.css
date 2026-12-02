@@ -1140,6 +1140,7 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .account-delete { margin-top: 14px; padding: 14px 16px; border: 2px solid rgba(21, 19, 29, 0.2); border-radius: 16px; background: var(--white); }
 .account-delete__title { margin: 0 0 6px; font-weight: 600; }
 .account-delete__label { display: block; margin: 10px 0 6px; }
+.account-delete__posts { margin-top: 10px; }
 .account-delete .input { font-size: 16px; padding: 10px 14px; border-radius: 14px; }
 .account-delete__error { margin: 8px 0 0; color: #B3261E; }
 .signup-terms { margin: 10px 0 0; }

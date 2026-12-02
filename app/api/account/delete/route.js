@@ -1,8 +1,7 @@
 // Delete my account (the "Delete account" button at the bottom of My log's settings; Apple requires one in any app
-// with accounts). Deleting the sign-in account removes the profile, and the database removes everything tied to the
-// profile with it (every table points at profiles with "on delete cascade"; reports keep their copied words with the
-// person's name taken off). The few team-only rows that hold the person's id or email without that link are removed
-// here first. Test: node scripts/check-account-delete.mjs
+// with accounts). The database function delete_account (migration 20261202120000_keep_deleted_reviews.sql) removes
+// everything private and, unless "Also delete my reviews and replies" was ticked, keeps the person's reviews, replies
+// and published lists under "[deleted]". Then the sign-in account itself is deleted. Test: node scripts/check-account-delete.mjs
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/supabase/admin";
 
@@ -18,24 +17,14 @@ export async function POST(request) {
   const { data } = token ? await db.auth.getUser(token) : { data: null };
   const user = data?.user;
   if (!user?.id) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  const body = await request.json().catch(() => ({}));
+  const keepPosts = body?.deletePosts !== true;
 
-  // Rows that hold the person's id or email with no link to the profile, so nothing removes them by itself.
-  const email = (user.email || "").toLowerCase();
-  const leftovers = [
-    db.from("invite_uses").delete().eq("user_id", user.id),
-    db.from("log_sends_archive").delete().eq("user_id", user.id),
-  ];
-  if (email) {
-    leftovers.push(db.from("allowed_emails").delete().eq("email", email));
-    leftovers.push(db.from("waitlist").delete().eq("email", email));
-  }
-  const results = await Promise.all(leftovers);
-  const failed = results.find((r) => r.error);
-  if (failed) {
-    console.error("[account/delete] leftovers:", failed.error.message);
+  const { error: dataError } = await db.rpc("delete_account", { p_user: user.id, p_keep_posts: keepPosts });
+  if (dataError) {
+    console.error("[account/delete] data:", dataError.message);
     return NextResponse.json({ error: TRY_LATER }, { status: 500 });
   }
-
   const { error } = await db.auth.admin.deleteUser(user.id);
   if (error) {
     console.error("[account/delete] auth:", error.message);

@@ -11,6 +11,7 @@ import { episodeHref } from "@/lib/addresses";
 import { listNote } from "@/lib/list-notes";
 import { fetchNotifications, markAllRead, timeAgo, REACTION_WORDS } from "@/lib/social";
 import { useUnread, badgeText } from "@/lib/unread";
+import { atHandle } from "@/lib/deleted-person";
 
 // The bell, with a pink count of unread notifications.
 export function NotificationBell() {
@@ -103,9 +104,9 @@ function describe(n, myHandle) {
     case "comment":
       return { text: <><b>{who}</b> replied to your log of {ep}</>, quote: n.body, href: thread(myHandle) };
     case "reply":
-      return { text: <><b>{who}</b> also replied on @{n.owner?.handle}'s log of {ep}</>, quote: n.body, href: thread(n.owner?.handle) };
+      return { text: <><b>{who}</b> also replied on {atHandle(n.owner?.handle)}'s log of {ep}</>, quote: n.body, href: thread(n.owner?.handle) };
     case "mention":
-      return { text: <><b>{who}</b> mentioned you on @{n.owner?.handle}'s log of {ep}</>, quote: n.body, href: thread(n.owner?.handle) };
+      return { text: <><b>{who}</b> mentioned you on {atHandle(n.owner?.handle)}'s log of {ep}</>, quote: n.body, href: thread(n.owner?.handle) };
     case "reaction":
       return { text: <><b>{who}</b> reacted “{REACTION_WORDS[n.body] || n.body}” to your log of {ep}</>, href: thread(myHandle) };
     case "topic": {

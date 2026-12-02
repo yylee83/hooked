@@ -11,6 +11,7 @@ import LogThread, { ReviewAdd } from "./LogThread";
 import { reviewScore } from "@/lib/social";
 import { episodeHref, logHref } from "@/lib/addresses";
 import { LOG_EPISODE, withEpisode } from "@/lib/log-episode";
+import { atHandle } from "@/lib/deleted-person";
 
 // Top-right avatar: your initials when signed in, a sign-in prompt when not.
 // "Sign in" for page headers. Shows only when signed out, and brings you back here afterwards.
@@ -63,7 +64,7 @@ export function FreshLogs() {
             <Art src={l.image || l.feed_image} title={l.feed_title || ""} size={60} radius={12} episodeRef={l.episode_ref} episodeId={l.episode_id} feedId={l.feed_id} />
             <div className="min0 grow">
               <p className="small">
-                <b>@{l.who.handle}</b> {logVerb(l)}
+                <b>{atHandle(l.who.handle)}</b> {logVerb(l)}
               </p>
               <Link href={episodeHref(l.episode_ref, l.episode_id)} className="title-sm" style={{ display: "block" }}>
                 {l.title}
@@ -162,7 +163,7 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null }) {
           <li key={l.who.handle} className="fresh">
             <div className="min0 grow">
               <p className="small row gap-xs center wrap">
-                <b>{l.user_id === me ? "You" : `@${l.who.handle}`}</b>
+                <b>{l.user_id === me ? "You" : atHandle(l.who.handle)}</b>
                 {l.rating > 0 && <Stars value={Number(l.rating)} size={14} />}
               </p>
               {l.hook && <p className="log__hook">“{l.hook}”</p>}

@@ -9,6 +9,7 @@ import { BriefShareButton } from "./Share";
 import { briefQueue, briefSeconds, clipSeconds, clock } from "@/lib/clips";
 import { minutes, shortDate } from "@/lib/format";
 import { episodeHref, showHref } from "@/lib/addresses";
+import { atHandle } from "@/lib/deleted-person";
 
 // *word* in a dek becomes italic.
 function Dek({ text = "" }) {
@@ -63,7 +64,7 @@ export default function BriefView({ brief, items, backHref = "/lists" }) {
         </p>
       )}
       <p className="mono brief__meta">{meta}</p>
-      {brief.author && <p className="brief__by">Made by @{brief.author}</p>}
+      {brief.author && <p className="brief__by">Made by {atHandle(brief.author)}</p>}
       {brief.authorId && <BriefOwner authorId={brief.authorId} briefId={brief.id} />}
 
       {segs.length > 0 && (

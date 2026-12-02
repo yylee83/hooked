@@ -4,6 +4,7 @@ import { artOf } from "@/lib/podcastindex";
 import { REF, loadEpisode } from "@/lib/catalog";
 import { getSharedLog } from "@/lib/supabase/public";
 import { asJpeg, coverDataUrl, loadFonts } from "@/lib/og-image";
+import { atHandle } from "@/lib/deleted-person";
 
 const C = { cobalt: "#2340FF", pink: "#FF7AC6", butter: "#FFE14D", ink: "#15131D", cream: "#FFF7EE", muted: "#55526A" };
 
@@ -45,7 +46,7 @@ export async function GET(request) {
   const show = loaded.data.show;
   const shared = from ? await getSharedLog(from, { ref: ep.ref, id: ep.id }).catch(() => null) : null;
   const cover = await coverDataUrl(ep.image || ep.feedImage || artOf(show));
-  const who = shared?.profile ? shared.profile.display_name || `@${shared.profile.handle}` : null;
+  const who = shared?.profile ? shared.profile.display_name || atHandle(shared.profile.handle) : null;
   const log = shared?.log;
   const title = clip(ep.title || "", 80);
   const titleSize = title.length > 50 ? 40 : title.length > 32 ? 46 : 54;

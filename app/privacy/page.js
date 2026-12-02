@@ -150,7 +150,7 @@ export default function PrivacyPage() {
 
       <h2>How long we keep it</h2>
       <ul>
-        <li>Your account and what you post: until you delete them or delete your account.</li>
+        <li>Your account: until you delete it. What you post: until you delete it, or your account with it.</li>
         <li>Listening, search and share history, and minutes in the app: one year, then it&rsquo;s deleted automatically.</li>
         <li>Notifications: until you clear them.</li>
       </ul>
@@ -161,9 +161,11 @@ export default function PrivacyPage() {
         <li>Change your handle and name in My log → Edit profile.</li>
         <li>Turn notification emails on or off in My log → the gear.</li>
         <li>
-          Delete your account and everything in it in My log → the gear → Delete account. It takes effect right away.
-          Reports other people made about something you posted keep a copy of those words for our safety records, without
-          your name.
+          Delete your account in My log → the gear → Delete account. It takes effect right away: your name, email,
+          follows, sends, Up next, listening and search history and everything else private are deleted. Your reviews,
+          replies and lists stay up, shown as by &ldquo;[deleted]&rdquo; with nothing that leads back to you, so
+          conversations still make sense. Tick &ldquo;Also delete my reviews, replies and lists&rdquo; to remove those
+          too. Reports about something you posted keep a copy of the words for our safety records, without your name.
         </li>
         <li>
           To get a copy of your data or correct it, or if you&rsquo;d rather we delete your account for you, email{" "}

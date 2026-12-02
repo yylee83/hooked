@@ -76,6 +76,7 @@ export default function DiscoverPeople({ suggested: suggestedCount = 5, newPage 
     db.from("profiles")
       .select(WHO)
       .not("handle", "is", null)
+      .not("handle", "like", "deleted-%") // deleted accounts (lib/deleted-person.js)
       .order("created_at", { ascending: false })
       .limit(NEW_MAX + 20)
       .then(({ data }) => live && setFresh(data || []));
@@ -116,7 +117,7 @@ export default function DiscoverPeople({ suggested: suggestedCount = 5, newPage 
         .sort((a, b) => (shared.get(b)?.size || 0) - (shared.get(a)?.size || 0) || (reviews.get(b) || 0) - (reviews.get(a) || 0))
         .slice(0, 60);
       if (!ranked.length) return live && setFound([]);
-      const { data: people } = await db.from("profiles").select(WHO).in("id", ranked).not("handle", "is", null);
+      const { data: people } = await db.from("profiles").select(WHO).in("id", ranked).not("handle", "is", null).not("handle", "like", "deleted-%");
       const byId = new Map((people || []).map((p) => [p.id, p]));
       const out = ranked
         .map((uid) => {

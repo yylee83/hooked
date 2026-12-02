@@ -7,6 +7,7 @@ import { forwardRef, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
 import { isBlocked, useStore } from "@/lib/store";
+import { isDeletedHandle } from "@/lib/deleted-person";
 
 const MENTION = /(^|[^a-z0-9._@])@([a-z0-9._]{2,24})/gi;
 
@@ -49,7 +50,7 @@ export const MentionInput = forwardRef(function MentionInput({ value, onChange, 
   const [pick, setPick] = useState(0);
   const me = state?.user?.id;
 
-  const usable = (p) => p?.handle && p.id !== me && !isBlocked(state, p.id);
+  const usable = (p) => p?.handle && !isDeletedHandle(p.handle) && p.id !== me && !isBlocked(state, p.id);
   const seen = new Set();
   const nearby = [...people, ...(state?.following || [])].filter((p) => {
     if (!usable(p) || seen.has(p.id)) return false;
@@ -67,7 +68,7 @@ export const MentionInput = forwardRef(function MentionInput({ value, onChange, 
     const t = setTimeout(async () => {
       const db = supabase();
       if (!db) return;
-      const { data } = await db.from("profiles").select("id, handle, display_name").ilike("handle", `${q.replace(/[\\%_]/g, "\\$&")}%`).order("handle").limit(6);
+      const { data } = await db.from("profiles").select("id, handle, display_name").ilike("handle", `${q.replace(/[\\%_]/g, "\\$&")}%`).not("handle", "like", "deleted-%").order("handle").limit(6);
       if (live) setFound(data || []);
     }, 150);
     return () => {
