@@ -153,7 +153,7 @@ function reviewImage({ ep, show, cover, who, log, fonts }) {
           <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", minHeight: 0 }}>
             {/* "Comment by @x", then the review in a speech bubble. */}
             <div style={{ display: "flex", alignItems: "center", marginBottom: 18 }}>
-              <div style={{ display: "flex", fontSize: 22, fontWeight: 800, letterSpacing: 2, color: C.ink, background: C.pink, border: `3px solid ${C.ink}`, borderRadius: 999, padding: "4px 16px" }}>{hook ? "COMMENT" : "RATING"}</div>
+              <div style={{ display: "flex", fontSize: 22, fontWeight: 800, letterSpacing: 2, color: "#fff", background: C.cobalt, border: `3px solid ${C.cobalt}`, borderRadius: 999, padding: "4px 16px" }}>{hook ? "COMMENT" : "RATING"}</div>
               <div style={{ display: "flex", fontSize: 28, fontWeight: 500, color: C.muted, marginLeft: 14 }}>by</div>
               <div style={{ display: "flex", fontSize: 28, fontWeight: 800, color: C.cobalt, marginLeft: 8 }}>{clip(who, 40)}</div>
             </div>
