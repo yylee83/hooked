@@ -81,13 +81,13 @@ function yTicks(max) {
 }
 const short = (v) => (v >= 10000 ? `${n(Math.round(v / 1000))}k` : v >= 1000 ? `${(v / 1000).toFixed(1).replace(/\.0$/, "")}k` : n(v));
 
-function DayChart({ daily, series }) {
+function DayChart({ daily, series, unit = "day" }) {
   const max = Math.max(0, ...daily.map((d) => d[series.key] || 0));
   const ticks = yTicks(max);
   const top = ticks[ticks.length - 1];
   const fmt = (day) => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   return (
-    <figure className="stats-chart" aria-label={`${series.label} per day`}>
+    <figure className="stats-chart" aria-label={`${series.label} per ${unit}`}>
       <div className="stats-chart__plot">
         <div className="stats-chart__y" aria-hidden="true">
           {ticks.map((t) => (
@@ -107,7 +107,7 @@ function DayChart({ daily, series }) {
       </div>
       <figcaption className="stats-chart__axis">
         <span>{daily.length ? fmt(daily[0].day) : ""}</span>
-        <span>Most in a day: {n(max)}</span>
+        <span>{unit === "week" ? "Most in a week" : "Most in a day"}: {n(max)}</span>
         <span>{daily.length ? fmt(daily[daily.length - 1].day) : ""}</span>
       </figcaption>
     </figure>
@@ -131,6 +131,66 @@ function TopList({ title, rows, render, empty = "Nothing yet." }) {
   );
 }
 
+// How long until someone's first log, said simply.
+const sinceSignup = (h) => (h == null ? "–" : h < 1 ? "within the hour" : h < 48 ? `${Math.round(h)} hours` : `${Math.round(h / 24)} days`);
+
+// Growth (Erin, 2026-12-02; team_growth() in 20261202200000_team_growth.sql): who has ever logged, who follows a real
+// friend, and a week-by-week chart like Day by day. Autologged = logged for you by autolog (logs.auto, from Dec 2).
+const WEEK_SERIES = [
+  { key: "logs", label: "Logs" },
+  { key: "autologged", label: "Autologged" },
+  { key: "loggers", label: "People logging" },
+  { key: "each", label: "Logs per person logging" },
+  { key: "per_active", label: "Logs per active person" },
+];
+const ratio = (a, b) => (b ? Math.round((10 * a) / b) / 10 : 0);
+
+function Growth({ g }) {
+  const [series, setSeries] = useState(WEEK_SERIES[0]);
+  const ever = g.ever || {};
+  const fr = g.friends || {};
+  // Oldest week first, like Day by day.
+  const weeks = [...(g.weeks || [])].reverse().map((w) => ({
+    day: w.week,
+    logs: w.logs,
+    autologged: Math.max(0, (w.logs || 0) - (w.self_logs || 0)),
+    loggers: w.loggers,
+    each: ratio(w.logs, w.loggers),
+    per_active: ratio(w.logs, w.active),
+  }));
+  return (
+    <>
+      <h2 className="stats-h">Growth</h2>
+      <div className="stats-tiles">
+        <Tile
+          label="Ever logged an episode"
+          value={pct(ever.logged_any, ever.people)}
+          note={`${n(ever.logged_any)} of ${n(ever.people)} people · ${n(ever.logged_any - ever.logged_self)} only through autolog · first log after ${sinceSignup(ever.median_hours_to_first)} (typical)`}
+        />
+        <Tile
+          label="Follow at least one friend"
+          value={pct(fr.following_friend, fr.people)}
+          note={`${n(fr.following_friend)} of ${n(fr.people)} people · not counting the team or whoever invited them`}
+        />
+      </div>
+      <h3 className="stats-h stats-h--sub">Week by week</h3>
+      <div className="stats-ranges stats-ranges--wrap" role="group" aria-label="What to chart by week">
+        {WEEK_SERIES.map((x) => (
+          <button key={x.key} type="button" className={`chip chip--sm${x.key === series.key ? " chip--on" : ""}`} onClick={() => setSeries(x)}>
+            {x.label}
+          </button>
+        ))}
+      </div>
+      <DayChart daily={weeks} series={series} unit="week" />
+      <p className="muted small stats-note">
+        The last 8 weeks, Monday to Sunday; each bar starts on the date shown. Autologged = logged for you near the end of
+        an episode (started Dec 2). Logs per person logging = among people who logged that week; per active person = among
+        everyone who did anything.
+      </p>
+    </>
+  );
+}
+
 export default function TeamStats() {
   const state = useStore();
   const uid = state?.user?.id;
@@ -138,7 +198,19 @@ export default function TeamStats() {
   const [series, setSeries] = useState(SERIES[0]);
   const [crowd, setCrowd] = useState("active");
   const [res, setRes] = useState({ status: "loading", key: "" });
+  const [growth, setGrowth] = useState(null); // team_growth(): not tied to the chosen days
   const key = `${uid}|${days}`;
+
+  useEffect(() => {
+    if (!uid) return;
+    let live = true;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    supabase()
+      .rpc("team_growth", { p_tz: tz })
+      .then(({ data }) => live && setGrowth(data ? { uid, data } : null)); // missing before its migration: section hidden
+    return () => { live = false; };
+  }, [uid]);
+  const g = growth && growth.uid === uid ? growth.data : null;
 
   useEffect(() => {
     if (!uid) return;
@@ -236,7 +308,7 @@ export default function TeamStats() {
           </div>
           <table className="stats-table">
             <thead>
-              <tr><th>Signed up, week of</th><th>People</th><th>Back week 2</th><th>Back week 5</th></tr>
+              <tr><th>Signed up, week of</th><th>People</th><th>Back after a week</th><th>Back after a month</th></tr>
             </thead>
             <tbody>
               {(s.cohorts || []).map((c) => (
@@ -249,7 +321,9 @@ export default function TeamStats() {
               ))}
             </tbody>
           </table>
-          <p className="muted small stats-note">Back = did anything on Hooked 7–13 days (week 2) or 28–34 days (week 5) after signing up.</p>
+          <p className="muted small stats-note">Back = did anything on Hooked 7–13 days (after a week) or 28–34 days (after a month) after signing up.</p>
+
+          {g ? <Growth g={g} /> : null}
 
           <h2 className="stats-h">First week of new people</h2>
           {s.funnel?.signed_up ? (

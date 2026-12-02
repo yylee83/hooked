@@ -46,7 +46,7 @@ const maybeAutolog = (ep, t, duration) => {
   const st = getState();
   if (!st?.user || needsAccount(st) || !autologOn(st.profile) || findLog(st, ep) || finishedStage(ep) === "gone") return;
   autologging.add(key);
-  addLog({ ...ep, rating: 0, hook: "" })
+  addLog({ ...ep, rating: 0, hook: "", auto: true })
     .then(() => markFinished(ep))
     .catch(() => autologging.delete(key)); // couldn't save: the last minute asks "Log it?" as before
 };

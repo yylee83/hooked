@@ -1333,3 +1333,4 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .home-intro { margin-top: 16px; }
 .home-intro__title { margin: 0; }
 .home-intro__text { margin: 8px 0 16px; }
+.stats-h--sub { margin-top: 18px; }
