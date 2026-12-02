@@ -55,9 +55,10 @@ migration list hadn't changed. That doesn't test the features themselves: **nobo
   "Eric Idle (2026)" episode; nobody has recorded one yet.
 
 **Waiting on Erin:**
-- **Stuck bottom bar in the Home Screen app** (bar stuck mid-screen, until the app is closed). A temporary readout,
-  shown only to @erin, is live (`components/ViewportReadout.js`, mounted in `app/layout.js`, #183). Next time it
-  sticks, she screenshots the readout. **Remove the readout once the bug is understood.** Theory: iOS standalone mode
+- **Stuck bottom bar in the Home Screen app** (bar stuck mid-screen, until the app is closed). A screen readout
+  (`components/ViewportReadout.js`, mounted in `app/layout.js`, #183) is **switched off** (Erin, 2026-12-02: it hadn't
+  stuck lately). If it sticks again, turn it back on for @erin (`WHO` in that file), and she screenshots the readout.
+  Remove it once the bug is understood. Theory: iOS standalone mode
   changes the viewport height after the keyboard or a page change.
 - **Lock screen skip buttons** (2026-11-28): once, in the Home Screen app only, they showed greyed out ⏪ ⏩ instead of
   the "10" buttons; restarting the app fixed it, and Safari was fine. The code was unchanged (`applyNowPlaying` in
