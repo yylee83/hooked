@@ -12,7 +12,7 @@ export default function HomeIntro() {
     <section className="card friends-cta home-intro">
       <h1 className="display h-md home-intro__title">Podcasts are better with friends.</h1>
       <p className="home-intro__text">
-        Listen to episodes and keep track of everything you hear. Follow friends to see what they love, and find your
+        Listen to episodes and track what you hear. Follow people to see what they&apos;re listening to, and find your
         next favorite podcast.
       </p>
       <div className="row gap wrap">
