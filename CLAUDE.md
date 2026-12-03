@@ -9,7 +9,7 @@ TypeScript for new code) and the order of work.
 ## What this is
 
 **Hooked** (hookedonpods.com; `hooked-nu.vercel.app` and `www.` forward to it) is "Letterboxd for podcasts." People find podcast episodes, log them
-(hooked or not hooked, optional 0.5–5 stars, and "What's the hook?", a one-line review), keep a diary
+(hooked or not hooked, optional 0.5–5 stars, and "What did you think?", a one-line review), keep a diary
 of what they listened to, follow friends, send and discuss episodes, and make **Briefs**: topic
 collections that can be cut down to just the parts of each episode where the topic comes up. **On screen they are called "Lists"** (YY, 2026-11-22); pages live at `/lists/…` (old `/briefs/…` links forward there, `next.config.mjs`), while the code, API routes and database still say briefs.
 
@@ -241,13 +241,13 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   read their files (no CORS) show "Can't save this one". The list is its own My log tab, "Downloads" (YY, 2026-11-25). iPhone Safari
   may clear a site's saved files after about a week without opening it (until Hooked is a Home Screen app).
 - **Autolog (Erin, 2026-12-02)**: near the end of an episode you've mostly heard, Hooked logs it for you (no stars),
-  then asks "✓ Logged · How was it?" (`components/FinishPrompt.js`): stars and "What's the hook?" save only on **Save**;
+  then asks "✓ Logged · How was it?" (`components/FinishPrompt.js`): stars and "What did you think?" save only on **Save**;
   "+ Hook show" and Save are the same size; Undo log deletes it and marks it skipped so it isn't autologged again. When:
   4 minutes left or the last 15%, whichever comes later, and never later than the last minute (`autologAt` in
   `lib/autolog-rule.js`), once at least half was heard in Hooked's player on that device (`lib/heard.js`; jumps don't
   count). Signed in, setting on (`profiles.autolog`, default on; My log gear "Log episodes automatically when I finish
   them", `setAutolog` in `lib/store.js`), never an episode already logged. Missed or ✕'d prompts wait on My log under
-  "Rate what you just heard" (stars and/or a one-line "What's the hook?" box, then Save, like the player's prompt; Erin,
+  "Rate what you just heard" (stars and/or a one-line "What did you think?" box, then Save, like the player's prompt; Erin,
   2026-12-03: it used to offer only stars, plus a "Write a review" link that vanished once you tapped one). Autologs are ordinary logs: they show in feeds and
   count toward Trending like any log (Erin: more activity is the point). If autolog is off or can't save, the old
   last-minute "Log it?" below still runs. Migration `20261202180000_autolog.sql`, test `node scripts/check-autolog.mjs`.
@@ -437,6 +437,9 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   A reused name broke My log's filters and, live, the brief chips on profiles (fixed in #49).
 - Mobile first: test at 390px wide. The bottom nav covers about 90px, so leave room.
 - Copy is short, warm and plain: no jargon, no exclamation-heavy hype.
+- **Reviews are asked for as "What did you think?"** (Erin, 2026-12-03; it used to be "What's the hook?"). On screen a
+  review is a "review", never a "hook": "hook" is only for shows ("Hook show", hooked shows). The database column is
+  still `logs.hook`.
 
 ## Testing
 

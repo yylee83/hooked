@@ -9,7 +9,7 @@ export function GET() {
   const base = siteUrl();
   const text = `# Hooked on Pods
 
-> Hooked on Pods (hookedonpods.com) is a social app for podcast episodes, like Letterboxd for podcasts. People log the episodes they listen to, rate them (0.5 to 5 stars), write a one-line review ("What's the hook?"), follow friends, send each other episodes, and make Lists: episode playlists picked by people who listen. Episodes play right in the app.
+> Hooked on Pods (hookedonpods.com) is a social app for podcast episodes, like Letterboxd for podcasts. People log the episodes they listen to, rate them (0.5 to 5 stars), write a one-line review ("What did you think?"), follow friends, send each other episodes, and make Lists: episode playlists picked by people who listen. Episodes play right in the app.
 
 Anyone can browse and listen. Accounts are invite-only during the beta; there is a waitlist on the sign-up page.
 

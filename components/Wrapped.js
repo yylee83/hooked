@@ -149,9 +149,9 @@ function reviewerStyle(logs, talk) {
   if (talk && talk.got >= Math.max(5, n)) return ["The one people talk to", "Your reviews get people replying."];
   if (rated.length >= 3 && avg >= 4.3) return ["The cheerleader", "When you like something, you say so."];
   if (rated.length >= 3 && avg <= 3) return ["The tough critic", "A high rating from you means something."];
-  if (hookShare >= 0.7) return ["The wordsmith", "You write a hook almost every time."];
+  if (hookShare >= 0.7) return ["The wordsmith", "You write a review almost every time."];
   if (hookShare < 0.2) return ["The quiet logger", "You rate and move on."];
-  return ["The steady reviewer", "A rating here, a hook there."];
+  return ["The steady reviewer", "A rating here, a review there."];
 }
 
 // "Your taste": what the taste profile (lib/taste.js) says about you, only the lines with enough behind them

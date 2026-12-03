@@ -1,7 +1,7 @@
 "use client";
 // Takes the player's place near the end of an episode (lib/finished.js). Two kinds:
 // - Autologged (Erin, 2026-12-02; lib/autolog-rule.js): "✓ Logged · How was it?". The episode is already logged with
-//   no stars; pick stars and/or write "What's the hook?", then Save (nothing is saved until then). "+ Hook show" and
+//   no stars; pick stars and/or write "What did you think?", then Save (nothing is saved until then). "+ Hook show" and
 //   Save are the same size. Undo log takes the log back, and that episode isn't autologged again.
 // - Autolog off, or it couldn't save: "✓ Finished · log it?" in the last minute, as before: stars, then Log it.
 // Either way ✕ sends it to My log for later, and "Hook show" hooks the show (its own choice, Decision 6). It stays
@@ -132,7 +132,7 @@ export default function FinishPrompt({ entry, current }) {
             <RatingInput value={rating} onChange={setRating} size={36} />
           </div>
           <label className="finish-prompt__hook-label" htmlFor="finish-hook">
-            What&apos;s the hook? <span className="muted">(optional)</span>
+            What did you think? <span className="muted">(optional)</span>
           </label>
           <input
             id="finish-hook"

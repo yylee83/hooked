@@ -1310,7 +1310,10 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .finished-list__skip { flex: none; width: 30px; height: 30px; }
 .finished-list__when { margin: 2px 0 0; color: var(--ink); }
 .finished-list__rate { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-.finished-list__save-row { display: flex; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.finished-list__row--rate { flex-direction: column; gap: 0; }
+.finished-list__ep { display: flex; gap: 12px; }
+.finished-list__hook-label { display: block; margin-top: 10px; font-weight: 700; font-size: 14px; }
+.finished-list__save-row { display: flex; gap: 8px; align-items: center; margin: 6px 0 4px; }
 .finished-list__hook { flex: 1; min-width: 0; padding: 8px 12px; font-size: 16px; border-radius: 14px; }
 .finished-list__save { flex: none; }
 

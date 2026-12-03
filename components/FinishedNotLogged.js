@@ -2,7 +2,7 @@
 // Top of My log's Episodes tab: episodes you finished in Hooked's player that still need something from you, each
 // for 3 days (lib/finished.js; the same list on every device, lib/finished-sync.js). Two kinds:
 // - "Rate what you just heard" (Erin, 2026-12-02): autologged episodes (lib/autolog-rule.js) with no stars or review
-//   yet, whose "How was it?" you closed or missed. Stars and/or "What's the hook?" (the same one-line review as the
+//   yet, whose "How was it?" you closed or missed. Stars and/or "What did you think?" (the same one-line review as the
 //   log sheet; Erin, 2026-12-03: there was only a "Write a review" link, gone once you tapped a star), then Save, like
 //   the player's prompt; ✕ leaves it logged.
 // - "Finished, not logged": with autolog off (or if it couldn't save), as before: Log it or Skip.
@@ -44,43 +44,49 @@ function RateRow({ ep, at, log }) {
     }
   }
   return (
-    <li className="finished-list__row">
-      <Art src={ep.image} title={ep.feedTitle} size={52} radius={12} episodeRef={ep.ref} episodeId={ep.id} />
-      <div className="min0 grow">
-        <div className="finished-list__top">
-          <p className="title-sm finished-list__title">{ep.title}</p>
-          <button type="button" className="mini__close finished-list__skip" onClick={() => skipFinished(ep)} aria-label={`Skip rating ${ep.title}`}>
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-          </button>
+    // The episode on top, then stars and the review box the full width of the card, like the player's prompt.
+    <li className="finished-list__row finished-list__row--rate">
+      <div className="finished-list__ep">
+        <Art src={ep.image} title={ep.feedTitle} size={52} radius={12} episodeRef={ep.ref} episodeId={ep.id} />
+        <div className="min0 grow">
+          <div className="finished-list__top">
+            <p className="title-sm finished-list__title">{ep.title}</p>
+            <button type="button" className="mini__close finished-list__skip" onClick={() => skipFinished(ep)} aria-label={`Skip rating ${ep.title}`}>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+          <p className="small finished-list__when">
+            {ep.feedTitle} · {when(at)}
+          </p>
         </div>
-        <p className="small finished-list__when">
-          {ep.feedTitle} · {when(at)}
-        </p>
-        <div className="finished-list__rate">
-          <RatingInput value={rating} onChange={setRating} size={28} />
-        </div>
-        <div className="finished-list__save-row">
-          <input
-            className="input finished-list__hook"
-            aria-label={`What's the hook? for ${ep.title} (optional)`}
-            maxLength={280}
-            placeholder="What's the hook? (optional)"
-            spellCheck
-            autoCorrect="on"
-            autoCapitalize="sentences"
-            enterKeyHint="done"
-            value={hook}
-            onChange={(e) => (setHook(e.target.value), setError(""))}
-            onKeyDown={(e) => e.key === "Enter" && save()}
-          />
-          <button type="button" className="btn btn--sm btn--cobalt finished-list__save" onClick={save} disabled={saving || empty}>
-            {saving ? "Saving…" : "Save"}
-          </button>
-        </div>
-        {error && <p className="small nudge">{error}</p>}
       </div>
+      <div className="finished-list__rate">
+        <RatingInput value={rating} onChange={setRating} size={28} />
+      </div>
+      <label className="finished-list__hook-label" htmlFor={`rate-hook-${ep.ref || ep.id}`}>
+        What did you think? <span className="muted">(optional)</span>
+      </label>
+      <div className="finished-list__save-row">
+        <input
+          id={`rate-hook-${ep.ref || ep.id}`}
+          className="input finished-list__hook"
+          maxLength={280}
+          placeholder="One line on what got you"
+          spellCheck
+          autoCorrect="on"
+          autoCapitalize="sentences"
+          enterKeyHint="done"
+          value={hook}
+          onChange={(e) => (setHook(e.target.value), setError(""))}
+          onKeyDown={(e) => e.key === "Enter" && save()}
+        />
+        <button type="button" className="btn btn--sm btn--cobalt finished-list__save" onClick={save} disabled={saving || empty}>
+          {saving ? "Saving…" : "Save"}
+        </button>
+      </div>
+      {error && <p className="small nudge">{error}</p>}
     </li>
   );
 }
