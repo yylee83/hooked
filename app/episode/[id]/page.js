@@ -149,7 +149,7 @@ export default async function EpisodePage({ params, searchParams }) {
       )}
 
       <div className="row gap wrap" style={{ margin: "20px 0 8px" }}>
-        <PlayButton episode={card} />
+        <PlayButton episode={unavailable ? { ...card, unavailable: true } : card} />
         {/* Spotify-only episodes can't play here: send people to Spotify instead. */}
         {!card.audio && /^https:\/\/open\.spotify\.com\//.test(e.link || "") && (
           <a href={e.link} className="btn btn--sm btn--shadow-sm" target="_blank" rel="noopener noreferrer">

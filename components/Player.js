@@ -171,6 +171,16 @@ export function PlayerProvider({ children }) {
     if (!el || !s) return;
     q.current.i = i;
     force((n) => n + 1);
+    // Already known not to be free (a show or episode page marked it "No longer free"): don't load the audio, show
+    // the message straight away (Erin, 2026-12-02: going through the full player first felt clunky).
+    if (s.ep.unavailable) {
+      el.pause();
+      el.removeAttribute("src");
+      el.load();
+      src.current = "";
+      setFailed({ ep: { ref: s.ep.ref, id: s.ep.id }, msg: UNAVAILABLE });
+      return;
+    }
     const at = s.start + offset;
     pending.current = null;
     lastSaved.current = at;
@@ -765,9 +775,10 @@ export function PlayerProvider({ children }) {
   const shown = drag ?? progress;
   const shownElapsed = drag !== null ? drag * times.length : times.elapsed;
 
-  // The current episode's audio wouldn't load; `gone`: it isn't free any more, so only the message shows.
+  // The current episode's audio wouldn't load. `gone`: while checking why, or once it's not free, only the message
+  // shows (one change of size, not two); "try again" brings the controls back.
   const failedHere = !!failed && !!s && sameEpisode(failed.ep, s.ep);
-  const gone = failedHere && failed.msg === UNAVAILABLE;
+  const gone = failedHere && failed.msg !== TRY_AGAIN; // checking, or not free: only the message
   return (
     <PlayerContext.Provider value={{ play: playOpen, playQueue: playQueueOpen, playItem: playItemOpen, toggle, close, current: s?.ep || null, playing, queueMeta: meta }}>
       {children}

@@ -140,7 +140,7 @@ export default async function ShowPage({ params, searchParams }) {
             </Link>
             {raw.description && <p className="eps__desc">{plainText(raw.description)}</p>}
             <div className="row gap">
-              <PlayButton episode={card} />
+              <PlayButton episode={unavailable ? { ...card, unavailable: true } : card} />
               <LogButton episode={card} />
               <QueueButton episode={card} />
             </div>
