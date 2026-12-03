@@ -36,6 +36,8 @@ const finished = (ep) => {
 // Autolog (Erin, 2026-12-02): near the end of an episode you've mostly heard, log it for you (no stars yet), then
 // ask "How was it?" (lib/autolog-rule.js, components/FinishPrompt.js). Signed in with the setting on only; never an
 // episode you've logged or one whose autolog you undid. If it can't save, the last minute still asks "Log it?".
+const UNAVAILABLE = "This episode isn't free to play anymore. It may have moved to a paid subscription.";
+const TRY_AGAIN = "Couldn't play this episode. Try again in a bit.";
 const HEARD_STEP = 5; // a jump bigger than this (seconds) is a skip, not listening
 const autologged = new Set(); // looked at once per visit
 const autologging = new Set(); // logged (or being logged) for you: the "Log it?" in the last minute stays out of it
@@ -102,6 +104,9 @@ export function PlayerProvider({ children }) {
   const pending = useRef(null);
   const lastSaved = useRef(0);
   const heardAt = useRef(0); // where the player was at the last tick, to count seconds heard (lib/heard.js)
+  // The audio wouldn't load (Erin, 2026-12-02: Hysterical's episodes had moved to Audible): { ep: { ref, id }, msg }.
+  // Matched with sameEpisode, since an episode new to Hooked gets our id a moment after it starts (addRef).
+  const [failed, setFailed] = useState(null);
   const path = usePathname() || "";
   const pathRef = useRef(path);
   const source = useRef("other"); // where the episode now playing was started from (listening history)
@@ -135,12 +140,47 @@ export function PlayerProvider({ children }) {
     force((n) => n + 1);
   }, []);
 
+  // Audio that won't load: ask the server whether it's gone or behind a paywall (/api/episode/check-audio, which also
+  // labels the episode "No longer free" for everyone), and say so instead of failing silently. Browsers report it
+  // differently (Erin, 2026-12-02: Chrome fires "error"; Safari may only refuse play() or never load), so this is
+  // called from all three: the error event, a refused play(), and a check 8 seconds after Play if nothing loaded.
+  const checkedSrc = useRef("");
+  const playWatch = useRef(null);
+  const reportFail = useCallback(() => {
+    const el = audio.current;
+    const s = q.current.segs[q.current.i];
+    const at = el?.getAttribute("src") || "";
+    if (!el || !s || !at || at.includes("/downloads/audio/")) return; // swapping episodes, or a saved copy
+    if (checkedSrc.current === at) return; // asked about this audio already
+    checkedSrc.current = at;
+    const ep = { ref: s.ep.ref, id: s.ep.id };
+    setFailed({ ep, msg: "Couldn't play this episode. Checking why…" });
+    fetch("/api/episode/check-audio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ep) })
+      .then((r) => r.json())
+      .then((d) => setFailed({ ep, msg: d?.unavailable ? UNAVAILABLE : TRY_AGAIN }))
+      .catch(() => setFailed({ ep, msg: TRY_AGAIN }));
+  }, []);
+  // play() refused because the audio can't be used (Safari's way of saying it didn't load).
+  const playRefused = useCallback((e) => {
+    if (e?.name === "NotSupportedError") reportFail();
+  }, [reportFail]);
+
   const startSeg = useCallback((i, offset = 0) => {
     const el = audio.current;
     const s = q.current.segs[i];
     if (!el || !s) return;
     q.current.i = i;
     force((n) => n + 1);
+    // Already known not to be free (a show or episode page marked it "No longer free"): don't load the audio, show
+    // the message straight away (Erin, 2026-12-02: going through the full player first felt clunky).
+    if (s.ep.unavailable) {
+      el.pause();
+      el.removeAttribute("src");
+      el.load();
+      src.current = "";
+      setFailed({ ep: { ref: s.ep.ref, id: s.ep.id }, msg: UNAVAILABLE });
+      return;
+    }
     const at = s.start + offset;
     pending.current = null;
     lastSaved.current = at;
@@ -155,17 +195,17 @@ export function PlayerProvider({ children }) {
       const seekWhenReady = () => {
         if (at > 0) el.currentTime = at;
         el.playbackRate = rateRef.current;
-        el.play().catch(() => {});
+        el.play().catch(playRefused);
       };
       el.addEventListener("loadedmetadata", seekWhenReady, { once: true });
       el.load();
       // Starting from the top: ask to play right away rather than after the audio's details arrive, so an
       // episode that starts by itself (the next one on Up next) keeps going on a locked phone.
-      if (at <= 0) el.play().catch(() => {});
+      if (at <= 0) el.play().catch(playRefused);
     } else {
       el.currentTime = at;
       el.playbackRate = rateRef.current;
-      el.play().catch(() => {});
+      el.play().catch(playRefused);
     }
     setNowPlaying({ ...s.ep });
     if (!s.ep.ref && s.ep.id != null) addRef(s.ep.id);
@@ -175,7 +215,7 @@ export function PlayerProvider({ children }) {
       const item = upNext(getState()).find((x) => sameEpisode({ ref: x.episodeRef, id: x.episodeId }, s.ep));
       if (item) removeFromList(item);
     }
-  }, [addRef]);
+  }, [addRef, playRefused]);
 
   // Play a list of segments: [{ ep, start, end }], with optional { title } for a brief.
   const playQueue = useCallback(
@@ -497,17 +537,33 @@ export function PlayerProvider({ children }) {
       if (s && !q.current.meta && src.current === s.ep.audio) listenPlay(s.ep, el.currentTime, el.duration, source.current);
     };
     const off = () => (setPlaying(false), flushHeard());
+    const onError = () => reportFail();
+    // Pressed Play: if nothing has loaded 8 seconds later (Safari can stall without an error), check why.
+    const watch = () => {
+      clearTimeout(playWatch.current);
+      playWatch.current = setTimeout(() => {
+        if (el.error || el.readyState === 0) reportFail();
+      }, 8000);
+    };
+    const ok = () => (clearTimeout(playWatch.current), setFailed(null));
     el.addEventListener("timeupdate", onTime);
+    el.addEventListener("error", onError);
+    el.addEventListener("playing", ok);
+    el.addEventListener("play", watch);
     el.addEventListener("play", on);
     el.addEventListener("pause", off);
     el.addEventListener("ended", next);
     return () => {
       el.removeEventListener("timeupdate", onTime);
+      el.removeEventListener("error", onError);
+      el.removeEventListener("playing", ok);
+      el.removeEventListener("play", watch);
+      clearTimeout(playWatch.current);
       el.removeEventListener("play", on);
       el.removeEventListener("pause", off);
       el.removeEventListener("ended", next);
     };
-  }, [startSeg, advanceUpNext, prefetchNext, setSleep]);
+  }, [startSeg, advanceUpNext, prefetchNext, setSleep, reportFail]);
 
   // Sleep timer's clock: pauses on time even between the audio's own updates, and keeps the minutes left fresh.
   useEffect(() => {
@@ -719,6 +775,10 @@ export function PlayerProvider({ children }) {
   const shown = drag ?? progress;
   const shownElapsed = drag !== null ? drag * times.length : times.elapsed;
 
+  // The current episode's audio wouldn't load. `gone`: while checking why, or once it's not free, only the message
+  // shows (one change of size, not two); "try again" brings the controls back.
+  const failedHere = !!failed && !!s && sameEpisode(failed.ep, s.ep);
+  const gone = failedHere && failed.msg !== TRY_AGAIN; // checking, or not free: only the message
   return (
     <PlayerContext.Provider value={{ play: playOpen, playQueue: playQueueOpen, playItem: playItemOpen, toggle, close, current: s?.ep || null, playing, queueMeta: meta }}>
       {children}
@@ -763,9 +823,13 @@ export function PlayerProvider({ children }) {
                 <Link href={episodeHref(s.ep.ref, s.ep.id)} className="mini__title">
                   {s.ep.title}
                 </Link>
-                <p className="mini__show">{s.ep.feedTitle}</p>
+                {failedHere ? (
+                  <p className="mini__show mini__show--error" role="status">{failed.msg}</p>
+                ) : (
+                  <p className="mini__show">{s.ep.feedTitle}</p>
+                )}
               </div>
-              <SleepButton sleep={sleep} now={sleepNow} setSleep={setSleep} />
+              {!gone && <SleepButton sleep={sleep} now={sleepNow} setSleep={setSleep} />}
               <button className="mini__close" onClick={() => minimize(true)} aria-label="Minimize player" aria-expanded="true">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
@@ -773,6 +837,9 @@ export function PlayerProvider({ children }) {
               </button>
             </div>
 
+            {/* No longer free (Erin, 2026-12-02): just the message, no progress bar or controls. */}
+            {!gone && (
+            <>
             <div className="mini__scrub">
               <span className="mini__time mono">{clockTime(shownElapsed)}</span>
               <div
@@ -819,6 +886,8 @@ export function PlayerProvider({ children }) {
                 <span className="mini__spacer" aria-hidden="true" />
               )}
             </div>
+            </>
+            )}
           </div>
         </div>
       )}

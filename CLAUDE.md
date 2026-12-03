@@ -379,6 +379,15 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   `components/Player.js`): 5, 15, 30, 45 minutes, 1 hour or End of episode; yellow with the minutes left while on.
   Pauses on time (checked on each audio update too, so a locked phone stops on time); End of episode pauses instead of
   moving on to Up next. Only for this visit.
+- **"No longer free" (Erin, 2026-12-02)**: a listener couldn't play Hysterical: its episodes 2-8 moved to Audible and left
+  its free feed, but Podcast Index still listed them and their audio said "not found". Show pages label episodes that
+  left the show's own feed (only when the whole feed was read, it has items and at least one matches; `goneFromFeed` in
+  `lib/feed-gone.js`, `readFeedIndex` in `lib/feeds.js`, `showFeedGone` in `lib/catalog.js`, one cached read shared with
+  brand-new episodes; test `node scripts/check-feed-gone.mjs`). When audio won't load, the player asks
+  `/api/episode/check-audio`, which fetches the episode's own audio (from our tables or Podcast Index, never the app's)
+  and on 401/403/404/410 sets `episodes.unavailable_at` (server only; cleared when it plays again); the player says
+  "This episode isn't free to play anymore…", and show and episode pages show "No longer free" (`unavailableRefs`).
+  Migration `20261202220000_episode_unavailable.sql`.
 - **Show page episodes (Erin, 2026-11-27, like Apple)**: one pill that flips between "Newest ↓" and "Oldest ↑" (`?sort=oldest`: the server fetches
   the whole list, up to Podcast Index's 1,000, and flips it; "Load more" keeps it; the links replace the page so Back
   doesn't step through toggles, `noteReplace` in `components/BackButton.js`) and "Hide logged" (signed in, when you've
