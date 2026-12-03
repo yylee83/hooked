@@ -2,6 +2,7 @@ import Form from "next/form";
 import { Suspense } from "react";
 import ForYou from "@/components/ForYou";
 import SearchFilters from "@/components/SearchFilters";
+import SearchBox from "@/components/SearchBox";
 import AccountMenu from "@/components/AccountMenu";
 import { AppleCharts, PopularOnHooked, SectionLoading } from "@/components/SearchSections";
 import NewsExplained from "@/components/NewsExplained";
@@ -28,7 +29,7 @@ export default function SearchHome() {
 
       {/* Searching changes the page without reloading the site, so whatever is playing keeps playing (Erin, 2026-11-19). */}
       <Form id="search-form" className="search" action="/search/find" role="search">
-        <input className="input" type="search" name="q" placeholder="People, shows, topics" aria-label="Search podcasts" />
+        <SearchBox />
         <button className="btn btn--cobalt btn--shadow-sm" type="submit">
           Search
         </button>

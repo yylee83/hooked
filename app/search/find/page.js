@@ -7,6 +7,7 @@ import KeysNotice from "@/components/KeysNotice";
 import { artOf, episodeCard, safe, searchEpisodes, searchShows } from "@/lib/podcastindex";
 import { minutes as mins, plural } from "@/lib/format";
 import SearchFilters from "@/components/SearchFilters";
+import SearchBox from "@/components/SearchBox";
 import { PersonRow } from "@/components/Friends";
 import { searchBriefs, searchPeople } from "@/lib/search-community";
 import ForYou from "@/components/ForYou";
@@ -278,14 +279,7 @@ export default async function SearchPage({ searchParams }) {
       </p>
 
       <Form id="search-form" className="search" action="/search/find" role="search">
-        <input
-          className="input"
-          type="search"
-          name="q"
-          defaultValue={query}
-          placeholder="People, shows, topics"
-          aria-label="Search podcasts"
-        />
+        <SearchBox key={query} defaultValue={query} />
         <button className="btn btn--cobalt btn--shadow-sm" type="submit">
           Search
         </button>

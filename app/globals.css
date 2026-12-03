@@ -167,6 +167,15 @@ code { font-family: var(--mono); font-size: 0.85em; background: rgba(21, 19, 29,
 .input:focus { outline: none; box-shadow: var(--shadow-sm); }
 /* Typing boxes stay at 16px or more: iPhone zooms the whole page in when you tap a smaller one, and it stays zoomed (cut off the right edge and the bottom bar). */
 .textarea { border-radius: 24px; padding: 18px 20px; font-size: 20px; resize: vertical; min-height: 130px; }
+/* Show-name suggestions under Search's box as you type (components/SearchBox.js, YY 2026-12-03): plain names, no covers. */
+.search:has(.search-box) { position: relative; }
+.search-box { flex: 1; min-width: 0; }
+.search-suggest { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; list-style: none; margin: 0; padding: 4px 0; background: var(--white); border: var(--line); border-radius: 18px; overflow: hidden; }
+.search-suggest__row { display: flex; flex-direction: column; padding: 9px 16px; color: var(--ink); text-decoration: none; }
+.search-suggest li + li .search-suggest__row { border-top: 1px solid rgba(21, 19, 29, 0.1); }
+.search-suggest__row:hover, .search-suggest__row.is-active { background: var(--cream); }
+.search-suggest__name { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search-suggest__by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Thin dividers between results (Erin, 2026-11-28), one line between rows, not two stacked. */
 .results__row { display: flex; gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid rgba(21, 19, 29, 0.14); }
 .results__row:last-child { border-bottom: 1px solid rgba(21, 19, 29, 0.14); }

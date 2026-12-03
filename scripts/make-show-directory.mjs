@@ -36,7 +36,7 @@ async function genres() {
   const out = [];
   for (const [id, g] of Object.entries(root)) {
     out.push({ id, name: g.name, weight: 0.85 });
-    for (const [sid, s] of Object.entries(g.subgenres || {})) out.push({ id: sid, name: `${g.name} / ${s.name}`, weight: 0.7 });
+    for (const [sid, s] of Object.entries(g.subgenres || {})) out.push({ id: sid, name: `${g.name} / ${s.name}`, weight: 0.6 });
   }
   if (out.length) return out;
   // The category list didn't load: the main categories (2019 list).
@@ -53,14 +53,14 @@ async function chart(genreId) {
     .filter((e) => e.id && e.name);
 }
 
-const clean = (s = "") => String(s).replace(/\s+/g, " ").trim();
+const clean = (s = "", max = 200) => String(s).replace(/\s+/g, " ").trim().slice(0, max).trim();
 
 const shows = new Map();
 function add(list, weight) {
   list.forEach((s, i) => {
     // 1.0 at the top of a chart, down to about 0.3 at 200th: being high on any chart matters most.
     const pos = weight * (1 - 0.7 * (i / 200));
-    const cur = shows.get(s.id) || { name: clean(s.name), author: clean(s.author), best: 0, charts: 0 };
+    const cur = shows.get(s.id) || { name: clean(s.name), author: clean(s.author, 60), best: 0, charts: 0 };
     cur.best = Math.max(cur.best, pos);
     cur.charts++;
     shows.set(s.id, cur);
