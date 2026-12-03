@@ -139,6 +139,31 @@ export function PlayerProvider({ children }) {
     force((n) => n + 1);
   }, []);
 
+  // Audio that won't load: ask the server whether it's gone or behind a paywall (/api/episode/check-audio, which also
+  // labels the episode "No longer free" for everyone), and say so instead of failing silently. Browsers report it
+  // differently (Erin, 2026-12-02: Chrome fires "error"; Safari may only refuse play() or never load), so this is
+  // called from all three: the error event, a refused play(), and a check 8 seconds after Play if nothing loaded.
+  const checkedSrc = useRef("");
+  const playWatch = useRef(null);
+  const reportFail = useCallback(() => {
+    const el = audio.current;
+    const s = q.current.segs[q.current.i];
+    const at = el?.getAttribute("src") || "";
+    if (!el || !s || !at || at.includes("/downloads/audio/")) return; // swapping episodes, or a saved copy
+    if (checkedSrc.current === at) return; // asked about this audio already
+    checkedSrc.current = at;
+    const key = s.ep.ref || s.ep.id;
+    setFailed({ key, msg: "Couldn't play this episode. Checking why…" });
+    fetch("/api/episode/check-audio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: s.ep.ref, id: s.ep.id }) })
+      .then((r) => r.json())
+      .then((d) => setFailed({ key, msg: d?.unavailable ? UNAVAILABLE : TRY_AGAIN }))
+      .catch(() => setFailed({ key, msg: TRY_AGAIN }));
+  }, []);
+  // play() refused because the audio can't be used (Safari's way of saying it didn't load).
+  const playRefused = useCallback((e) => {
+    if (e?.name === "NotSupportedError") reportFail();
+  }, [reportFail]);
+
   const startSeg = useCallback((i, offset = 0) => {
     const el = audio.current;
     const s = q.current.segs[i];
@@ -159,17 +184,17 @@ export function PlayerProvider({ children }) {
       const seekWhenReady = () => {
         if (at > 0) el.currentTime = at;
         el.playbackRate = rateRef.current;
-        el.play().catch(() => {});
+        el.play().catch(playRefused);
       };
       el.addEventListener("loadedmetadata", seekWhenReady, { once: true });
       el.load();
       // Starting from the top: ask to play right away rather than after the audio's details arrive, so an
       // episode that starts by itself (the next one on Up next) keeps going on a locked phone.
-      if (at <= 0) el.play().catch(() => {});
+      if (at <= 0) el.play().catch(playRefused);
     } else {
       el.currentTime = at;
       el.playbackRate = rateRef.current;
-      el.play().catch(() => {});
+      el.play().catch(playRefused);
     }
     setNowPlaying({ ...s.ep });
     if (!s.ep.ref && s.ep.id != null) addRef(s.ep.id);
@@ -179,7 +204,7 @@ export function PlayerProvider({ children }) {
       const item = upNext(getState()).find((x) => sameEpisode({ ref: x.episodeRef, id: x.episodeId }, s.ep));
       if (item) removeFromList(item);
     }
-  }, [addRef]);
+  }, [addRef, playRefused]);
 
   // Play a list of segments: [{ ep, start, end }], with optional { title } for a brief.
   const playQueue = useCallback(
@@ -501,22 +526,19 @@ export function PlayerProvider({ children }) {
       if (s && !q.current.meta && src.current === s.ep.audio) listenPlay(s.ep, el.currentTime, el.duration, source.current);
     };
     const off = () => (setPlaying(false), flushHeard());
-    // Audio that won't load: ask the server whether it's gone or behind a paywall (/api/episode/check-audio, which
-    // also labels the episode "No longer free" for everyone), and say so instead of failing silently.
-    const onError = () => {
-      const s = seg();
-      if (!s || !el.getAttribute("src") || String(el.currentSrc || "").includes("/downloads/audio/")) return; // swapping, or a saved copy
-      const key = s.ep.ref || s.ep.id;
-      setFailed({ key, msg: "Couldn't play this episode. Checking why…" });
-      fetch("/api/episode/check-audio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: s.ep.ref, id: s.ep.id }) })
-        .then((r) => r.json())
-        .then((d) => setFailed({ key, msg: d?.unavailable ? UNAVAILABLE : TRY_AGAIN }))
-        .catch(() => setFailed({ key, msg: TRY_AGAIN }));
+    const onError = () => reportFail();
+    // Pressed Play: if nothing has loaded 8 seconds later (Safari can stall without an error), check why.
+    const watch = () => {
+      clearTimeout(playWatch.current);
+      playWatch.current = setTimeout(() => {
+        if (el.error || el.readyState === 0) reportFail();
+      }, 8000);
     };
-    const ok = () => setFailed(null);
+    const ok = () => (clearTimeout(playWatch.current), setFailed(null));
     el.addEventListener("timeupdate", onTime);
     el.addEventListener("error", onError);
     el.addEventListener("playing", ok);
+    el.addEventListener("play", watch);
     el.addEventListener("play", on);
     el.addEventListener("pause", off);
     el.addEventListener("ended", next);
@@ -524,11 +546,13 @@ export function PlayerProvider({ children }) {
       el.removeEventListener("timeupdate", onTime);
       el.removeEventListener("error", onError);
       el.removeEventListener("playing", ok);
+      el.removeEventListener("play", watch);
+      clearTimeout(playWatch.current);
       el.removeEventListener("play", on);
       el.removeEventListener("pause", off);
       el.removeEventListener("ended", next);
     };
-  }, [startSeg, advanceUpNext, prefetchNext, setSleep]);
+  }, [startSeg, advanceUpNext, prefetchNext, setSleep, reportFail]);
 
   // Sleep timer's clock: pauses on time even between the audio's own updates, and keeps the minutes left fresh.
   useEffect(() => {
