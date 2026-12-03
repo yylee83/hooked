@@ -9,16 +9,19 @@ const Bubble = () => (
   </svg>
 );
 
+// Hovering (on a computer) explains it, YY 2026-12-03.
+const TIP = "This show has its own Fan Talk page, where listeners talk about every episode.";
+
 export default function TalkBadge({ href, small = false }) {
   const cls = `talk-badge ${small ? "talk-badge--sm" : ""}`;
   if (href)
     return (
-      <Link href={href} replace scroll={false} className={cls}>
+      <Link href={href} replace scroll={false} className={cls} data-tip={TIP} aria-label={`Fan Talk. ${TIP} Open it.`}>
         <Bubble /> Fan Talk
       </Link>
     );
   return (
-    <span className={cls}>
+    <span className={cls} data-tip={TIP} aria-label={`Fan Talk. ${TIP}`}>
       <Bubble /> Fan Talk
     </span>
   );

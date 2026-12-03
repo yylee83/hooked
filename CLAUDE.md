@@ -403,7 +403,7 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   Migration `20261202220000_episode_unavailable.sql`.
 - **Talk tab on show pages (YY, 2026-12-03), a test on two shows only**: The Official Gilded Age Podcast and The Pitt
   Podcast (`talkOn` in `lib/show-talk.js`, by Apple id, or exact name when the Apple id is unknown; YY: "don't want to
-  overwhelm"). Every other show page is unchanged. They carry a pink "Fan Talk" pill (`components/TalkBadge.js`) under
+  overwhelm"). Every other show page is unchanged. They carry a pink "Fan Talk" pill (`components/TalkBadge.js`; hovering on a computer explains it, YY 2026-12-03) under
   the show's author (opens Talk) and in search results (Shows, Popular on Hooked). Those two show pages have two tabs,
   Episodes and Talk (`?tab=talk`; the pink number is the show's reviews + replies). Talk gathers every written review
   of the show's episodes in one feed (`components/ShowTalk.js`): Top / Latest, each review labeled "on <episode>" (opens

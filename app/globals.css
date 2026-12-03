@@ -1385,6 +1385,13 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .talk-badge { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; width: fit-content; margin-top: 12px; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bubblegum); color: var(--ink); font-weight: 700; font-size: 14px; line-height: 1.2; }
 .talk-badge--sm { margin-top: 5px; padding: 2px 8px; font-size: 12px; gap: 4px; }
 .talk-badge--sm svg { width: 12px; height: 12px; }
+.talk-badge { position: relative; }
+@media (hover: hover) {
+  .talk-badge[data-tip]:hover::after, .talk-badge[data-tip]:focus-visible::after {
+    content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; width: max-content; max-width: 240px;
+    padding: 8px 10px; border-radius: 10px; background: var(--ink); color: var(--cream); font-size: 13px; font-weight: 500; line-height: 1.35; white-space: normal; pointer-events: none;
+  }
+}
 /* Show page: "Hooked on this?" and Share side by side (YY, 2026-12-03). */
 .show-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .show-share { gap: 6px; color: var(--ink); }
