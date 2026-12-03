@@ -2,7 +2,86 @@
 
 Erin and YY built two versions of Hooked in parallel. This repo (YY's) is the shared base. This file records what we decided and the order we're doing the work in. Update it when a decision changes.
 
-## Where we left off (2026-11-30)
+## Where we left off (2026-12-03)
+
+**Start Claude Code in `~/claude/hooked-shared`** (`cd ~/claude/hooked-shared && claude`). `~/claude/hooked` is Erin's
+archived first version: don't build from it.
+
+**First thing next session:** `gh pr list --repo yylee83/hooked`, `git checkout main && git pull`, then check both
+databases (reads no user data): `supabase migration list --remote` for live, and the same with
+`--workdir ~/claude/hooked-test-link` for test.
+
+**1. Both databases have all 39 migrations** (live and test, checked 2026-12-03), the newest being
+`20261202220000_episode_unavailable.sql`. Nothing is waiting to be pushed: #244 and #245 had no database step.
+
+**2. Live since 2026-12-01** (every PR below is merged; details are in `CLAUDE.md`):
+- **Erin:**
+  - Home: "Trending on Hooked" (#228), the signed-out intro "Podcasts are better with friends." first (#237), Up next
+    after New from your shows and Sent to you after Friends listening now (#238).
+  - The account menu on your initials on Home, Search and Lists (#230).
+  - **Autolog** (#234): episodes log themselves near the end, then ask "✓ Logged · How was it?". Since #244: with 3
+    minutes or 10% left (was 4 / 15%), and the question waits until you're back in Hooked if the phone was locked.
+  - The Settings card of switches (#235); the gray screen readout switched off (#236).
+  - The Growth section on /stats (#239); "No longer free" episodes (#240); new episodes on show pages before Podcast
+    Index lists them (#220); New from your shows counts 10+ minutes played (#219).
+  - Notes: marking PRs that need a new TestFlight build (#243).
+  - **Reviews say "What did you think? (optional)", inside the box, everywhere** (#245): the log page, the player's
+    prompt and My log's "Rate what you just heard" (which gained a review box). On screen a review is never a "hook".
+- **YY:**
+  - The iPhone app shell (#231), plus the sleep timer, haptics and Conan downloads (#232) and lock-screen skip buttons
+    (#233).
+  - Delete account, with reviews kept as "[deleted]" (#221).
+  - Reviews: dates and a scroll box (#225), share icon and most liked first (#226), sharing someone else's review
+    (#223), the highlighted review's edges (#224).
+  - Lists can hold whole shows, with a caption per entry (#215); the list builder previews episodes (#217).
+  - Also: "Not interested" X on Trending (#213), share previews and link logos (#216, #227), the site title "Hooked:
+    Log, rate and share podcasts" (#229), "Send it again" on sign-up (#222), news chips (#218), Search not opening the
+    keyboard (#241), the My log title size (#242).
+
+**3. Not yet tried on a phone since merging:**
+- **#244:** let an episode finish with the phone locked or in another app, then come back to Hooked. "✓ Logged · How
+  was it?" should be waiting in the player. Erin's first try was on #245's preview, which didn't have the fix.
+- **#245:** My log → Episodes → "Rate what you just heard": stars and/or a review, then Save.
+- **Seen once, not looked into (2026-12-03):** after The Daily finished with the phone locked, the player stayed on it
+  (paused, -0:13) although Up next had 6 episodes, so the next one may not have started. If it happens again, check
+  `advanceUpNext` in `components/Player.js`. The few seconds "left" are normal: the browser's estimate of an MP3's
+  length is often a little off, and the episode had in fact ended.
+
+**4. Open PRs:**
+- **#156 (Erin): "Your reach"**, a work in progress that Erin isn't ready to merge. Before merging: give its migration
+  a number after `20261202220000`, fix the conflicts with main, and rerun `npm run db:check` and
+  `node scripts/check-influence.mjs` (see the 2026-11-30 notes below).
+
+**5. Docs and mockups (Claude Docs / design canvases):**
+- **App Store submission checklist** (for Erin and YY to tick off): https://claude.ai/artifact/FH12zaspxBx9n9epscBZ6s.
+  Biggest risk: Apple's "just a website" rule (4.2). Still to do for the iPhone app: push notifications, universal
+  links, a test account for Apple's reviewer, terms updates, the lawyer's review.
+- **Account deletion plan**: https://claude.ai/artifact/VDhcWuXc75xV2gui9BykFQ. It's out of date: YY built it
+  differently in #221 (Reddit style). Claude offered to update it; not done.
+- Mockups: the account menu https://claude.ai/artifact/JdKjNYFy6usuquqoGSLHLQ; autolog and Settings
+  https://claude.ai/artifact/3hFHhGVtumHyLXKBuvF6zm.
+
+**6. Waiting on Erin and YY:**
+- **Home's Find friends icon** stays for now. Erin may remove it after talking with YY (the account menu has Invite
+  friends and Find people).
+- **Discoverability** (the ChatGPT suggestions Erin pasted): YY's #229 changed the site title and `/llms.txt` exists;
+  the rest isn't decided.
+- **Stuck bottom bar** in the Home Screen app: the screen readout is off (#236). If the bar sticks again, put `"erin"`
+  back in `WHO` in `components/ViewportReadout.js`, and she screenshots it.
+- Still open from 2026-11-30: a plan with daily backups for live; who updates test and live for each database PR; the
+  lock-screen buttons note.
+
+**Lessons from this stretch:**
+- **Each PR's preview has only that PR's changes**, from main as it was when the branch started. When Erin tests a fix,
+  send that PR's preview link and say what it holds.
+- **Two open PRs that edit the same lines** (often `CLAUDE.md`): once one merges, the other shows "CONFLICTING" and
+  GitHub skips its checks. Merge main into it, keep both changes, and push.
+- Erin runs live pushes with the `!` prefix: after a dry run, give her `supabase db push --remote --yes` (CLI 3.x
+  stops without `--yes`). Check the main folder is on an up-to-date `main` first.
+- **Signed-in screens without a real account:** a fake Supabase server (see "Testing notes" below). Previews need a real
+  sign-in on each preview's own address.
+
+## Earlier: where we left off (2026-11-30)
 
 **Start Claude Code in `~/claude/hooked-shared`** (`cd ~/claude/hooked-shared && claude`). `~/claude/hooked` is Erin's
 archived first version: don't build from it.
@@ -451,6 +530,17 @@ Still to check (as of 2026-11-07, found with `grep -rn 'from("logs")\|feed_title
   available, and an empty comparison once hid two new warnings.
 
 **Testing notes (what worked):**
+- **Signed-in screens with a fake Supabase (used for #230 to #245, 2026-12-02/03):** a ~30-line Node server on
+  port 54399 that answers Supabase's REST and auth calls with fixed JSON: one profile
+  (`00000000-0000-0000-0000-0000000000e1`, handle `erin`), `[]` for most lists, plus whatever a test needs (e.g. one
+  autologged log for a made-up episode `dailyzz2`, and that episode's row for `/log/dailyzz2`). Build and start with
+  `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399 NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_fake`. To be "signed
+  in", set the cookie `sb-127-auth-token=base64-<base64url of the session JSON>`, where the session is
+  `{access_token, token_type: "bearer", expires_in, expires_at, refresh_token, user}` and `access_token` is an unsigned
+  JWT (`header.payload.sig`, payload `{sub, exp, role: "authenticated", aud: "authenticated"}`). Put the app in a given
+  state through localStorage (e.g. `hooked:finished` entries to open "How was it?"). Use a fresh Playwright context per
+  run (`browser.newContext()`), or old CSS can make a fix look missing. The server lived in a session's scratch folder,
+  so rebuild it from this note. A cover image 404 in the console is the made-up episode.
 - **The recipe used for #66–#75 (2026-11-15/16):** build and run against the test database with
   `NEXT_PUBLIC_SUPABASE_URL=https://wxbpizgeauuomagbmwja.supabase.co`, `NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key>`
   and `SUPABASE_SERVICE_ROLE_KEY=` (empty) as overrides. The publishable key is the one named `hooked_nov11` in
