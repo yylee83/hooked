@@ -1301,8 +1301,7 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .finish-prompt__undo { font-size: 13px; font-weight: 600; color: var(--cobalt); }
 /* "Rate what you just heard" on My log (components/FinishedNotLogged.js, Erin 2026-12-02) */
 .finished-list--rate { background: var(--butter); border: var(--line); border-radius: 22px; padding: 14px 16px 4px; }
-.finished-list--rate .finished-list__head { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--ink); }
-.finished-list__intro { margin: 0 0 8px; color: var(--ink); }
+.finished-list--rate .finished-list__head { margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--ink); }
 .finished-list--rate .finished-list__row { border-top: 2px solid rgba(21, 19, 29, 0.15); }
 .finished-list--rate .finished-list__row:last-child { border-bottom: 0; }
 .finished-list__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }

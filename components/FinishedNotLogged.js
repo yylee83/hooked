@@ -108,7 +108,6 @@ export default function FinishedNotLogged() {
       {toRate.length > 0 && (
         <section className="finished-list finished-list--rate" aria-label="Rate what you just heard">
           <h2 className="mono small finished-list__head">Rate what you just heard</h2>
-          <p className="small finished-list__intro">Logged for you when you finished. Add stars or a review.</p>
           <ul>
             {toRate.map((f) => (
               <RateRow key={f.ep.ref || f.ep.id} ep={f.ep} at={f.at} log={f.log} />
