@@ -35,6 +35,14 @@ needed when something in `ios/` or `capacitor.config.json` changes (icon, openin
 
 After pulling changes to `ios/` or `capacitor.config.json`, run `npm run ios` again before pressing ▶.
 
+## When the TestFlight app needs a new build
+
+Website changes reach the app as soon as they're merged to `main`: close the app fully and reopen it to load them.
+A new build is only needed when a PR changes `ios/`, `capacitor.config.json` or the `@capacitor/...` packages. Those PRs
+say **"Needs a new TestFlight build"** at the top. Then, on the Mac: `git pull`, `npm install`, `npm run ios`, and in
+Xcode **Product → Archive → Distribute App → TestFlight** (raise the build number first). Preview links open only in a
+browser, never in the app.
+
 ## Still to come (docs/PLAN.md, iPhone app)
 
 Push notifications, links that open the app (universal links), then TestFlight and the App Store listing. The App Store needs a test account for the

@@ -94,6 +94,11 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   It loads every table in memory, applies the newer migrations and runs the checks (see `scripts/checks/`).
 - **PRs that don't change the database (most UX tweaks):** no database step. Try the preview and merge. Say in each PR
   which kind it is.
+- **PRs that need a new TestFlight build (Erin, 2026-12-02):** the iPhone app opens the live site, so website changes
+  reach it as soon as they're merged (close and reopen the app). Only changes to `ios/`, `capacitor.config.json` or the
+  `@capacitor/...` packages need YY to make a new build in Xcode (Product → Archive → Distribute → TestFlight). Mark those
+  PRs **"Needs a new TestFlight build"** at the top, next to the database kind, and say what changes in the app; every
+  other PR can say "No new TestFlight build needed" or leave it out. Previews only open in a browser, never in the app.
 - **Every database change, in this order:** push it to **test** → try it on the preview → merge the PR → `git pull` on main →
   push it to **live** straight away (`supabase db push --remote`; check that Target says `hooked` and only the expected
   files are listed) → run `supabase migration list --remote` to confirm. Put "test updated" and "live updated"
@@ -374,7 +379,8 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   opens it in Xcode. See `docs/IOS_APP.md`. In the app (YY, 2026-12-02): real haptics (`lib/haptics.js`), the
   website's 10s lock-screen skips (the app's own 15 / 30 in `MainViewController.swift` never showed: WebKit owns the lock
   screen while the web player plays; real 15 / 30 and speed would need native audio), and downloads fetched by the phone itself (`lib/downloads.js`), so blocked hosts like Conan save.
-  Plugins are reached through `window.Capacitor.Plugins`, never imported. Native changes need a new build in Xcode.
+  Plugins are reached through `window.Capacitor.Plugins`, never imported. Native changes need a new build in Xcode (see
+  "PRs that need a new TestFlight build" above).
 - **Sleep timer (YY, 2026-12-02, like Spotify)**: a moon next to the player's X (`SleepButton` in
   `components/Player.js`): 5, 15, 30, 45 minutes, 1 hour or End of episode; yellow with the minutes left while on.
   Pauses on time (checked on each audio update too, so a locked phone stops on time); End of episode pauses instead of
