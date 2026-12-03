@@ -1,6 +1,8 @@
 // The lists under Search's box (Popular on Hooked, the Apple chart). Used by plain /search, which is
 // made ahead of time (app/search/page.js), and by searches (app/search/find/page.js).
 import Link from "next/link";
+import TalkBadge from "./TalkBadge";
+import { talkOn } from "@/lib/show-talk";
 import Art from "./Art";
 import TopEpisodes from "./TopEpisodes";
 import { popularOnHooked, topChartEpisodes, topCharts } from "@/lib/charts";
@@ -50,6 +52,7 @@ export async function PopularOnHooked() {
                           .filter(Boolean)
                           .join(" · ")}
                       </p>
+                      {talkOn(s) && <TalkBadge small />}
                     </div>
                   </Link>
                 </li>

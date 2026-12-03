@@ -1377,3 +1377,7 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .show-talk__thumbs { display: inline-flex; align-items: center; gap: 4px; }
 .show-talk__thread { font-weight: 700; color: var(--ink); }
 .show-talk__empty { margin: 22px 0; display: flex; flex-direction: column; gap: 6px; }
+/* The "Fan Talk" pill on shows with a Talk tab (YY, 2026-12-03). */
+.talk-badge { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; width: fit-content; margin-top: 12px; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bubblegum); color: var(--ink); font-weight: 700; font-size: 14px; line-height: 1.2; }
+.talk-badge--sm { margin-top: 5px; padding: 2px 8px; font-size: 12px; gap: 4px; }
+.talk-badge--sm svg { width: 12px; height: 12px; }

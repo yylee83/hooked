@@ -15,6 +15,7 @@ import ShowRatings from "@/components/ShowRatings";
 import ShowDescription from "@/components/ShowDescription";
 import { showStats, showTalk } from "@/lib/supabase/public";
 import ShowTalk from "@/components/ShowTalk";
+import TalkBadge from "@/components/TalkBadge";
 import { commentsLabel, talkCounts, talkOn } from "@/lib/show-talk";
 import JsonLd from "@/components/JsonLd";
 import { showData } from "@/lib/structured-data";
@@ -116,6 +117,7 @@ export default async function ShowPage({ params, searchParams }) {
       <p className="muted" style={{ fontSize: 19, marginTop: 6 }}>
         {s.author || s.ownerName}
       </p>
+      {hasTalk && <TalkBadge href={tabHref("talk")} />}
       <p className="mono small" style={{ marginTop: 10 }}>
         {[s.episodeCount ? plural(s.episodeCount, "episode") : null, ...categories].filter(Boolean).join(" · ")}
       </p>
