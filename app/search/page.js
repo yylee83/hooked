@@ -28,7 +28,7 @@ export default function SearchHome() {
 
       {/* Searching changes the page without reloading the site, so whatever is playing keeps playing (Erin, 2026-11-19). */}
       <Form id="search-form" className="search" action="/search/find" role="search">
-        <input className="input" type="search" name="q" placeholder="People, shows, topics" aria-label="Search podcasts" autoFocus />
+        <input className="input" type="search" name="q" placeholder="People, shows, topics" aria-label="Search podcasts" />
         <button className="btn btn--cobalt btn--shadow-sm" type="submit">
           Search
         </button>
