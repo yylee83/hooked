@@ -2,6 +2,8 @@
 // Home's top row, "Trending episodes" (Erin, 2026-11-21): the episodes with the most going on lately (logs, replies,
 // sends, thumbs and "+", Up next adds), from the trending_episodes database function. A swipe row of small cards like
 // New episodes, each with play and + Up next. Only totals come back, never who did what. Hidden until there are 2.
+// For 24 hours after it comes out, the first card is the newest episode of The Official Gilded Age Podcast with a small Fan Talk pill on its cover (YY,
+// 2026-12-03; /api/featured-talk), unless you said you're not interested in it.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Art from "./Art";
@@ -15,6 +17,7 @@ import { findLog, useStore } from "@/lib/store";
 import { freshOrder, recentLeads, rememberLead, withLuck } from "@/lib/fresh-order";
 import { isNotInterested, useNotInterested } from "@/lib/not-interested";
 import { HiddenCard, NotInterestedButton } from "./NotInterested";
+import TalkBadge from "./TalkBadge";
 
 const MAX = 10;
 const ASK = 20; // a few more than shown, so ones you've logged can make room (YY, 2026-11-26)
@@ -29,6 +32,21 @@ function activity(r) {
   return parts.join(" · ") || "New activity";
 }
 
+// /api/featured-talk's episode card, in the shape trending_episodes rows have.
+const asRow = (c) => ({
+  featured: true,
+  episode_ref: c.ref || null,
+  episode_id: c.id ?? null,
+  title: c.title,
+  show_title: c.feedTitle || "",
+  image_url: c.image || "",
+  show_image: c.feedImage || "",
+  audio_url: c.audio,
+  duration_seconds: c.duration || 0,
+  show_id: c.showRef || null,
+});
+const sameRow = (a, b) => (a.episode_ref && a.episode_ref === b.episode_ref) || (a.audio_url && a.audio_url === b.audio_url);
+
 export default function TrendingEpisodes() {
   const state = useStore();
   const [got, setGot] = useState(null); // { rows, recent, visit }
@@ -41,12 +59,16 @@ export default function TrendingEpisodes() {
     const db = supabase();
     if (!db) return setGot({ rows: [] });
     let live = true;
-    db.rpc("trending_episodes", { max_rows: ASK })
-      .then(({ data, error }) => {
+    const pinned = fetch("/api/featured-talk")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => j?.episode || null)
+      .catch(() => null);
+    Promise.all([db.rpc("trending_episodes", { max_rows: ASK }), pinned])
+      .then(([{ data, error }, featured]) => {
         if (!live) return;
         // Each load (a visit or a pull to refresh) is a new turn: new draws, and what led before is read again.
         const rows = error ? [] : withLuck((data || []).filter((r) => r.audio_url));
-        setGot({ rows, recent: recentLeads("trending-eps"), visit: Date.now() });
+        setGot({ rows, featured: featured && asRow(featured), recent: recentLeads("trending-eps"), visit: Date.now() });
       })
       .catch(() => live && setGot({ rows: [] }));
     return () => {
@@ -67,16 +89,21 @@ export default function TrendingEpisodes() {
         weight: (r) => (r.score || 0.1) * (r.people >= 2 ? 1.5 : 1),
         done: (r) => !!findLog({ logs }, { ref: r.episode_ref }),
         recent: got.recent,
-      }).slice(0, MAX),
+      })
+        .filter((r) => !got.featured || !sameRow(r, got.featured))
+        .slice(0, MAX),
     [got, logs, ni, hid]
   );
-  const lead = rows?.[0]?.episode_ref;
+  // The pinned Fan Talk episode leads, outside the shuffle.
+  const featured = got?.featured && (hid[got.featured.episode_ref] || !isNotInterested(ni, { ref: got.featured.episode_ref, showRef: got.featured.show_id })) ? got.featured : null;
+  const shown = rows && (featured ? [featured, ...rows].slice(0, MAX) : rows);
+  const lead = rows?.[0]?.episode_ref; // what led the shuffle, not the pinned card
   const visit = got?.visit;
   useEffect(() => {
     if (lead && visit) rememberLead("trending-eps", lead, visit);
   }, [lead, visit]);
 
-  if (rows && rows.length < 2) return null;
+  if (shown && shown.length < 2) return null;
   return (
     <section className="trending-eps">
       <h2 className="section-title">Trending on Hooked</h2>
@@ -88,10 +115,11 @@ export default function TrendingEpisodes() {
                 <span className="trending-eps__ghost-line" />
               </div>
             ))
-          : rows.map((r) => {
+          : shown.map((r) => {
               const art = r.image_url || r.show_image || "";
               const ep = {
                 ref: r.episode_ref,
+                ...(r.episode_id != null ? { id: r.episode_id } : {}),
                 title: r.title,
                 feedTitle: r.show_title || "",
                 image: art,
@@ -113,13 +141,20 @@ export default function TrendingEpisodes() {
                   />
                 );
               return (
-                <article key={r.episode_ref} className="trending-eps__card">
-                  <Art src={art} title={ep.feedTitle} size="100%" radius={12} className="art--fluid" episodeRef={ep.ref} />
-                  <Link href={episodeHref(ep.ref)} className="trending-eps__title">
+                <article key={r.episode_ref || r.audio_url} className={`trending-eps__card ${r.featured ? "trending-eps__card--talk" : ""}`}>
+                  {r.featured ? (
+                    <div className="trending-eps__cover">
+                      <Art src={art} title={ep.feedTitle} size="100%" radius={12} className="art--fluid" episodeRef={ep.ref} />
+                      <TalkBadge small />
+                    </div>
+                  ) : (
+                    <Art src={art} title={ep.feedTitle} size="100%" radius={12} className="art--fluid" episodeRef={ep.ref} />
+                  )}
+                  <Link href={episodeHref(ep.ref, r.episode_id)} className="trending-eps__title">
                     {ep.title}
                   </Link>
                   <p className="trending-eps__show">{ep.feedTitle}</p>
-                  <p className="trending-eps__activity mono">{activity(r)}</p>
+                  <p className="trending-eps__activity mono">{r.featured ? "Newest episode" : activity(r)}</p>
                   <div className="trending-eps__acts">
                     <PlayButton episode={ep} icon />
                     <QueueButton episode={ep} icon />
