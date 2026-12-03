@@ -243,12 +243,18 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
 - **Autolog (Erin, 2026-12-02)**: near the end of an episode you've mostly heard, Hooked logs it for you (no stars),
   then asks "✓ Logged · How was it?" (`components/FinishPrompt.js`): stars and "What did you think?" save only on **Save**;
   "+ Hook show" and Save are the same size; Undo log deletes it and marks it skipped so it isn't autologged again. When:
-  4 minutes left or the last 15%, whichever comes later, and never later than the last minute (`autologAt` in
-  `lib/autolog-rule.js`), once at least half was heard in Hooked's player on that device (`lib/heard.js`; jumps don't
+  3 minutes left or the last 10%, whichever comes later, and never later than the last minute (`autologAt` in
+  `lib/autolog-rule.js`; Erin, 2026-12-03, was 4 minutes / 15%), once at least half was heard in Hooked's player on that device (`lib/heard.js`; jumps don't
   count). Signed in, setting on (`profiles.autolog`, default on; My log gear "Log episodes automatically when I finish
   them", `setAutolog` in `lib/store.js`), never an episode already logged. Missed or ✕'d prompts wait on My log under
   "Rate what you just heard" (stars and/or a one-line "What did you think?" box, then Save, like the player's prompt; Erin,
-  2026-12-03: it used to offer only stars, plus a "Write a review" link that vanished once you tapped one). Autologs are ordinary logs: they show in feeds and
+  2026-12-03: it used to offer only stars, plus a "Write a review" link that vanished once you tapped one). **Asked when
+  you're back (Erin, 2026-12-03):** most listening is with the phone locked or in another app, so the prompt used to go
+  straight to My log and never show (Erin saw "Logged" but no prompt). Now one that arrived while Hooked wasn't on screen
+  (or was still open when iPhone closed Hooked) is marked `away`, and the next time you open Hooked or come back to it on
+  that device, the newest one from the last 12 hours is asked in the player; only one, only once, never after ✕
+  (`lib/ask-on-return.js`, `askOnReturn` in `lib/finished.js`, called by the player once your account has loaded; test
+  `node scripts/check-ask-on-return.mjs`). The same goes for "Log it?" below. Autologs are ordinary logs: they show in feeds and
   count toward Trending like any log (Erin: more activity is the point). If autolog is off or can't save, the old
   last-minute "Log it?" below still runs. Migration `20261202180000_autolog.sql`, test `node scripts/check-autolog.mjs`.
 - **Settings card (Erin, 2026-12-02, from the mockup)**: My log's gear (and Settings in the account menu) shows a white
@@ -257,7 +263,7 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   row's text is the same size (Erin). Add new settings as `SettingSwitch` rows (`ProfileSwitch` for a profiles column).
 - **"Log it?" after listening** (`lib/finished.js`): the last minute of an episode (not a brief's clip) counts as
   finished. If you're looking, the player turns into "✓ Finished · log it?" (`components/FinishPrompt.js`: optional stars,
-  a small **Hook show** pill, then **Log it**; it stays ("Saving…") until saved, then shows "✓ Logged" briefly); ✕, or finishing with the screen off, puts it under "Finished, not logged" at the top of My log's
+  a small **Hook show** pill, then **Log it**; it stays ("Saving…") until saved, then shows "✓ Logged" briefly); ✕, or finishing with the screen off (asked when you're back, see Autolog), puts it under "Finished, not logged" at the top of My log's
   Episodes tab (`components/FinishedNotLogged.js`) for 3 days, where Skip ends it. Logged episodes are never asked about.
   Signed in, the list syncs across devices through `finished_episodes` (`lib/finished-sync.js`; private, own rows only).
 - **Hooked is for shows, stars rate episodes** (Decision 6): no screen reads a log's `hooked`. Feeds say "rated" / "logged"
