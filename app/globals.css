@@ -210,7 +210,7 @@ li + li > .results__row { border-top: 0; }
 
 /* ---------- my log ---------- */
 .me { display: flex; gap: 18px; align-items: center; }
-.me__title { color: var(--cobalt); font-size: 54px; }
+.me__title { color: var(--cobalt); font-size: 34px; } /* same as Search and Lists (.h-lg), YY 2026-12-03 */
 .me__stats { font-size: 15px; margin-top: 4px; }
 .hooked-on { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
 .card.np { width: auto; margin-top: 30px; }
@@ -290,7 +290,6 @@ html.keyboard-open .nav { display: none; }
   .np-row { margin: 0 -16px; padding-left: 16px; padding-right: 16px; scroll-padding-inline: 16px; }
   .nav__link { font-size: 15px; }
   .btn--display { font-size: 19px; }
-  .me__title { font-size: 44px; }
 }
 
 /* ---------- v2: search tabs ---------- */
