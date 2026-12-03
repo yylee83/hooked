@@ -1310,7 +1310,9 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .finished-list__skip { flex: none; width: 30px; height: 30px; }
 .finished-list__when { margin: 2px 0 0; color: var(--ink); }
 .finished-list__rate { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-.finished-list__review { font-size: 14px; font-weight: 700; color: var(--ink); }
+.finished-list__save-row { display: flex; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.finished-list__hook { flex: 1; min-width: 0; padding: 8px 12px; font-size: 16px; border-radius: 14px; }
+.finished-list__save { flex: none; }
 
 /* ---------- Settings card on My log (components/MyLog.js SettingSwitch, Erin 2026-12-02, from the mockup) ---------- */
 .settings-card { margin-top: 18px; background: var(--white); border: var(--line); border-radius: 26px; padding: 18px 18px 14px; }

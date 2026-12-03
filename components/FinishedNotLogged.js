@@ -2,7 +2,9 @@
 // Top of My log's Episodes tab: episodes you finished in Hooked's player that still need something from you, each
 // for 3 days (lib/finished.js; the same list on every device, lib/finished-sync.js). Two kinds:
 // - "Rate what you just heard" (Erin, 2026-12-02): autologged episodes (lib/autolog-rule.js) with no stars or review
-//   yet, whose "How was it?" you closed or missed. Tap stars, then Save; or Write a review; ✕ leaves it logged.
+//   yet, whose "How was it?" you closed or missed. Stars and/or "What's the hook?" (the same one-line review as the
+//   log sheet; Erin, 2026-12-03: there was only a "Write a review" link, gone once you tapped a star), then Save, like
+//   the player's prompt; ✕ leaves it logged.
 // - "Finished, not logged": with autolog off (or if it couldn't save), as before: Log it or Skip.
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -23,17 +25,21 @@ function when(at) {
 
 function RateRow({ ep, at, log }) {
   const [rating, setRating] = useState(0);
+  const [hook, setHook] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const empty = !rating && !hook.trim();
   async function save() {
-    if (saving || !rating) return;
+    if (saving || empty) return;
     haptic("success");
     setSaving(true);
     setError("");
     try {
-      await addLog({ ...ep, ...log, rating }); // keeps the log, adds the stars; the list then lets it go
+      // Keeps the log, adds the stars and review; the list then lets it go.
+      await addLog({ ...ep, ...log, rating, hook: hook.trim() });
     } catch (e) {
-      setError(`Couldn't save (${e?.message || "unknown error"}). Try again.`);
+      // A banned word comes back as "Please edit out …" (lib/clean-words.js): show it as it is.
+      setError(e?.code === "HKW01" ? e.message : `Couldn't save (${e?.message || "unknown error"}). Try again.`);
       setSaving(false);
     }
   }
@@ -54,15 +60,24 @@ function RateRow({ ep, at, log }) {
         </p>
         <div className="finished-list__rate">
           <RatingInput value={rating} onChange={setRating} size={28} />
-          {rating > 0 ? (
-            <button type="button" className="btn btn--sm btn--cobalt" onClick={save} disabled={saving}>
-              {saving ? "Saving…" : "Save"}
-            </button>
-          ) : (
-            <Link href={logHref(ep.ref, ep.id)} className="finished-list__review">
-              Write a review
-            </Link>
-          )}
+        </div>
+        <div className="finished-list__save-row">
+          <input
+            className="input finished-list__hook"
+            aria-label={`What's the hook? for ${ep.title} (optional)`}
+            maxLength={280}
+            placeholder="What's the hook? (optional)"
+            spellCheck
+            autoCorrect="on"
+            autoCapitalize="sentences"
+            enterKeyHint="done"
+            value={hook}
+            onChange={(e) => (setHook(e.target.value), setError(""))}
+            onKeyDown={(e) => e.key === "Enter" && save()}
+          />
+          <button type="button" className="btn btn--sm btn--cobalt finished-list__save" onClick={save} disabled={saving || empty}>
+            {saving ? "Saving…" : "Save"}
+          </button>
         </div>
         {error && <p className="small nudge">{error}</p>}
       </div>

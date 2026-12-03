@@ -247,7 +247,8 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   `lib/autolog-rule.js`), once at least half was heard in Hooked's player on that device (`lib/heard.js`; jumps don't
   count). Signed in, setting on (`profiles.autolog`, default on; My log gear "Log episodes automatically when I finish
   them", `setAutolog` in `lib/store.js`), never an episode already logged. Missed or ✕'d prompts wait on My log under
-  "Rate what you just heard" (stars, then Save; or Write a review). Autologs are ordinary logs: they show in feeds and
+  "Rate what you just heard" (stars and/or a one-line "What's the hook?" box, then Save, like the player's prompt; Erin,
+  2026-12-03: it used to offer only stars, plus a "Write a review" link that vanished once you tapped one). Autologs are ordinary logs: they show in feeds and
   count toward Trending like any log (Erin: more activity is the point). If autolog is off or can't save, the old
   last-minute "Log it?" below still runs. Migration `20261202180000_autolog.sql`, test `node scripts/check-autolog.mjs`.
 - **Settings card (Erin, 2026-12-02, from the mockup)**: My log's gear (and Settings in the account menu) shows a white
