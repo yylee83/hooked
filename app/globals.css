@@ -1386,6 +1386,8 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .talk-badge--sm { margin-top: 5px; padding: 2px 8px; font-size: 12px; gap: 4px; }
 .talk-badge--sm svg { width: 12px; height: 12px; }
 .talk-badge { position: relative; }
+.talk-badge__wrap { position: relative; display: block; width: fit-content; }
+.talk-badge__note { position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; width: max-content; max-width: min(260px, calc(100vw - 40px)); padding: 8px 10px; border-radius: 10px; background: var(--ink); color: var(--cream); font-size: 13px; font-weight: 500; line-height: 1.35; }
 @media (hover: hover) {
   .talk-badge[data-tip]:hover::after, .talk-badge[data-tip]:focus-visible::after {
     content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; width: max-content; max-width: 240px;
