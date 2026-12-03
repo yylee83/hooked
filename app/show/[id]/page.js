@@ -115,15 +115,14 @@ export default async function ShowPage({ params, searchParams }) {
         <Art src={artOf(s)} title={s.title} size={150} radius={24} className="art--shadow" />
       </div>
       <h1 className="display show__title" data-from={show.from}>{s.title}</h1>
-      <p className="muted" style={{ fontSize: 19, marginTop: 6 }}>
-        {s.author || s.ownerName}
-      </p>
-      {/* Fan Talk (only on the Talk shows) and Share sit together under the author (YY, 2026-12-03: Share looked odd
-          next to the big "Hooked on this?" button). */}
-      <div className="show-pills">
-        {hasTalk && <TalkBadge href={tabHref("talk")} />}
+      {/* Share shares the author's line, on the right (YY, 2026-12-03: it shouldn't take a row of its own). */}
+      <div className="show-byline">
+        <p className="muted" style={{ fontSize: 19 }}>
+          {s.author || s.ownerName}
+        </p>
         <ShowShareButton title={s.title} path={`/show/${s.ref || id}`} />
       </div>
+      {hasTalk && <TalkBadge href={tabHref("talk")} />}
       <p className="mono small" style={{ marginTop: 10 }}>
         {[s.episodeCount ? plural(s.episodeCount, "episode") : null, ...categories].filter(Boolean).join(" · ")}
       </p>
