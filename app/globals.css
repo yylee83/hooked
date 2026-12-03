@@ -1344,7 +1344,11 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .show-tabs__tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; font-weight: 700; font-size: 17px; color: var(--muted); }
 .show-tabs__tab.is-on { color: var(--ink); box-shadow: inset 0 -4px 0 var(--ink); }
 .show-tabs__count { font-family: var(--mono); font-size: 12px; font-weight: 600; min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--bubblegum); color: var(--ink); text-align: center; }
-.show-eps__head--tabbed { justify-content: flex-end; margin: 16px 0 8px; }
+/* Under the Episodes | Talk tabs, the sort is a small text link, and the first episode has no line of its own (the
+   tabs' line is enough; YY, 2026-12-03: the pill between two lines took too much space). */
+.show-eps__head--tabbed { justify-content: flex-end; margin: 10px 0 0; }
+.show-eps__sort-text { display: inline-flex; align-items: center; min-height: 32px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.show-eps__head--tabbed ~ ul > .eps__row:first-child { border-top: none; padding-top: 6px; }
 .show-eps__head--tabbed:empty { display: none; }
 
 /* An episode's comment count in the list: the number only, never the words (spoilers). */

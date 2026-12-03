@@ -151,8 +151,12 @@ export default async function ShowPage({ params, searchParams }) {
           <div className={hasTalk ? "show-eps__head show-eps__head--tabbed" : "show-eps__head"}>
             {!hasTalk && <h2 className="section-title">Episodes</h2>}
             {episodes.length > 1 && (
-              <SortLink href={sortHref(oldest ? "newest" : "oldest")} label={oldest ? "Sorted oldest first. Show newest first" : "Sorted newest first. Show oldest first"}>
-                {oldest ? "Oldest ↑" : "Newest ↓"}
+              <SortLink
+                href={sortHref(oldest ? "newest" : "oldest")}
+                label={oldest ? "Sorted oldest first. Show newest first" : "Sorted newest first. Show oldest first"}
+                className={hasTalk ? "show-eps__sort-text" : undefined}
+              >
+                {hasTalk ? (oldest ? "Oldest first ↑" : "Newest first ↓") : oldest ? "Oldest ↑" : "Newest ↓"}
               </SortLink>
             )}
           </div>
