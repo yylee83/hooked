@@ -765,6 +765,9 @@ export function PlayerProvider({ children }) {
   const shown = drag ?? progress;
   const shownElapsed = drag !== null ? drag * times.length : times.elapsed;
 
+  // The current episode's audio wouldn't load; `gone`: it isn't free any more, so only the message shows.
+  const failedHere = !!failed && !!s && sameEpisode(failed.ep, s.ep);
+  const gone = failedHere && failed.msg === UNAVAILABLE;
   return (
     <PlayerContext.Provider value={{ play: playOpen, playQueue: playQueueOpen, playItem: playItemOpen, toggle, close, current: s?.ep || null, playing, queueMeta: meta }}>
       {children}
@@ -809,13 +812,13 @@ export function PlayerProvider({ children }) {
                 <Link href={episodeHref(s.ep.ref, s.ep.id)} className="mini__title">
                   {s.ep.title}
                 </Link>
-                {failed && sameEpisode(failed.ep, s.ep) ? (
+                {failedHere ? (
                   <p className="mini__show mini__show--error" role="status">{failed.msg}</p>
                 ) : (
                   <p className="mini__show">{s.ep.feedTitle}</p>
                 )}
               </div>
-              <SleepButton sleep={sleep} now={sleepNow} setSleep={setSleep} />
+              {!gone && <SleepButton sleep={sleep} now={sleepNow} setSleep={setSleep} />}
               <button className="mini__close" onClick={() => minimize(true)} aria-label="Minimize player" aria-expanded="true">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
@@ -823,6 +826,9 @@ export function PlayerProvider({ children }) {
               </button>
             </div>
 
+            {/* No longer free (Erin, 2026-12-02): just the message, no progress bar or controls. */}
+            {!gone && (
+            <>
             <div className="mini__scrub">
               <span className="mini__time mono">{clockTime(shownElapsed)}</span>
               <div
@@ -869,6 +875,8 @@ export function PlayerProvider({ children }) {
                 <span className="mini__spacer" aria-hidden="true" />
               )}
             </div>
+            </>
+            )}
           </div>
         </div>
       )}
