@@ -403,7 +403,7 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   Migration `20261202220000_episode_unavailable.sql`.
 - **Talk tab on show pages (YY, 2026-12-03), a test on two shows only**: The Official Gilded Age Podcast and The Pitt
   Podcast (`talkOn` in `lib/show-talk.js`, by Apple id, or exact name when the Apple id is unknown; YY: "don't want to
-  overwhelm"). Every other show page is unchanged. They carry a pink "Fan Talk" pill (`components/TalkBadge.js`) under
+  overwhelm"). Every other show page is unchanged. They carry a pink "Fan Talk" pill (`components/TalkBadge.js`; YY 2026-12-03: on a computer hovering explains it and clicking opens Talk; on a phone tapping shows the note instead) under
   the show's author (opens Talk) and in search results (Shows, Popular on Hooked). Those two show pages have two tabs,
   Episodes and Talk (`?tab=talk`; the pink number is the show's reviews + replies). Talk gathers every written review
   of the show's episodes in one feed (`components/ShowTalk.js`): Top / Latest, each review labeled "on <episode>" (opens
@@ -413,6 +413,9 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   spoilers), linking to the episode's reviews (`#reviews`); episode pages link back with "All the talk about <show> →".
   Read on the server by `showTalk` (`lib/supabase/public.js`), shaped by `lib/show-talk.js`; no migration. Test
   `node scripts/check-show-talk.mjs`.
+- **Share a show (YY, 2026-12-03)**: every show page has a Share button next to "Hooked on this?" (`ShowShareButton`
+  in `components/Share.js`): the phone's share menu, else Copy link / Messages / Email / WhatsApp. The preview picture
+  is the show's cover. Not counted in `share_events` (it only knows episodes and lists; that would need a migration).
 - **Show page episodes (Erin, 2026-11-27, like Apple)**: one pill that flips between "Newest ↓" and "Oldest ↑" (`?sort=oldest`: the server fetches
   the whole list, up to Podcast Index's 1,000, and flips it; "Load more" keeps it; the links replace the page so Back
   doesn't step through toggles, `noteReplace` in `components/BackButton.js`) and "Hide logged" (signed in, when you've
