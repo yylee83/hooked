@@ -434,6 +434,15 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   first lines name them. Free: it reuses the same cached Podcast Index `/search/byperson` answer as Episodes
   (`lib/credits.js`); 3 in All (not repeated under Episodes), See all at `/search/find?q=…&type=credits` ("Guests" pill).
   Podchaser was looked at instead and dropped: no free tier any more ($30/mo Starter, REST only), YY 2026-11-30.
+- **Show suggestions as you type (YY, 2026-12-03)**: Search's box (`components/SearchBox.js`, on /search and
+  /search/find) lists up to 5 show names under it while you type; tapping one opens the show, Search still searches.
+  `/api/suggest` matches against `lib/show-directory.json`, ~20,000 well-known shows from Apple's US charts (overall,
+  every category and subcategory, top 200 each; popularity from chart spots), then shows we have and Apple's search
+  when those run short. Rules (`lib/show-suggest.js`, test `node scripts/check-show-suggest.mjs`): a name that starts
+  the way you type ("Straightio" → StraightioLab) or a later word of it; typo guesses (1 letter, 2 from 9 letters on,
+  first letter right) only when nothing matches cleanly, only for chart shows, and only the closest. YY: no bad
+  suggestions. **Refresh the list** now and then: GitHub → Actions → "Show directory" → Run workflow (it saves to the
+  branch `refresh-show-directory`; open a PR from it). The Apple ids open through `/show/apple/<id>`.
 - **Search ranking**: `lib/rank.js`. A result must contain the phrase, or all the words close
   together. Exact show names are boosted (the part before ":" or "|" counts as the name), and so are Apple popularity
   and recency; other languages rank lower. Show nothing rather than unrelated results. Shows only Apple knows:
