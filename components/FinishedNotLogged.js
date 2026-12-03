@@ -62,30 +62,26 @@ function RateRow({ ep, at, log }) {
           </p>
         </div>
       </div>
+      {/* Save sits next to the stars so the review box gets the full width and its whole hint fits on a phone. */}
       <div className="finished-list__rate">
         <RatingInput value={rating} onChange={setRating} size={28} />
-      </div>
-      <label className="finished-list__hook-label" htmlFor={`rate-hook-${ep.ref || ep.id}`}>
-        What did you think? <span className="muted">(optional)</span>
-      </label>
-      <div className="finished-list__save-row">
-        <input
-          id={`rate-hook-${ep.ref || ep.id}`}
-          className="input finished-list__hook"
-          maxLength={280}
-          placeholder="One line on what got you"
-          spellCheck
-          autoCorrect="on"
-          autoCapitalize="sentences"
-          enterKeyHint="done"
-          value={hook}
-          onChange={(e) => (setHook(e.target.value), setError(""))}
-          onKeyDown={(e) => e.key === "Enter" && save()}
-        />
         <button type="button" className="btn btn--sm btn--cobalt finished-list__save" onClick={save} disabled={saving || empty}>
           {saving ? "Saving…" : "Save"}
         </button>
       </div>
+      <input
+        className="input finished-list__hook"
+        aria-label={`What did you think of ${ep.title}? (optional)`}
+        maxLength={280}
+        placeholder="What did you think? (optional)"
+        spellCheck
+        autoCorrect="on"
+        autoCapitalize="sentences"
+        enterKeyHint="done"
+        value={hook}
+        onChange={(e) => (setHook(e.target.value), setError(""))}
+        onKeyDown={(e) => e.key === "Enter" && save()}
+      />
       {error && <p className="small nudge">{error}</p>}
     </li>
   );

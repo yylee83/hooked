@@ -131,14 +131,12 @@ export default function FinishPrompt({ entry, current }) {
           <div className="finish-prompt__stars">
             <RatingInput value={rating} onChange={setRating} size={36} />
           </div>
-          <label className="finish-prompt__hook-label" htmlFor="finish-hook">
-            What did you think? <span className="muted">(optional)</span>
-          </label>
           <input
             id="finish-hook"
             className="input finish-prompt__hook"
+            aria-label="What did you think? (optional)"
             maxLength={280}
-            placeholder="One line on what got you"
+            placeholder="What did you think? (optional)"
             spellCheck
             autoCorrect="on"
             autoCapitalize="sentences"

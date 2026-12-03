@@ -443,7 +443,9 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   A reused name broke My log's filters and, live, the brief chips on profiles (fixed in #49).
 - Mobile first: test at 390px wide. The bottom nav covers about 90px, so leave room.
 - Copy is short, warm and plain: no jargon, no exclamation-heavy hype.
-- **Reviews are asked for as "What did you think?"** (Erin, 2026-12-03; it used to be "What's the hook?"). On screen a
+- **Reviews are asked for as "What did you think?"** (Erin, 2026-12-03; it used to be "What's the hook?"), written
+  inside the box as "What did you think? (optional)", with no label above it (the log page, the player's prompt, My
+  log's "Rate what you just heard"; give the box an `aria-label` with the same words). On screen a
   review is a "review", never a "hook": "hook" is only for shows ("Hook show", hooked shows). The database column is
   still `logs.hook`.
 
