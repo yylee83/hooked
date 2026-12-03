@@ -1409,3 +1409,6 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 /* Show page: "Hooked on this?" and Share side by side (YY, 2026-12-03). */
 .show-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .show-share { gap: 6px; color: var(--ink); }
+.show-byline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.show-byline > p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.show-byline .show-share { flex: none; min-height: 0; padding: 4px 12px; border-width: 2px; font-size: 14px; line-height: 1.2; box-shadow: none; }
