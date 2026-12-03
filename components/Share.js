@@ -360,6 +360,47 @@ export function BriefShareButton({ title, path, count, briefId }) {
   );
 }
 
+// Share a whole show page (YY, 2026-12-03). The phone's share menu opens straight away; where there isn't one (most
+// computers), a small sheet with Copy link, Messages, Email and WhatsApp. The preview picture is the show's cover (the
+// show page's own metadata). Not counted in share_events yet: that only knows episodes and lists.
+export function ShowShareButton({ title, path }) {
+  const [open, setOpen] = useState(false);
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const url = `${origin}${path}`;
+  const text = `A podcast for you: ${title}.`;
+
+  async function share() {
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title: `${title} · ${site.name}`, text, url });
+        return;
+      } catch (e) {
+        if (e?.name === "AbortError") return; // they closed the menu
+      }
+    }
+    setOpen(true);
+  }
+
+  return (
+    <>
+      <button type="button" className="btn btn--sm show-share" onClick={share}>
+        <ShareIcon size={15} />
+        Share
+      </button>
+      {open && (
+        <LinkSheet
+          title="Share this show"
+          url={url}
+          text={text}
+          subject={`A podcast for you: ${title}`}
+          note="Anyone with the link can open it and listen. No sign-up needed."
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
 // A small share icon on a review, next to its thumbs and Reply (YY, 2026-12-02: share someone's review, like a Reddit
 // comment). Your own review opens the usual Share sheet. Someone else's gets a link that opens the episode page on
 // their review, highlighted, and whose preview picture is the review itself. `episode` needs ref (or id) and title.

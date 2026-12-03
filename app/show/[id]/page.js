@@ -16,6 +16,7 @@ import ShowDescription from "@/components/ShowDescription";
 import { showStats, showTalk } from "@/lib/supabase/public";
 import ShowTalk from "@/components/ShowTalk";
 import TalkBadge from "@/components/TalkBadge";
+import { ShowShareButton } from "@/components/Share";
 import { commentsLabel, talkCounts, talkOn } from "@/lib/show-talk";
 import JsonLd from "@/components/JsonLd";
 import { showData } from "@/lib/structured-data";
@@ -125,7 +126,11 @@ export default async function ShowPage({ params, searchParams }) {
       <JsonLd data={showData({ show: s, path: `/show/${s.ref || s.id}`, image: artOf(s), stats: community })} />
 
       <ShowRatings show={{ showRef: s.ref, feedId: s.id }} community={community} />
-      <HookShowButton show={{ feedId: s.id ?? undefined, showRef: s.ref, title: s.title, image: artOf(s) }} />
+      <div className="show-actions">
+        <HookShowButton show={{ feedId: s.id ?? undefined, showRef: s.ref, title: s.title, image: artOf(s) }} />
+        {/* Share the whole show page (YY, 2026-12-03). */}
+        <ShowShareButton title={s.title} path={`/show/${s.ref || id}`} />
+      </div>
       {s.source === "spotify" && webLink(s.link) && (
         <a href={webLink(s.link)} className="btn btn--sm btn--shadow-sm" target="_blank" rel="noopener noreferrer" style={{ marginTop: 12 }}>
           Open in Spotify
