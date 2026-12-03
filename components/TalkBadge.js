@@ -10,7 +10,7 @@ const Bubble = () => (
 );
 
 // Hovering (on a computer) explains it, YY 2026-12-03.
-const TIP = "This show has its own Fan Talk page, where listeners talk about every episode.";
+const TIP = "This show has a Fan Talk page: listener reviews and replies, all in one place.";
 
 export default function TalkBadge({ href, small = false }) {
   const cls = `talk-badge ${small ? "talk-badge--sm" : ""}`;
