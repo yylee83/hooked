@@ -13,7 +13,10 @@ import { episodeHref, withQuery } from "@/lib/addresses";
 import { minutes, plural, shortDate } from "@/lib/format";
 import ShowRatings from "@/components/ShowRatings";
 import ShowDescription from "@/components/ShowDescription";
-import { showStats } from "@/lib/supabase/public";
+import { showStats, showTalk } from "@/lib/supabase/public";
+import ShowTalk from "@/components/ShowTalk";
+import TalkBadge from "@/components/TalkBadge";
+import { commentsLabel, talkCounts, talkOn } from "@/lib/show-talk";
 import JsonLd from "@/components/JsonLd";
 import { showData } from "@/lib/structured-data";
 import { webLink } from "@/lib/safe-path";
@@ -61,26 +64,38 @@ export default async function ShowPage({ params, searchParams }) {
   // 1,000 Podcast Index gives) and flip it.
   const max = Math.min(MOST, Math.max(PAGE, parseInt(query.max) || PAGE));
   const oldest = query.sort === "oldest";
+  // Episodes | Talk (YY, 2026-12-03): Talk gathers every review of the show's episodes in one feed (?tab=talk).
+  // Only on the shows being tried (talkOn: The Gilded Age and The Pitt podcasts, YY 2026-12-03).
+  const hasTalk = talkOn(s);
+  const onTalk = hasTalk && query.tab === "talk";
   const want = oldest ? MOST : max + 1;
   const fromPi = s.id && s.source !== "feed" && s.source !== "spotify";
-  const [eps, community] = await Promise.all([fromPi ? safe(getEpisodes(s.id, want, true)) : { data: [] }, showStats({ ref: s.ref, feedId: s.id })]);
+  const [eps, community, talk] = await Promise.all([
+    fromPi && !onTalk ? safe(getEpisodes(s.id, want, true)) : { data: [] },
+    showStats({ ref: s.ref, feedId: s.id }),
+    hasTalk ? showTalk(s.ref) : null,
+  ]);
+  // How many comments (reviews + replies) each episode has: shown as a count only, never the words (they could give
+  // the episode away, YY 2026-12-03). Read them on the episode page or in Talk.
+  const counts = talkCounts(talk?.logs, talk?.comments);
   let raws = eps.data || [];
   // Episodes already in the show's own feed that Podcast Index hasn't listed yet go first (Erin, 2026-12-01: Apple had
   // a new Flightless Bird episode hours before Podcast Index did). Podcast Index's list comes newest first.
-  const early = raws.length ? await earlyShowEpisodes(s, raws.slice(0, 4).map((e) => episodeCard(e, s))) : [];
-  if (!raws.length && s.ref) raws = await ownShowEpisodes(s.ref, want);
+  const early = raws.length && !onTalk ? await earlyShowEpisodes(s, raws.slice(0, 4).map((e) => episodeCard(e, s))) : [];
+  if (!raws.length && s.ref && !onTalk) raws = await ownShowEpisodes(s.ref, want);
   const capped = oldest && raws.length >= MOST; // more than 1,000: "oldest" is the oldest of the latest 1,000
   if (oldest) raws = [...raws].reverse();
   const page = withEarly(raws.map((raw) => ({ raw, card: null })), early.map((card) => ({ raw: {}, card })), { max, oldest, most: MOST });
   const more = page.more;
   const sortHref = (to) => withQuery(`/show/${id}`, { ...query, note: undefined, max: undefined, sort: to === "oldest" ? "oldest" : undefined });
+  const tabHref = (to) => withQuery(`/show/${id}`, { ...query, note: undefined, tab: to === "talk" ? "talk" : undefined });
   const listed = page.list.filter((e) => !e.card);
   const cards = await withRefs(listed.map((e) => episodeCard(e.raw, s)));
   listed.forEach((e, i) => (e.card = cards[i]));
   // "No longer free" (Erin, 2026-12-02): episodes that left the show's own free feed (Hysterical's moved to Audible),
   // or whose audio was found missing or locked when someone pressed Play (/api/episode/check-audio).
   const [gone, locked] = await Promise.all([
-    fromPi ? showFeedGone(s, eps.data || []) : new Set(),
+    fromPi && !onTalk ? showFeedGone(s, eps.data || []) : new Set(),
     unavailableRefs(page.list.map((e) => e.card?.ref)),
   ]);
   const episodes = page.list.map((e) => ({ ...e, unavailable: (e.raw.id != null && gone.has(e.raw.id)) || locked.has(e.card?.ref) }));
@@ -102,6 +117,7 @@ export default async function ShowPage({ params, searchParams }) {
       <p className="muted" style={{ fontSize: 19, marginTop: 6 }}>
         {s.author || s.ownerName}
       </p>
+      {hasTalk && <TalkBadge href={tabHref("talk")} />}
       <p className="mono small" style={{ marginTop: 10 }}>
         {[s.episodeCount ? plural(s.episodeCount, "episode") : null, ...categories].filter(Boolean).join(" · ")}
       </p>
@@ -116,41 +132,67 @@ export default async function ShowPage({ params, searchParams }) {
         </a>
       )}
 
-      <div className="show-eps__head">
-        <h2 className="section-title">Episodes</h2>
-        {episodes.length > 1 && (
-          <SortLink href={sortHref(oldest ? "newest" : "oldest")} label={oldest ? "Sorted oldest first. Show newest first" : "Sorted newest first. Show oldest first"}>
-            {oldest ? "Oldest ↑" : "Newest ↓"}
+      {hasTalk && (
+        <nav className="show-tabs" aria-label="Show sections">
+          <SortLink href={tabHref("episodes")} label="Episodes" current={!onTalk} className={`show-tabs__tab ${onTalk ? "" : "is-on"}`}>
+            Episodes
           </SortLink>
-        )}
-      </div>
-      <HideLoggedControl episodes={episodes.map(({ card }) => ({ ref: card.ref, id: card.id }))} />
-      {capped && <p className="muted small show-eps__note">Starts at the oldest of the 1,000 most recent episodes.</p>}
-      {fromPi && <KeysNotice error={eps.error} />}
-      {episodes.length === 0 && !eps.error && <p className="muted">No episodes found for this show yet.</p>}
-      <ul>
-        {episodes.map(({ raw, card, unavailable }) => (
-          <ShowEpisodeRow key={card.ref || card.id} episode={{ ref: card.ref, id: card.id }} className="eps__row">
-            <p className="eps__meta">
-              {[shortDate(card.date), minutes(card.duration)].filter(Boolean).join(" · ")}
-              {unavailable && <span className="eps__locked">No longer free</span>}
-            </p>
-            <Link href={episodeHref(card.ref, card.id)} className="eps__title" style={{ display: "block" }}>
-              {card.title}
+          <SortLink href={tabHref("talk")} label={`Talk, ${commentsLabel(counts.total)}`} current={onTalk} className={`show-tabs__tab ${onTalk ? "is-on" : ""}`}>
+            Talk{counts.total > 0 && <span className="show-tabs__count">{counts.total}</span>}
+          </SortLink>
+        </nav>
+      )}
+
+      {onTalk ? (
+        <ShowTalk talk={talk} showTitle={s.title} />
+      ) : (
+        <>
+          {/* The Episodes tab names the list, so no "Episodes" heading under it. */}
+          <div className={hasTalk ? "show-eps__head show-eps__head--tabbed" : "show-eps__head"}>
+            {!hasTalk && <h2 className="section-title">Episodes</h2>}
+            {episodes.length > 1 && (
+              <SortLink href={sortHref(oldest ? "newest" : "oldest")} label={oldest ? "Sorted oldest first. Show newest first" : "Sorted newest first. Show oldest first"}>
+                {oldest ? "Oldest ↑" : "Newest ↓"}
+              </SortLink>
+            )}
+          </div>
+          <HideLoggedControl episodes={episodes.map(({ card }) => ({ ref: card.ref, id: card.id }))} />
+          {capped && <p className="muted small show-eps__note">Starts at the oldest of the 1,000 most recent episodes.</p>}
+          {fromPi && <KeysNotice error={eps.error} />}
+          {episodes.length === 0 && !eps.error && <p className="muted">No episodes found for this show yet.</p>}
+          <ul>
+            {episodes.map(({ raw, card, unavailable }) => (
+              <ShowEpisodeRow key={card.ref || card.id} episode={{ ref: card.ref, id: card.id }} className="eps__row">
+                <p className="eps__meta">
+                  {[shortDate(card.date), minutes(card.duration)].filter(Boolean).join(" · ")}
+                  {unavailable && <span className="eps__locked">No longer free</span>}
+                </p>
+                <Link href={episodeHref(card.ref, card.id)} className="eps__title" style={{ display: "block" }}>
+                  {card.title}
+                </Link>
+                {raw.description && <p className="eps__desc">{plainText(raw.description)}</p>}
+                {counts.byEpisode[card.ref]?.total > 0 && (
+                  <Link href={`${episodeHref(card.ref, card.id)}#reviews`} className="eps__talk">
+                    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
+                      <path d="M4 5h16v11H9l-5 4z" />
+                    </svg>
+                    {commentsLabel(counts.byEpisode[card.ref].total)}
+                  </Link>
+                )}
+                <div className="row gap">
+                  <PlayButton episode={unavailable ? { ...card, unavailable: true } : card} />
+                  <LogButton episode={card} />
+                  <QueueButton episode={card} />
+                </div>
+              </ShowEpisodeRow>
+            ))}
+          </ul>
+          {more && (
+            <Link href={withQuery(`/show/${id}`, { ...query, note: undefined, max: String(max + PAGE) })} className="btn btn--shadow-sm load-more" scroll={false}>
+              Load more episodes
             </Link>
-            {raw.description && <p className="eps__desc">{plainText(raw.description)}</p>}
-            <div className="row gap">
-              <PlayButton episode={unavailable ? { ...card, unavailable: true } : card} />
-              <LogButton episode={card} />
-              <QueueButton episode={card} />
-            </div>
-          </ShowEpisodeRow>
-        ))}
-      </ul>
-      {more && (
-        <Link href={withQuery(`/show/${id}`, { ...query, note: undefined, max: String(max + PAGE) })} className="btn btn--shadow-sm load-more" scroll={false}>
-          Load more episodes
-        </Link>
+          )}
+        </>
       )}
     </>
   );

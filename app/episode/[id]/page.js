@@ -20,6 +20,7 @@ import { showHref, withQuery } from "@/lib/addresses";
 import Notes from "@/components/Notes";
 import FeaturedInBriefs from "@/components/FeaturedInBriefs";
 import { episodeReviews, getSharedLog } from "@/lib/supabase/public";
+import { talkOn } from "@/lib/show-talk";
 import JsonLd from "@/components/JsonLd";
 import { episodeData } from "@/lib/structured-data";
 import { plainText } from "@/lib/podcastindex";
@@ -165,7 +166,7 @@ export default async function EpisodePage({ params, searchParams }) {
 
       {shared?.profile && !isDeletedHandle(shared.profile.handle) && <JoinNudge from={shared.profile.handle} />}
 
-      <EpisodeLogs episodeId={card.id} episodeRef={card.ref} initial={reviews} focus={focus} episode={card} />
+      <EpisodeLogs episodeId={card.id} episodeRef={card.ref} initial={reviews} focus={focus} episode={card} showTalk={talkOn(show)} />
       <JsonLd data={episodeData({ card, description: e.description, path: `/episode/${card.ref || card.id}`, reviews: reviews || [] })} />
 
       {e.description && (

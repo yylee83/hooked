@@ -23,6 +23,9 @@ import { namedShow, norm } from "@/lib/rank";
 import { placeAppleEpisodes, placeAppleShows } from "@/lib/search";
 import { creditEpisodes } from "@/lib/credits";
 
+import TalkBadge from "@/components/TalkBadge";
+import { talkOn } from "@/lib/show-talk";
+
 export const metadata = { title: "Search" };
 
 const PAGE = 20;
@@ -36,6 +39,7 @@ function ShowRow({ s }) {
           <p className="title-sm">{s.title}</p>
           <p className="muted small">{s.author || s.ownerName}</p>
           {s.episodeCount > 0 && <p className="mono small muted">{plural(s.episodeCount, "episode")}</p>}
+          {talkOn(s) && <TalkBadge small />}
         </div>
       </Link>
     </li>
