@@ -160,12 +160,12 @@ export default function LogSheet({ episode, presetRating = 0 }) {
       <p className="muted small" style={{ margin: "0 0 6px" }}>Tap the left half of a star for a half star.</p>
       <RatingInput value={rating} onChange={setRating} />
 
-      <h3 className="label">What did you think?</h3>
       <textarea
-        className="input textarea"
+        className="input textarea logsheet__review"
+        aria-label="What did you think? (optional)"
         rows={4}
         maxLength={280}
-        placeholder="One line. What got you?"
+        placeholder="What did you think? (optional)"
         spellCheck
         autoCorrect="on"
         autoCapitalize="sentences"

@@ -1293,7 +1293,6 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .acct-menu__fine a { color: var(--muted); }
 
 /* Autolog's "✓ Logged · How was it?" (components/FinishPrompt.js, Erin 2026-12-02) */
-.finish-prompt__hook-label { font-weight: 700; font-size: 14px; }
 .finish-prompt__hook { padding: 10px 14px; font-size: 16px; border-radius: 14px; }
 .finish-prompt__row--even > * { flex: 1 1 0; min-width: 0; justify-content: center; min-height: 44px; padding-inline: 12px; }
 .finish-prompt__row--even .hook-pill { min-height: 44px; border-width: 3px; font-size: 15px; }
@@ -1301,8 +1300,7 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .finish-prompt__undo { font-size: 13px; font-weight: 600; color: var(--cobalt); }
 /* "Rate what you just heard" on My log (components/FinishedNotLogged.js, Erin 2026-12-02) */
 .finished-list--rate { background: var(--butter); border: var(--line); border-radius: 22px; padding: 14px 16px 4px; }
-.finished-list--rate .finished-list__head { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--ink); }
-.finished-list__intro { margin: 0 0 8px; color: var(--ink); }
+.finished-list--rate .finished-list__head { margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--ink); }
 .finished-list--rate .finished-list__row { border-top: 2px solid rgba(21, 19, 29, 0.15); }
 .finished-list--rate .finished-list__row:last-child { border-bottom: 0; }
 .finished-list__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -1310,7 +1308,11 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .finished-list__skip { flex: none; width: 30px; height: 30px; }
 .finished-list__when { margin: 2px 0 0; color: var(--ink); }
 .finished-list__rate { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-.finished-list__review { font-size: 14px; font-weight: 700; color: var(--ink); }
+.finished-list__row--rate { flex-direction: column; gap: 0; }
+.finished-list__ep { display: flex; gap: 12px; }
+.finished-list__hook { width: 100%; margin: 8px 0 4px; padding: 8px 12px; font-size: 16px; border-radius: 14px; }
+.finished-list__save { flex: none; margin-left: auto; }
+.logsheet__review { margin-top: 24px; } /* the log page's review box, right under the stars (no heading since 2026-12-03) */
 
 /* ---------- Settings card on My log (components/MyLog.js SettingSwitch, Erin 2026-12-02, from the mockup) ---------- */
 .settings-card { margin-top: 18px; background: var(--white); border: var(--line); border-radius: 26px; padding: 18px 18px 14px; }
