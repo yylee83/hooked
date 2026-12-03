@@ -15,7 +15,7 @@ import LogThread from "@/components/LogThread";
 import Stars from "@/components/Stars";
 import { Avatar } from "@/components/Friends";
 import { episodeCard, artOf } from "@/lib/podcastindex";
-import { REF, episodeRefFor, loadEpisode } from "@/lib/catalog";
+import { REF, episodeRefFor, loadEpisode, unavailableRefs } from "@/lib/catalog";
 import { showHref, withQuery } from "@/lib/addresses";
 import Notes from "@/components/Notes";
 import FeaturedInBriefs from "@/components/FeaturedInBriefs";
@@ -81,7 +81,9 @@ export default async function EpisodePage({ params, searchParams }) {
   // Did they send this link themselves (their own share, or a send)? Only then "thinks you'd enjoy this".
   const sent = sentByAuthor(query);
   // The reviews, read here so they're in the page itself (search engines and AI tools read them there).
-  const reviews = await episodeReviews(card.ref);
+  // "No longer free" (Erin, 2026-12-02): its audio was found missing or locked (/api/episode/check-audio).
+  const [reviews, locked] = await Promise.all([episodeReviews(card.ref), unavailableRefs([card.ref])]);
+  const unavailable = locked.has(card.ref);
   // Any other link to someone's review (someone else sharing it, their profile, a notification) opens the page on that
   // review in "What listeners think", highlighted (YY, 2026-12-02). If it isn't among the reviews shown there, it gets
   // its own card at the top instead.
@@ -134,7 +136,10 @@ export default async function EpisodePage({ params, searchParams }) {
         <Art src={card.image} title={card.feedTitle} size={150} radius={24} className="art--shadow" />
       </div>
 
-      <p className="eps__meta">{[shortDate(card.date), minutes(card.duration)].filter(Boolean).join(" · ")}</p>
+      <p className="eps__meta">
+        {[shortDate(card.date), minutes(card.duration)].filter(Boolean).join(" · ")}
+        {unavailable && <span className="eps__locked">No longer free</span>}
+      </p>
       <h1 className="display ep-title" data-from={ep.from}>{card.title}</h1>
       {(card.showRef || card.feedId) && (
         <Link href={showHref(card.showRef, card.feedId)} className="ep-show">

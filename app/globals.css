@@ -1334,3 +1334,6 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .home-intro__title { margin: 0; }
 .home-intro__text { margin: 8px 0 16px; }
 .stats-h--sub { margin-top: 18px; }
+/* "No longer free": an episode that left its show's free feed, or whose audio is missing or locked (Erin 2026-12-02) */
+.eps__locked { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--butter); color: var(--ink); font-size: 11px; letter-spacing: 0.04em; vertical-align: 1px; }
+.mini__show--error { color: var(--ink); font-weight: 600; white-space: normal; }

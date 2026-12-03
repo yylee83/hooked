@@ -36,6 +36,8 @@ const finished = (ep) => {
 // Autolog (Erin, 2026-12-02): near the end of an episode you've mostly heard, log it for you (no stars yet), then
 // ask "How was it?" (lib/autolog-rule.js, components/FinishPrompt.js). Signed in with the setting on only; never an
 // episode you've logged or one whose autolog you undid. If it can't save, the last minute still asks "Log it?".
+const UNAVAILABLE = "This episode isn't free to play anymore. It may have moved to a paid subscription.";
+const TRY_AGAIN = "Couldn't play this episode. Try again in a bit.";
 const HEARD_STEP = 5; // a jump bigger than this (seconds) is a skip, not listening
 const autologged = new Set(); // looked at once per visit
 const autologging = new Set(); // logged (or being logged) for you: the "Log it?" in the last minute stays out of it
@@ -102,6 +104,8 @@ export function PlayerProvider({ children }) {
   const pending = useRef(null);
   const lastSaved = useRef(0);
   const heardAt = useRef(0); // where the player was at the last tick, to count seconds heard (lib/heard.js)
+  // The audio wouldn't load (Erin, 2026-12-02: Hysterical's episodes had moved to Audible): { key, msg } for that episode.
+  const [failed, setFailed] = useState(null);
   const path = usePathname() || "";
   const pathRef = useRef(path);
   const source = useRef("other"); // where the episode now playing was started from (listening history)
@@ -497,12 +501,29 @@ export function PlayerProvider({ children }) {
       if (s && !q.current.meta && src.current === s.ep.audio) listenPlay(s.ep, el.currentTime, el.duration, source.current);
     };
     const off = () => (setPlaying(false), flushHeard());
+    // Audio that won't load: ask the server whether it's gone or behind a paywall (/api/episode/check-audio, which
+    // also labels the episode "No longer free" for everyone), and say so instead of failing silently.
+    const onError = () => {
+      const s = seg();
+      if (!s || !el.getAttribute("src") || String(el.currentSrc || "").includes("/downloads/audio/")) return; // swapping, or a saved copy
+      const key = s.ep.ref || s.ep.id;
+      setFailed({ key, msg: "Couldn't play this episode. Checking why…" });
+      fetch("/api/episode/check-audio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: s.ep.ref, id: s.ep.id }) })
+        .then((r) => r.json())
+        .then((d) => setFailed({ key, msg: d?.unavailable ? UNAVAILABLE : TRY_AGAIN }))
+        .catch(() => setFailed({ key, msg: TRY_AGAIN }));
+    };
+    const ok = () => setFailed(null);
     el.addEventListener("timeupdate", onTime);
+    el.addEventListener("error", onError);
+    el.addEventListener("playing", ok);
     el.addEventListener("play", on);
     el.addEventListener("pause", off);
     el.addEventListener("ended", next);
     return () => {
       el.removeEventListener("timeupdate", onTime);
+      el.removeEventListener("error", onError);
+      el.removeEventListener("playing", ok);
       el.removeEventListener("play", on);
       el.removeEventListener("pause", off);
       el.removeEventListener("ended", next);
@@ -763,7 +784,11 @@ export function PlayerProvider({ children }) {
                 <Link href={episodeHref(s.ep.ref, s.ep.id)} className="mini__title">
                   {s.ep.title}
                 </Link>
-                <p className="mini__show">{s.ep.feedTitle}</p>
+                {failed && failed.key === (s.ep.ref || s.ep.id) ? (
+                  <p className="mini__show mini__show--error" role="status">{failed.msg}</p>
+                ) : (
+                  <p className="mini__show">{s.ep.feedTitle}</p>
+                )}
               </div>
               <SleepButton sleep={sleep} now={sleepNow} setSleep={setSleep} />
               <button className="mini__close" onClick={() => minimize(true)} aria-label="Minimize player" aria-expanded="true">

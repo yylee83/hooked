@@ -7,7 +7,7 @@ import BackButton from "@/components/BackButton";
 import { HideLoggedControl, ShowEpisodeRow, SortLink } from "@/components/ShowEpisodes";
 import { HookShowButton, LogButton, QueueButton } from "@/components/Social";
 import { artOf, episodeCard, getEpisodes, plainText, safe } from "@/lib/podcastindex";
-import { REF, earlyShowEpisodes, loadShow, ownShowEpisodes, showRefFor, withRefs } from "@/lib/catalog";
+import { REF, earlyShowEpisodes, loadShow, ownShowEpisodes, showFeedGone, showRefFor, unavailableRefs, withRefs } from "@/lib/catalog";
 import { withEarly } from "@/lib/show-early";
 import { episodeHref, withQuery } from "@/lib/addresses";
 import { minutes, plural, shortDate } from "@/lib/format";
@@ -77,7 +77,13 @@ export default async function ShowPage({ params, searchParams }) {
   const listed = page.list.filter((e) => !e.card);
   const cards = await withRefs(listed.map((e) => episodeCard(e.raw, s)));
   listed.forEach((e, i) => (e.card = cards[i]));
-  const episodes = page.list;
+  // "No longer free" (Erin, 2026-12-02): episodes that left the show's own free feed (Hysterical's moved to Audible),
+  // or whose audio was found missing or locked when someone pressed Play (/api/episode/check-audio).
+  const [gone, locked] = await Promise.all([
+    fromPi ? showFeedGone(s, eps.data || []) : new Set(),
+    unavailableRefs(page.list.map((e) => e.card?.ref)),
+  ]);
+  const episodes = page.list.map((e) => ({ ...e, unavailable: (e.raw.id != null && gone.has(e.raw.id)) || locked.has(e.card?.ref) }));
   const categories = Object.values(s.categories || {}).slice(0, 2);
 
   return (
@@ -123,9 +129,12 @@ export default async function ShowPage({ params, searchParams }) {
       {fromPi && <KeysNotice error={eps.error} />}
       {episodes.length === 0 && !eps.error && <p className="muted">No episodes found for this show yet.</p>}
       <ul>
-        {episodes.map(({ raw, card }) => (
+        {episodes.map(({ raw, card, unavailable }) => (
           <ShowEpisodeRow key={card.ref || card.id} episode={{ ref: card.ref, id: card.id }} className="eps__row">
-            <p className="eps__meta">{[shortDate(card.date), minutes(card.duration)].filter(Boolean).join(" · ")}</p>
+            <p className="eps__meta">
+              {[shortDate(card.date), minutes(card.duration)].filter(Boolean).join(" · ")}
+              {unavailable && <span className="eps__locked">No longer free</span>}
+            </p>
             <Link href={episodeHref(card.ref, card.id)} className="eps__title" style={{ display: "block" }}>
               {card.title}
             </Link>
