@@ -19,6 +19,7 @@ import { listenPlay, listenSave, listenTick } from "@/lib/history";
 import { ensureRefs } from "@/lib/catalog-client";
 import { haptic } from "@/lib/haptics";
 import { downloadKey, localAudioUrl, nextDownload, savedDownload } from "@/lib/downloads";
+import { NativeAudio, nativeAudioPlugin } from "@/lib/native-audio";
 
 const FINISH = 60; // the last minute of an episode counts as finished
 
@@ -62,10 +63,28 @@ function sourceOf(path) {
   return "other";
 }
 
+// The cover for the lock screen. iPhone often fails on huge or off-site covers, so it gets one 512×512 copy served
+// from this site.
+function coverFor(ep) {
+  const origin = window.location.origin;
+  const abs = (u) => (!u ? "" : u.startsWith("//") ? `https:${u}` : u.startsWith("/") ? origin + u : u);
+  const cover = abs(ep?.image || ep?.feedImage || "");
+  return cover && /^https?:\/\//.test(cover) ? `${origin}/_next/image?url=${encodeURIComponent(cover)}&w=512&q=75` : "";
+}
+
 const PlayerContext = createContext(null);
 
 export function PlayerProvider({ children }) {
   const audio = useRef(null);
+  // Inside the iPhone app the sound plays through the phone itself (lib/native-audio.js, YY 2026-12-03): `audio` is
+  // then an object that behaves like the <audio> element. On the website, and in older app builds, it's the element.
+  const attachAudio = useCallback((node) => {
+    if (!node || audio.current === node || audio.current?.web === node) return;
+    const P = nativeAudioPlugin();
+    audio.current = P ? new NativeAudio(node, P) : node;
+  }, []);
+  // The phone's own player is playing (not a download, which plays in the page): it runs the lock screen itself.
+  const phonePlays = () => !!audio.current?.native && !audio.current.isWeb;
   const src = useRef("");
   const q = useRef({ segs: [], i: 0, meta: null });
   const [, force] = useState(0);
@@ -197,7 +216,12 @@ export function PlayerProvider({ children }) {
     // Remember a single episode so it comes back after a reload. (A brief's cut doesn't.)
     if (q.current.meta) clearLast();
     else saveLast(s.ep);
-    if (src.current !== s.ep.audio) {
+    if (src.current !== s.ep.audio && el.adopt?.(localAudioUrl(s.ep) || s.ep.audio)) {
+      // In the app, the phone already moved on to this episode by itself (Up next) while the page was asleep: keep
+      // it playing where it is.
+      src.current = s.ep.audio;
+      el.play().catch(playRefused);
+    } else if (src.current !== s.ep.audio) {
       src.current = s.ep.audio;
       // A downloaded episode plays from the copy saved on this device (lib/downloads.js).
       el.src = localAudioUrl(s.ep) || s.ep.audio;
@@ -297,7 +321,15 @@ export function PlayerProvider({ children }) {
       const qs = item.episodeRef ? `ref=${encodeURIComponent(item.episodeRef)}` : `id=${item.episodeId}`;
       const res = await fetch(`/api/episode?${qs}`);
       const found = res.ok ? await res.json() : null;
-      if (nextUp.current?.key === key) nextUp.current = { key, ep: found?.audio ? found : null };
+      if (nextUp.current?.key === key) {
+        nextUp.current = { key, ep: found?.audio ? found : null };
+        // In the app, the phone starts it by itself when this one ends, even if the page is asleep by then. (Not a
+        // download: those play in the page.)
+        const el = audio.current;
+        if (el?.native && found?.audio && !savedDownload(found)) {
+          el.setNext({ url: found.audio, start: resumeAt(found), title: found.title || "", artist: found.feedTitle || "", album: "Hooked", artwork: coverFor(found) });
+        }
+      }
     } catch {
       if (nextUp.current?.key === key) nextUp.current = null; // try again later
     }
@@ -495,6 +527,13 @@ export function PlayerProvider({ children }) {
       }
       if (i + 1 < segs.length) startSeg(i + 1);
       else {
+        // In the app the page may have slept through the end: count what the phone heard, and autolog if it's due.
+        const h = el.takeHeard?.();
+        if (!q.current.meta && segs[i] && el.native) {
+          if (h > 0) addHeard(segs[i].ep, h);
+          const d = el.duration || segs[i].ep.duration;
+          if (d) maybeAutolog(segs[i].ep, d, d);
+        }
         // Finished: next time this episode starts from the top.
         if (!q.current.meta && segs[i]) {
           finished(segs[i].ep);
@@ -526,8 +565,11 @@ export function PlayerProvider({ children }) {
         setProgress(end ? el.currentTime / end : 0);
         setTimes({ elapsed: el.currentTime, length: end || 0 });
         // Seconds actually heard (small steps forward while playing; jumps are skips).
+        // In the app the phone counts them (it keeps counting while the page sleeps).
+        const phoneHeard = el.takeHeard?.();
         const step = el.currentTime - heardAt.current;
-        if (!el.paused && !el.seeking && step > 0 && step <= HEARD_STEP) addHeard(s.ep, step);
+        if (phoneHeard != null) phoneHeard > 0 && addHeard(s.ep, phoneHeard);
+        else if (!el.paused && !el.seeking && step > 0 && step <= HEARD_STEP) addHeard(s.ep, step);
         heardAt.current = el.currentTime;
         if (end && !el.paused && !el.seeking) maybeAutolog(s.ep, el.currentTime, end);
         if (end > FINISH && !el.paused && !el.seeking && el.currentTime >= end - FINISH) finished(s.ep);
@@ -545,6 +587,8 @@ export function PlayerProvider({ children }) {
       setPlaying(true);
       const s = seg();
       if (s && !q.current.meta && src.current === s.ep.audio) listenPlay(s.ep, el.currentTime, el.duration, source.current);
+      // In the app, tell the phone what's next on Up next now: the page may be asleep when this one ends.
+      if (s && !q.current.meta && el.native) prefetchNext(s.ep);
     };
     const off = () => (setPlaying(false), flushHeard());
     const onError = () => reportFail();
@@ -679,16 +723,32 @@ export function PlayerProvider({ children }) {
   // so this runs again once the audio is actually playing (see the listener below).
   const applyNowPlaying = useRef(() => {});
   applyNowPlaying.current = () => {
-    if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !msEp) return;
-    const ms = navigator.mediaSession;
+    if (typeof navigator === "undefined" || !msEp) return;
     const origin = window.location.origin;
-    const abs = (u) => (!u ? "" : u.startsWith("//") ? `https:${u}` : u.startsWith("/") ? origin + u : u);
-    // iPhone Safari only uses the first image and often fails on huge or off-site covers,
-    // so hand it one 512×512 copy served from this site.
-    const cover = abs(msEp.image || msEp.feedImage || "");
-    const art = cover && /^https?:\/\//.test(cover) ? `${origin}/_next/image?url=${encodeURIComponent(cover)}&w=512&q=75` : "";
+    // iPhone Safari only uses the first image, so it gets one.
+    const art = coverFor(msEp);
     const album = meta ? `${meta.title} · clip ${q.current.i + 1} of ${q.current.segs.length}` : "Hooked";
+    const many = q.current.segs.length > 1;
     if (audio.current) audio.current.title = `${msEp.title || ""} · ${msEp.feedTitle || ""}`;
+    // In the app, the phone's own player fills in the lock screen, with back 15 / forward 30 (HookedAudioPlugin.swift).
+    if (audio.current?.native) {
+      audio.current.setMeta({
+        title: msEp.title || "",
+        artist: msEp.feedTitle || "",
+        album,
+        artwork: art || `${origin}/apple-icon.png`,
+        prevTrack: many && q.current.i > 0,
+        nextTrack: many && q.current.i + 1 < q.current.segs.length,
+      });
+      if (phonePlays()) {
+        try {
+          navigator.mediaSession.metadata = null;
+        } catch {}
+        return;
+      }
+    }
+    if (!("mediaSession" in navigator)) return;
+    const ms = navigator.mediaSession;
     try {
       ms.metadata = new window.MediaMetadata({
         title: msEp.title || "",
@@ -709,7 +769,8 @@ export function PlayerProvider({ children }) {
     // On the website the lock screen skips 10 seconds each way, matching the "10" its buttons show: websites can't
     // change that picture, so the player's own −15 / +30 would jump further than the button says (Erin, 2026-11-21).
     // The iPhone app plays through the same web player, and iOS gives that player's lock-screen controls to WebKit, so
-    // the app's own 15 / 30 buttons (MainViewController.swift) never showed; the app keeps the website's 10s (YY, 2026-12-02).
+    // the app's 15 / 30 needed the app's own player: newer app builds use it (lib/native-audio.js) and skip this part;
+    // older builds keep the website's 10s.
     set("seekbackward", () => actions.current.skip(-10));
     set("seekforward", () => actions.current.skip(10));
     set("seekto", (d) => {
@@ -720,7 +781,6 @@ export function PlayerProvider({ children }) {
       else if (el?.duration) el.currentTime = d.seekTime;
     });
     // In a brief's cut, the track buttons jump between clips.
-    const many = q.current.segs.length > 1;
     set("previoustrack", many ? () => actions.current.startSeg(Math.max(0, q.current.i - 1)) : null);
     set("nexttrack", many && q.current.i + 1 < q.current.segs.length ? () => actions.current.startSeg(q.current.i + 1) : null);
   };
@@ -729,13 +789,22 @@ export function PlayerProvider({ children }) {
     applyNowPlaying.current();
   }, [msKey]);
 
-  // The iPhone app's lock-screen buttons (back 15, forward 30) call this.
+  // In the app: the lock screen's track buttons (a list's clips) come from the phone's player.
   useEffect(() => {
-    window.hookedSkip = (seconds) => actions.current.skip(Number(seconds) || 0);
-    return () => {
-      delete window.hookedSkip;
+    const el = audio.current;
+    if (!el?.native) return;
+    const onTrack = (e) => {
+      const i = q.current.i + (e.detail === "nexttrack" ? 1 : -1);
+      if (i >= 0 && i < q.current.segs.length) actions.current.startSeg(i);
     };
+    el.addEventListener("remotetrack", onTrack);
+    return () => el.removeEventListener("remotetrack", onTrack);
   }, []);
+
+  // In the app, the phone keeps the sleep timer too, so it stops on time even while the page sleeps.
+  useEffect(() => {
+    audio.current?.setSleep?.(sleep);
+  }, [sleep]);
 
   useEffect(() => {
     const el = audio.current;
@@ -756,14 +825,14 @@ export function PlayerProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator) || phonePlays()) return;
     navigator.mediaSession.playbackState = !msEp ? "none" : playing ? "playing" : "paused";
   }, [playing, msEp]);
 
   // Keep the lock screen's progress bar in step (a few times a minute is plenty).
   const lastPos = useRef(0);
   useEffect(() => {
-    if (typeof navigator === "undefined" || !navigator.mediaSession?.setPositionState || !times.length) return;
+    if (typeof navigator === "undefined" || !navigator.mediaSession?.setPositionState || !times.length || phonePlays()) return;
     if (Math.abs(times.elapsed - lastPos.current) < 5 && times.elapsed > 1) return;
     lastPos.current = times.elapsed;
     try {
@@ -792,7 +861,7 @@ export function PlayerProvider({ children }) {
   return (
     <PlayerContext.Provider value={{ play: playOpen, playQueue: playQueueOpen, playItem: playItemOpen, toggle, close, current: s?.ep || null, playing, queueMeta: meta }}>
       {children}
-      <audio ref={audio} preload="none" />
+      <audio ref={attachAudio} preload="none" />
       {asking && !path.startsWith("/log/") && <FinishPrompt key={asking.at} entry={asking} current={s?.ep || null} />}
       {!hidden && !asking && min && (
         // A small rectangle in the bottom-left corner: cover, Play/Pause, caret. Wider than the first square tab, which

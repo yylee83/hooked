@@ -384,8 +384,13 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   portrait, keeps playing when locked), `mobile/www/` (the "Can't reach Hooked" page). Inside the app the user agent
   ends with `HookedApp`. Icon and opening screen come from `node scripts/make-app-icons.mjs`. On a Mac: `npm run ios`
   opens it in Xcode. See `docs/IOS_APP.md`. In the app (YY, 2026-12-02): real haptics (`lib/haptics.js`), the
-  website's 10s lock-screen skips (the app's own 15 / 30 in `MainViewController.swift` never showed: WebKit owns the lock
-  screen while the web player plays; real 15 / 30 and speed would need native audio), and downloads fetched by the phone itself (`lib/downloads.js`), so blocked hosts like Conan save.
+  **the app's own audio player (YY, 2026-12-03)**: inside the app the sound plays through the phone
+  (`ios/App/App/HookedAudioPlugin.swift`), dressed up as an `<audio>` element for `components/Player.js` by
+  `lib/native-audio.js`, so the lock screen shows back 15 / forward 30 and sound keeps going between apps. The phone side
+  also runs the lock-screen buttons, the sleep timer, counts seconds heard (autolog) and starts the next Up next episode
+  by itself (the page tells it which ahead of time, `setNext`), since iPhone can pause the page in the background; the
+  page catches up from its events (`adopt`). Downloads still play in the page's own `<audio>`. Old app builds without the
+  plugin keep the web player and its 10s skips. And downloads fetched by the phone itself (`lib/downloads.js`), so blocked hosts like Conan save.
   Plugins are reached through `window.Capacitor.Plugins`, never imported. Native changes need a new build in Xcode (see
   "PRs that need a new TestFlight build" above).
 - **Sleep timer (YY, 2026-12-02, like Spotify)**: a moon next to the player's X (`SleepButton` in
