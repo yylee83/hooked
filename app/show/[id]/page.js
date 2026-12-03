@@ -118,7 +118,12 @@ export default async function ShowPage({ params, searchParams }) {
       <p className="muted" style={{ fontSize: 19, marginTop: 6 }}>
         {s.author || s.ownerName}
       </p>
-      {hasTalk && <TalkBadge href={tabHref("talk")} />}
+      {/* Fan Talk (only on the Talk shows) and Share sit together under the author (YY, 2026-12-03: Share looked odd
+          next to the big "Hooked on this?" button). */}
+      <div className="show-pills">
+        {hasTalk && <TalkBadge href={tabHref("talk")} />}
+        <ShowShareButton title={s.title} path={`/show/${s.ref || id}`} />
+      </div>
       <p className="mono small" style={{ marginTop: 10 }}>
         {[s.episodeCount ? plural(s.episodeCount, "episode") : null, ...categories].filter(Boolean).join(" · ")}
       </p>
@@ -128,8 +133,6 @@ export default async function ShowPage({ params, searchParams }) {
       <ShowRatings show={{ showRef: s.ref, feedId: s.id }} community={community} />
       <div className="show-actions">
         <HookShowButton show={{ feedId: s.id ?? undefined, showRef: s.ref, title: s.title, image: artOf(s) }} />
-        {/* Share the whole show page (YY, 2026-12-03). */}
-        <ShowShareButton title={s.title} path={`/show/${s.ref || id}`} />
       </div>
       {s.source === "spotify" && webLink(s.link) && (
         <a href={webLink(s.link)} className="btn btn--sm btn--shadow-sm" target="_blank" rel="noopener noreferrer" style={{ marginTop: 12 }}>

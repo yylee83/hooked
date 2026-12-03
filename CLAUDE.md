@@ -416,7 +416,7 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   For the first 24 hours after each new episode comes out (by its release time), Home's "Trending on Hooked" row starts with the newest episode of The Official Gilded Age Podcast, with a small
   Fan Talk pill tilted like a sticker, poking past the top-right corner of its cover and "Newest episode" as its activity line (YY, 2026-12-03; `/api/featured-talk`, `FEATURED_TALK_APPLE` in
   `lib/show-talk.js`, kept 10 minutes; left out if you're not interested in it or the show).
-- **Share a show (YY, 2026-12-03)**: every show page has a Share button next to "Hooked on this?" (`ShowShareButton`
+- **Share a show (YY, 2026-12-03)**: every show page has a small Share pill under the author, next to the Fan Talk pill where there is one (YY moved it there from beside "Hooked on this?", 2026-12-03) (`ShowShareButton`
   in `components/Share.js`): the phone's share menu, else Copy link / Messages / Email / WhatsApp. The preview picture
   is the show's cover. Not counted in `share_events` (it only knows episodes and lists; that would need a migration).
 - **Show page episodes (Erin, 2026-11-27, like Apple)**: one pill that flips between "Newest ↓" and "Oldest ↑" (`?sort=oldest`: the server fetches
