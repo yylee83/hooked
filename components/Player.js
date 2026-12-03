@@ -11,7 +11,7 @@ import { signInHref } from "@/lib/sign-in-first";
 import { episodeHref, logHref } from "@/lib/addresses";
 import { clearLast, clearProgress, loadLast, resumeAt, savedLength, saveLast, saveProgress } from "@/lib/progress";
 import { flushSpots, pullSpots } from "@/lib/progress-sync";
-import { finishedStage, markFinished, useFinished } from "@/lib/finished";
+import { askOnReturn, finishedStage, markFinished, useFinished } from "@/lib/finished";
 import { autologOn, shouldAutolog } from "@/lib/autolog-rule";
 import { addHeard, flushHeard, heardOf } from "@/lib/heard";
 import { pullFinished } from "@/lib/finished-sync";
@@ -118,6 +118,16 @@ export function PlayerProvider({ children }) {
   // The newest finished episode still being asked about in the player. It stays while its log is saving (the log
   // shows as yours straight away); FinishPrompt clears it once saved, or if it was logged somewhere else.
   const asking = useFinished().find((f) => f.stage === "prompt");
+  // Finished (or autologged) while Hooked wasn't on screen: ask when you open it or come back (lib/ask-on-return.js).
+  // Waits for your account to load, so the prompt knows the episode is already logged ("✓ Logged · How was it?").
+  const accountReady = !!(store?.ready && store?.user);
+  useEffect(() => {
+    if (!accountReady) return;
+    const back = () => document.visibilityState === "visible" && askOnReturn();
+    back();
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [accountReady]);
 
   const seg = () => q.current.segs[q.current.i];
   const segLen = (s) => Math.max(0, (s.end ?? s.ep.duration ?? 0) - s.start);
