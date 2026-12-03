@@ -6,9 +6,9 @@ import { noteReplace } from "./BackButton";
 import { findLog, useStore } from "@/lib/store";
 
 /** The sort: one pill showing the current order; tapping flips it, in place, so Back doesn't step through toggles. */
-export function SortLink({ href, label, children }) {
+export function SortLink({ href, label, children, className = "show-eps__flip", current }) {
   return (
-    <Link href={href} replace scroll={false} onClick={noteReplace} className="show-eps__flip" aria-label={label}>
+    <Link href={href} replace scroll={false} onClick={noteReplace} className={className} aria-label={label} aria-current={current ? "page" : undefined}>
       {children}
     </Link>
   );

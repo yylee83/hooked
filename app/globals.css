@@ -1338,3 +1338,42 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 /* "No longer free": an episode that left its show's free feed, or whose audio is missing or locked (Erin 2026-12-02) */
 .eps__locked { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--butter); color: var(--ink); font-size: 11px; letter-spacing: 0.04em; vertical-align: 1px; }
 .mini__show--error { color: var(--ink); font-weight: 600; white-space: normal; }
+
+/* ---------- Show page: Episodes | Talk (YY, 2026-12-03) ---------- */
+.show-tabs { display: flex; margin: 30px 0 4px; border-bottom: var(--line); }
+.show-tabs__tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; font-weight: 700; font-size: 17px; color: var(--muted); }
+.show-tabs__tab.is-on { color: var(--ink); box-shadow: inset 0 -4px 0 var(--ink); }
+.show-tabs__count { font-family: var(--mono); font-size: 12px; font-weight: 600; min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--bubblegum); color: var(--ink); text-align: center; }
+.show-eps__head--tabbed { justify-content: flex-end; margin: 16px 0 8px; }
+.show-eps__head--tabbed:empty { display: none; }
+
+/* An episode's comment count in the list: the number only, never the words (spoilers). */
+.eps__talk { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 12px; font-size: 14px; font-weight: 700; color: var(--cobalt); }
+
+/* From an episode's reviews to the show's Talk tab. */
+.ep-alltalk { display: inline-block; margin: -4px 0 10px; font-size: 14px; font-weight: 700; color: var(--cobalt); }
+
+.show-talk__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 0 6px; }
+.show-talk__sorts { display: flex; gap: 8px; }
+.show-talk__sort { padding: 5px 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--white); font-weight: 700; font-size: 14px; }
+.show-talk__sort.is-on { background: var(--butter); }
+.show-talk__reveal-all { font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.show-talk__note { margin: 4px 0 2px; }
+.show-talk__list { margin-top: 6px; }
+.show-talk__item { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; border-bottom: 1px solid rgba(21, 19, 29, 0.14); }
+.show-talk__item:last-child { border-bottom: none; }
+.show-talk__who { display: flex; align-items: center; gap: 7px; font-size: 14px; min-width: 0; }
+.show-talk__who .avatar { border-width: 2px; }
+.show-talk__name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.show-talk__when { flex: none; color: var(--muted); font-size: 13px; }
+.show-talk__ep { font-size: 13px; font-weight: 600; color: var(--cobalt); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.show-talk__text { font-size: 16px; line-height: 1.42; overflow-wrap: anywhere; }
+.show-talk__reply { margin-left: 4px; padding-left: 10px; border-left: 2px solid rgba(21, 19, 29, 0.14); font-size: 14px; line-height: 1.35; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.show-talk__reply b { color: var(--ink); }
+.show-talk__hidden { display: flex; flex-direction: column; gap: 4px; text-align: left; width: 100%; }
+.show-talk__blur { font-size: 16px; line-height: 1.42; filter: blur(6px); user-select: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.show-talk__tap { font-size: 13px; font-weight: 700; }
+.show-talk__meta { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); }
+.show-talk__thumbs { display: inline-flex; align-items: center; gap: 4px; }
+.show-talk__thread { font-weight: 700; color: var(--ink); }
+.show-talk__empty { margin: 22px 0; display: flex; flex-direction: column; gap: 6px; }

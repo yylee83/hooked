@@ -85,6 +85,16 @@ export function FreshLogs() {
 // them there). The browser then reads them again, so your own review and fresh ones show up.
 // `focus`: the handle whose review a shared link points at (`?from=`). The page opens on it, highlighted, with its
 // replies open, like a shared Reddit comment. `episode` (title and ids) lets each review be shared.
+// From an episode's reviews to the show's Talk tab, where every episode's reviews are gathered (YY, 2026-12-03).
+function AllTalk({ episode }) {
+  if (!episode?.showRef) return null;
+  return (
+    <Link href={`/show/${episode.showRef}?tab=talk`} className="ep-alltalk">
+      All the talk about {episode.feedTitle || "this show"} →
+    </Link>
+  );
+}
+
 export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = null, episode = null }) {
   const state = useStore();
   const me = state?.user?.id;
@@ -141,17 +151,19 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = nul
   // A brand-new episode has no reviews yet: say so, so the page doesn't just stop under the buttons.
   if (!logs.length)
     return (
-      <section>
+      <section id="reviews">
         <h2 className="label">What listeners think</h2>
         <p className="muted small">No reviews yet. Log it to be the first.</p>
+        <AllTalk episode={episode} />
       </section>
     );
   const stars = starStats(logs);
   // Your own review first (YY, 2026-12-02), then the rest most liked first, like Reddit.
   if (me) logs = [...logs.filter((l) => l.user_id === me), ...logs.filter((l) => l.user_id !== me)];
   return (
-    <section>
+    <section id="reviews">
       <h2 className="label">What listeners think</h2>
+      <AllTalk episode={episode} />
       {logs.length > 2 && <p className="muted small" style={{ marginTop: -4 }}>Most useful reviews first.</p>}
       <p className="mono small row gap-xs center" style={{ marginBottom: 6 }}>
         {stars.count > 0 ? (

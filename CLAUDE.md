@@ -401,6 +401,15 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   and on 401/403/404/410 sets `episodes.unavailable_at` (server only; cleared when it plays again); the player says
   "This episode isn't free to play anymore…", and show and episode pages show "No longer free" (`unavailableRefs`).
   Migration `20261202220000_episode_unavailable.sql`.
+- **Talk tab on show pages (YY, 2026-12-03, first for The Official Gilded Age Podcast)**: show pages have two tabs,
+  Episodes and Talk (`?tab=talk`; the pink number is the show's reviews + replies). Talk gathers every written review
+  of the show's episodes in one feed (`components/ShowTalk.js`): Top / Latest, each review labeled "on <episode>" (opens
+  that episode) with its newest reply, and "N replies →" opens the review with its replies on the episode page
+  (`?from=<handle>`), where the conversation lives. Signed in, reviews of episodes you haven't logged are blurred until
+  you tap (or "Show all"), in case of spoilers. The Episodes list shows only a count, "5 comments", never the words (YY:
+  spoilers), linking to the episode's reviews (`#reviews`); episode pages link back with "All the talk about <show> →".
+  Read on the server by `showTalk` (`lib/supabase/public.js`), shaped by `lib/show-talk.js`; no migration. Test
+  `node scripts/check-show-talk.mjs`.
 - **Show page episodes (Erin, 2026-11-27, like Apple)**: one pill that flips between "Newest ↓" and "Oldest ↑" (`?sort=oldest`: the server fetches
   the whole list, up to Podcast Index's 1,000, and flips it; "Load more" keeps it; the links replace the page so Back
   doesn't step through toggles, `noteReplace` in `components/BackButton.js`) and "Hide logged" (signed in, when you've
