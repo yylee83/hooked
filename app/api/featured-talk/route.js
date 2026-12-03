@@ -1,11 +1,15 @@
 // The episode pinned first in Home's "Trending on Hooked" row (YY, 2026-12-03): the newest episode of The Official
 // Gilded Age Podcast (FEATURED_TALK_APPLE in lib/show-talk.js), shown with the Fan Talk pill. Its own feed is read
-// too, so a brand-new episode shows up before Podcast Index lists it. Kept 10 minutes. GET → { episode } or { episode: null }.
+// too, so a brand-new episode shows up before Podcast Index lists it. Kept 10 minutes. Only for the first 24 hours after
+// the episode comes out (YY, 2026-12-03), by its release time in the feed; after that nothing is pinned until the next
+// one. GET → { episode } or { episode: null }.
 import { getShowByItunesId, safe } from "@/lib/podcastindex";
 import { feedNewest, newestOfShow, showRowsFor } from "@/lib/catalog";
 import { FEATURED_TALK_APPLE } from "@/lib/show-talk";
 
 const KEEP = 10 * 60 * 1000;
+const PIN_FOR = 24 * 60 * 60; // seconds after release
+const fresh = (c) => !!c?.date && Date.now() / 1000 - c.date < PIN_FOR;
 let kept = { at: 0, episode: null };
 
 async function find() {
@@ -24,5 +28,5 @@ export async function GET() {
     // A failed look keeps the last answer and tries again in a minute.
     kept = episode ? { at: Date.now(), episode } : { at: Date.now() - KEEP + 60000, episode: kept.episode };
   }
-  return Response.json({ episode: kept.episode }, { headers: { "Cache-Control": "public, s-maxage=600, stale-while-revalidate=600" } });
+  return Response.json({ episode: fresh(kept.episode) ? kept.episode : null }, { headers: { "Cache-Control": "public, s-maxage=600, stale-while-revalidate=600" } });
 }

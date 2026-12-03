@@ -2,7 +2,7 @@
 // Home's top row, "Trending episodes" (Erin, 2026-11-21): the episodes with the most going on lately (logs, replies,
 // sends, thumbs and "+", Up next adds), from the trending_episodes database function. A swipe row of small cards like
 // New episodes, each with play and + Up next. Only totals come back, never who did what. Hidden until there are 2.
-// The first card is always the newest episode of The Official Gilded Age Podcast with a small Fan Talk pill on its cover (YY,
+// For 24 hours after it comes out, the first card is the newest episode of The Official Gilded Age Podcast with a small Fan Talk pill on its cover (YY,
 // 2026-12-03; /api/featured-talk), unless you said you're not interested in it.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
