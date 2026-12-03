@@ -59,7 +59,7 @@ function AutologToggle({ state }) {
     <SettingSwitch
       id="setting-autolog"
       label="Log episodes automatically when I finish them"
-      note="With 4 minutes left (or the last 15% of a short episode) of one you've mostly listened to, Hooked logs it for you, then asks how it was. It shows on your profile and in friends' feeds like any log."
+      note="With 3 minutes left (or the last 10% of a short episode) of one you've mostly listened to, Hooked logs it for you, then asks how it was. It shows on your profile and in friends' feeds like any log."
       on={on}
       onFlip={flip}
       busy={busy}
