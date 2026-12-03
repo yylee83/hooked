@@ -5,6 +5,7 @@
 // episode pages say "No longer free". Playing fine: the mark is cleared. Other answers (timeouts, 5xx) change nothing.
 import { NextResponse } from "next/server";
 import { publicDb } from "@/lib/supabase/public";
+import { episodeRefFor } from "@/lib/catalog";
 import { adminDb } from "@/lib/supabase/admin";
 import { getEpisode } from "@/lib/podcastindex";
 import { safeFetch } from "@/lib/safe-fetch";
@@ -22,7 +23,8 @@ async function audioOf(ref, id) {
   }
   if (id) {
     const ep = await getEpisode(id).catch(() => null);
-    if (ep?.enclosureUrl) return { url: ep.enclosureUrl, ref };
+    // Known only by Podcast Index's number: get (or make) our entry, so the mark can be saved on it.
+    if (ep?.enclosureUrl) return { url: ep.enclosureUrl, ref: ref || (await episodeRefFor(id).catch(() => null)) };
   }
   return null;
 }

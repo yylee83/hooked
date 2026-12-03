@@ -104,7 +104,8 @@ export function PlayerProvider({ children }) {
   const pending = useRef(null);
   const lastSaved = useRef(0);
   const heardAt = useRef(0); // where the player was at the last tick, to count seconds heard (lib/heard.js)
-  // The audio wouldn't load (Erin, 2026-12-02: Hysterical's episodes had moved to Audible): { key, msg } for that episode.
+  // The audio wouldn't load (Erin, 2026-12-02: Hysterical's episodes had moved to Audible): { ep: { ref, id }, msg }.
+  // Matched with sameEpisode, since an episode new to Hooked gets our id a moment after it starts (addRef).
   const [failed, setFailed] = useState(null);
   const path = usePathname() || "";
   const pathRef = useRef(path);
@@ -152,12 +153,12 @@ export function PlayerProvider({ children }) {
     if (!el || !s || !at || at.includes("/downloads/audio/")) return; // swapping episodes, or a saved copy
     if (checkedSrc.current === at) return; // asked about this audio already
     checkedSrc.current = at;
-    const key = s.ep.ref || s.ep.id;
-    setFailed({ key, msg: "Couldn't play this episode. Checking why…" });
-    fetch("/api/episode/check-audio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: s.ep.ref, id: s.ep.id }) })
+    const ep = { ref: s.ep.ref, id: s.ep.id };
+    setFailed({ ep, msg: "Couldn't play this episode. Checking why…" });
+    fetch("/api/episode/check-audio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ep) })
       .then((r) => r.json())
-      .then((d) => setFailed({ key, msg: d?.unavailable ? UNAVAILABLE : TRY_AGAIN }))
-      .catch(() => setFailed({ key, msg: TRY_AGAIN }));
+      .then((d) => setFailed({ ep, msg: d?.unavailable ? UNAVAILABLE : TRY_AGAIN }))
+      .catch(() => setFailed({ ep, msg: TRY_AGAIN }));
   }, []);
   // play() refused because the audio can't be used (Safari's way of saying it didn't load).
   const playRefused = useCallback((e) => {
@@ -808,7 +809,7 @@ export function PlayerProvider({ children }) {
                 <Link href={episodeHref(s.ep.ref, s.ep.id)} className="mini__title">
                   {s.ep.title}
                 </Link>
-                {failed && failed.key === (s.ep.ref || s.ep.id) ? (
+                {failed && sameEpisode(failed.ep, s.ep) ? (
                   <p className="mini__show mini__show--error" role="status">{failed.msg}</p>
                 ) : (
                   <p className="mini__show">{s.ep.feedTitle}</p>
