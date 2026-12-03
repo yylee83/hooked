@@ -281,7 +281,6 @@ export default async function SearchPage({ searchParams }) {
           defaultValue={query}
           placeholder="People, shows, topics"
           aria-label="Search podcasts"
-          autoFocus={!query}
         />
         <button className="btn btn--cobalt btn--shadow-sm" type="submit">
           Search
