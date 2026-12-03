@@ -867,6 +867,9 @@ body:has(.player-tab) .briefbar { bottom: calc(150px + env(safe-area-inset-botto
 .trending-eps__activity { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.02em; color: var(--cobalt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trending-eps__acts { display: flex; gap: 5px; margin-top: auto; }
 .trending-eps__acts .icon-act { width: 30px; height: 30px; border-width: 2px; }
+.trending-eps__cover { position: relative; }
+.trending-eps__cover .talk-badge { position: absolute; left: 6px; bottom: 6px; margin: 0; padding: 1px 7px; font-size: 11px; gap: 3px; border-width: 2px; }
+.trending-eps__cover .talk-badge svg { width: 10px; height: 10px; }
 /* Round icon-only buttons on small cards (PlayButton / QueueButton with `icon`). */
 .icon-act { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--white); color: var(--ink); }
 .icon-act--play { background: var(--cobalt); color: var(--white); }

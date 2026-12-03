@@ -2,7 +2,7 @@
 // Home's top row, "Trending episodes" (Erin, 2026-11-21): the episodes with the most going on lately (logs, replies,
 // sends, thumbs and "+", Up next adds), from the trending_episodes database function. A swipe row of small cards like
 // New episodes, each with play and + Up next. Only totals come back, never who did what. Hidden until there are 2.
-// The first card is always the newest episode of The Official Gilded Age Podcast with the Fan Talk pill (YY,
+// The first card is always the newest episode of The Official Gilded Age Podcast with a small Fan Talk pill on its cover (YY,
 // 2026-12-03; /api/featured-talk), unless you said you're not interested in it.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -142,12 +142,19 @@ export default function TrendingEpisodes() {
                 );
               return (
                 <article key={r.episode_ref || r.audio_url} className={`trending-eps__card ${r.featured ? "trending-eps__card--talk" : ""}`}>
-                  <Art src={art} title={ep.feedTitle} size="100%" radius={12} className="art--fluid" episodeRef={ep.ref} />
+                  {r.featured ? (
+                    <div className="trending-eps__cover">
+                      <Art src={art} title={ep.feedTitle} size="100%" radius={12} className="art--fluid" episodeRef={ep.ref} />
+                      <TalkBadge small />
+                    </div>
+                  ) : (
+                    <Art src={art} title={ep.feedTitle} size="100%" radius={12} className="art--fluid" episodeRef={ep.ref} />
+                  )}
                   <Link href={episodeHref(ep.ref, r.episode_id)} className="trending-eps__title">
                     {ep.title}
                   </Link>
                   <p className="trending-eps__show">{ep.feedTitle}</p>
-                  {r.featured ? <TalkBadge small /> : <p className="trending-eps__activity mono">{activity(r)}</p>}
+                  <p className="trending-eps__activity mono">{r.featured ? "Newest episode" : activity(r)}</p>
                   <div className="trending-eps__acts">
                     <PlayButton episode={ep} icon />
                     <QueueButton episode={ep} icon />

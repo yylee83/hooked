@@ -414,7 +414,7 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   Read on the server by `showTalk` (`lib/supabase/public.js`), shaped by `lib/show-talk.js`; no migration. Test
   `node scripts/check-show-talk.mjs`.
   Home's "Trending on Hooked" row always starts with the newest episode of The Official Gilded Age Podcast, with a small
-  Fan Talk pill in place of the activity line (YY, 2026-12-03; `/api/featured-talk`, `FEATURED_TALK_APPLE` in
+  Fan Talk pill on the corner of its cover and "Newest episode" as its activity line (YY, 2026-12-03; `/api/featured-talk`, `FEATURED_TALK_APPLE` in
   `lib/show-talk.js`, kept 10 minutes; left out if you're not interested in it or the show).
 - **Share a show (YY, 2026-12-03)**: every show page has a Share button next to "Hooked on this?" (`ShowShareButton`
   in `components/Share.js`): the phone's share menu, else Copy link / Messages / Email / WhatsApp. The preview picture
