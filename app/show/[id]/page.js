@@ -15,7 +15,7 @@ import ShowRatings from "@/components/ShowRatings";
 import ShowDescription from "@/components/ShowDescription";
 import { showStats, showTalk } from "@/lib/supabase/public";
 import ShowTalk from "@/components/ShowTalk";
-import { commentsLabel, talkCounts } from "@/lib/show-talk";
+import { commentsLabel, talkCounts, talkOn } from "@/lib/show-talk";
 import JsonLd from "@/components/JsonLd";
 import { showData } from "@/lib/structured-data";
 import { webLink } from "@/lib/safe-path";
@@ -64,13 +64,15 @@ export default async function ShowPage({ params, searchParams }) {
   const max = Math.min(MOST, Math.max(PAGE, parseInt(query.max) || PAGE));
   const oldest = query.sort === "oldest";
   // Episodes | Talk (YY, 2026-12-03): Talk gathers every review of the show's episodes in one feed (?tab=talk).
-  const onTalk = query.tab === "talk";
+  // Only on the shows being tried (talkOn: The Gilded Age and The Pitt podcasts, YY 2026-12-03).
+  const hasTalk = talkOn(s);
+  const onTalk = hasTalk && query.tab === "talk";
   const want = oldest ? MOST : max + 1;
   const fromPi = s.id && s.source !== "feed" && s.source !== "spotify";
   const [eps, community, talk] = await Promise.all([
     fromPi && !onTalk ? safe(getEpisodes(s.id, want, true)) : { data: [] },
     showStats({ ref: s.ref, feedId: s.id }),
-    showTalk(s.ref),
+    hasTalk ? showTalk(s.ref) : null,
   ]);
   // How many comments (reviews + replies) each episode has: shown as a count only, never the words (they could give
   // the episode away, YY 2026-12-03). Read them on the episode page or in Talk.
@@ -128,21 +130,24 @@ export default async function ShowPage({ params, searchParams }) {
         </a>
       )}
 
-      <nav className="show-tabs" aria-label="Show sections">
-        <SortLink href={tabHref("episodes")} label="Episodes" current={!onTalk} className={`show-tabs__tab ${onTalk ? "" : "is-on"}`}>
-          Episodes
-        </SortLink>
-        <SortLink href={tabHref("talk")} label={`Talk, ${commentsLabel(counts.total)}`} current={onTalk} className={`show-tabs__tab ${onTalk ? "is-on" : ""}`}>
-          Talk{counts.total > 0 && <span className="show-tabs__count">{counts.total}</span>}
-        </SortLink>
-      </nav>
+      {hasTalk && (
+        <nav className="show-tabs" aria-label="Show sections">
+          <SortLink href={tabHref("episodes")} label="Episodes" current={!onTalk} className={`show-tabs__tab ${onTalk ? "" : "is-on"}`}>
+            Episodes
+          </SortLink>
+          <SortLink href={tabHref("talk")} label={`Talk, ${commentsLabel(counts.total)}`} current={onTalk} className={`show-tabs__tab ${onTalk ? "is-on" : ""}`}>
+            Talk{counts.total > 0 && <span className="show-tabs__count">{counts.total}</span>}
+          </SortLink>
+        </nav>
+      )}
 
       {onTalk ? (
         <ShowTalk talk={talk} showTitle={s.title} />
       ) : (
         <>
           {/* The Episodes tab names the list, so no "Episodes" heading under it. */}
-          <div className="show-eps__head show-eps__head--tabbed">
+          <div className={hasTalk ? "show-eps__head show-eps__head--tabbed" : "show-eps__head"}>
+            {!hasTalk && <h2 className="section-title">Episodes</h2>}
             {episodes.length > 1 && (
               <SortLink href={sortHref(oldest ? "newest" : "oldest")} label={oldest ? "Sorted oldest first. Show newest first" : "Sorted newest first. Show oldest first"}>
                 {oldest ? "Oldest ↑" : "Newest ↓"}

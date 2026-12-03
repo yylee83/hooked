@@ -85,7 +85,8 @@ export function FreshLogs() {
 // them there). The browser then reads them again, so your own review and fresh ones show up.
 // `focus`: the handle whose review a shared link points at (`?from=`). The page opens on it, highlighted, with its
 // replies open, like a shared Reddit comment. `episode` (title and ids) lets each review be shared.
-// From an episode's reviews to the show's Talk tab, where every episode's reviews are gathered (YY, 2026-12-03).
+// From an episode's reviews to the show's Talk tab, where every episode's reviews are gathered (YY, 2026-12-03; only
+// on the shows with Talk, `talkOn` in lib/show-talk.js).
 function AllTalk({ episode }) {
   if (!episode?.showRef) return null;
   return (
@@ -95,7 +96,7 @@ function AllTalk({ episode }) {
   );
 }
 
-export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = null, episode = null }) {
+export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = null, episode = null, showTalk = false }) {
   const state = useStore();
   const me = state?.user?.id;
   let [logs, setLogs] = useState(initial);
@@ -154,7 +155,7 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = nul
       <section id="reviews">
         <h2 className="label">What listeners think</h2>
         <p className="muted small">No reviews yet. Log it to be the first.</p>
-        <AllTalk episode={episode} />
+        {showTalk && <AllTalk episode={episode} />}
       </section>
     );
   const stars = starStats(logs);
@@ -163,7 +164,7 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = nul
   return (
     <section id="reviews">
       <h2 className="label">What listeners think</h2>
-      <AllTalk episode={episode} />
+      {showTalk && <AllTalk episode={episode} />}
       {logs.length > 2 && <p className="muted small" style={{ marginTop: -4 }}>Most useful reviews first.</p>}
       <p className="mono small row gap-xs center" style={{ marginBottom: 6 }}>
         {stars.count > 0 ? (

@@ -60,3 +60,13 @@ assert.equal(talkFeed({ logs: [{ ...log("z", "ep555555", "x", 1), who: null }, {
 assert.equal(commentsLabel(1), "1 comment");
 assert.equal(commentsLabel(12), "12 comments");
 console.log("show talk: all checks passed");
+
+// Only the two test shows get Talk (YY, 2026-12-03).
+const { talkOn } = await import("../lib/show-talk.js");
+assert.equal(talkOn({ itunesId: 1605253822, title: "The Official Gilded Age Podcast" }), true);
+assert.equal(talkOn({ itunesId: 1864935801, title: "The Pitt Podcast" }), true);
+assert.equal(talkOn({ title: "The Pitt Podcast" }), true); // Spotify-only: by name
+assert.equal(talkOn({ itunesId: 999, title: "The Pitt Podcast" }), false); // another show with the same name
+assert.equal(talkOn({ itunesId: 123, title: "Conan O'Brien Needs A Friend" }), false);
+assert.equal(talkOn(null), false);
+console.log("show talk: only the test shows");

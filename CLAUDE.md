@@ -401,7 +401,9 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   and on 401/403/404/410 sets `episodes.unavailable_at` (server only; cleared when it plays again); the player says
   "This episode isn't free to play anymore…", and show and episode pages show "No longer free" (`unavailableRefs`).
   Migration `20261202220000_episode_unavailable.sql`.
-- **Talk tab on show pages (YY, 2026-12-03, first for The Official Gilded Age Podcast)**: show pages have two tabs,
+- **Talk tab on show pages (YY, 2026-12-03), a test on two shows only**: The Official Gilded Age Podcast and The Pitt
+  Podcast (`talkOn` in `lib/show-talk.js`, by Apple id, or exact name when the Apple id is unknown; YY: "don't want to
+  overwhelm"). Every other show page is unchanged. Those two show pages have two tabs,
   Episodes and Talk (`?tab=talk`; the pink number is the show's reviews + replies). Talk gathers every written review
   of the show's episodes in one feed (`components/ShowTalk.js`): Top / Latest, each review labeled "on <episode>" (opens
   that episode) with its newest reply, and "N replies →" opens the review with its replies on the episode page
