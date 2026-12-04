@@ -500,10 +500,12 @@ export default function MyLog() {
 
       {tab === "diary" && <FinishedNotLogged />}
 
-      {tab === "upnext" && <KeepListening />}
-
       {tab === "upnext" ? (
-        <UpNextView state={state} />
+        <>
+          {/* Your queue first, then "Keep listening" (episodes you started) under it (YY, 2026-12-04). */}
+          <UpNextView state={state} />
+          <KeepListening />
+        </>
       ) : tab === "downloads" ? (
         <DownloadsList />
       ) : tab === "shows" ? (
