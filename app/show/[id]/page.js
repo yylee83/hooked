@@ -182,7 +182,8 @@ export default async function ShowPage({ params, searchParams }) {
           </div>
           <HideLoggedControl episodes={episodes.map(({ card }) => ({ ref: card.ref, id: card.id }))} />
           {(searching || episodes.length > 1) && (
-            <Form action={`/show/${id}`} className="show-search" role="search">
+            <Form action={`/show/${id}`} scroll={false} className="show-search" role="search">
+              {/* scroll={false}: results replace the list where you are, like a filter, instead of jumping to the top (Erin). */}
               <svg className="show-search__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
                 <circle cx="10.5" cy="10.5" r="6.5" />
                 <path d="M20 20l-4.8-4.8" />
@@ -194,7 +195,7 @@ export default async function ShowPage({ params, searchParams }) {
           {searching && (
             <p className="show-search__count" role="status">
               {matchCount(page.total, q)} ·{" "}
-              <Link href={clearHref} className="show-search__clear">
+              <Link href={clearHref} scroll={false} className="show-search__clear">
                 Clear
               </Link>
             </p>
