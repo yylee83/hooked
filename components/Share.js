@@ -94,7 +94,7 @@ export function ShareSheet({ episode, onClose }) {
   // "Copy link" copies just the address. Share…, Messages, Email and the rest send the message with it.
   async function copy() {
     try {
-      await navigator.clipboard.writeText(copyAll ? full : url);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       noteShare("copy");
       setTimeout(() => setCopied(false), 2000);
@@ -156,7 +156,7 @@ export function ShareSheet({ episode, onClose }) {
               </button>
             )}
             <button className="share-opt" onClick={copy}>
-              {copied ? "Copied ✓" : copyAll ? "Copy invite" : "Copy link"}
+              {copied ? "Copied ✓" : "Copy link"}
             </button>
             <a className="share-opt" href={`sms:?&body=${enc(full)}`} onClick={() => noteShare("messages")}>
               Messages
