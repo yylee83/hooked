@@ -444,6 +444,12 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   the whole list, up to Podcast Index's 1,000, and flips it; "Load more" keeps it; the links replace the page so Back
   doesn't step through toggles, `noteReplace` in `components/BackButton.js`) and "Hide logged" (signed in, when you've
   logged one of the listed episodes; remembered on the device as `hooked:hide-logged`; `components/ShowEpisodes.js`).
+- **Search this show (Erin, 2026-12-04)**: a "Search this show" box above every show's episodes (find all the Buffy
+  episodes of House of R). `?q=` makes the server fetch the whole list (like Oldest first: Podcast Index's newest 1,000,
+  plus brand-new feed episodes) and keep the matches with Search's rules: words in the title first, then "Also
+  mentioned" for ones only in the description, newest first, 100 at a time ("Show more matches"); Clear drops `?q=`.
+  Past 1,000 episodes it says "Searched the 1,000 most recent episodes." `lib/show-search.js`, test
+  `node scripts/check-show-search.mjs`. No migration.
 - **Back buttons** (Erin, 2026-11-24): every "← Back" (show, episode, list, list editor, hooked shows) and the log
   sheet's Cancel go back to the screen you were on (`components/BackButton.js`: `BackButton`, `useGoBack`). With no
   earlier Hooked screen in the tab (a shared link, a new tab), they go to a fixed page instead, in place of the current screen (not added after it, or an episode and its show send you back and forth) (a show's goes to Search, an
