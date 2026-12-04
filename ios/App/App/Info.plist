@@ -55,6 +55,12 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<!-- Hooked: the app's own player (HookedAudioPlugin.swift) can play the few podcasts whose audio is still http. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsForMedia</key>
+		<true/>
+	</dict>
 	<!-- Hooked: keep playing with the screen locked or while using other apps. -->
 	<key>UIBackgroundModes</key>
 	<array>
