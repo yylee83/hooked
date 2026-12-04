@@ -222,7 +222,6 @@ li + li > .results__row { border-top: 0; }
 .me__title { color: var(--cobalt); font-size: 34px; } /* same as Search and Lists (.h-lg), YY 2026-12-03 */
 .me__stats { font-size: 15px; margin-top: 4px; }
 .hooked-on { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
-.profile-shows__more { display: block; margin: 0 auto 4px; }
 .card.np { width: auto; margin-top: 30px; }
 .log__row { display: grid; grid-template-columns: 26px auto 1fr auto; gap: 12px; align-items: start; padding: 16px 0; border-top: var(--line); }
 .log__day { font-size: 20px; line-height: 56px; text-align: center; }

@@ -1,10 +1,9 @@
 "use client";
-// A profile's "Hooked on": the newest 4 show tiles, then "See all N shows" opens the rest in place (Erin, 2026-12-04).
+// A profile's "Hooked on": the newest 4 show tiles, then "+N more" opens the rest in place (Erin, 2026-12-04).
 import { useState } from "react";
 import Link from "next/link";
 import Art from "@/components/Art";
 import { showHref } from "@/lib/addresses";
-import { plural } from "@/lib/format";
 
 const FIRST = 4;
 
@@ -20,12 +19,21 @@ export default function ProfileShows({ shows }) {
           </Link>
         ))}
       </div>
-      {!open && <p className="muted">{shown.map((s) => s.title).join(" · ")}</p>}
-      {shows.length > FIRST && (
-        <button className="btn profile-shows__more" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {open ? "Show fewer" : `See all ${plural(shows.length, "show")}`}
-        </button>
-      )}
+      {/* The same small "+N more" link as My log's Hooked on (Erin, 2026-12-04), but it opens the tiles in place. */}
+      <p className="muted">
+        {shown.map((s) => s.title).join(" · ")}
+        {shows.length > FIRST && (
+          <button
+            type="button"
+            className="link-btn small"
+            style={{ marginLeft: 8 }}
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+          >
+            {open ? "Show fewer" : `+${shows.length - FIRST} more`}
+          </button>
+        )}
+      </p>
     </>
   );
 }
