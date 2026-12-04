@@ -1,8 +1,7 @@
-import Link from "next/link";
 import Wordmark from "@/components/Wordmark";
 import KeysNotice from "@/components/KeysNotice";
 import AccountMenu from "@/components/AccountMenu";
-import { FriendsFeed } from "@/components/Friends";
+import { FindFriendsLink, FriendsFeed } from "@/components/Friends";
 import UpNextHome from "@/components/UpNextHome";
 import NewEpisodes from "@/components/NewEpisodes";
 import ListeningOnHooked from "@/components/ListeningOnHooked";
@@ -24,13 +23,7 @@ export default function FriendsPage() {
       <header className="topbar">
         <Wordmark size={34} />
         <div className="row gap center">
-          <Link href="/people" className="find-friends" aria-label="Find friends">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-              <circle cx="9" cy="8" r="4" />
-              <path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5" />
-              <path d="M19 8v6M16 11h6" />
-            </svg>
-          </Link>
+          <FindFriendsLink />
           <NotificationBell />
           <AccountMenu holdSpace />
         </div>

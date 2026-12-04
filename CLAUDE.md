@@ -210,8 +210,8 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   small menu (`components/AccountMenu.js`): your name and @handle (opens your profile), **Invite friends** (pink; the same
   invite link as Find people's card, in the `LinkSheet` share sheet), Find people, Your Wrapped, Settings (`/me?settings=1`
   opens My log's gear panel; on My log itself an `OPEN_SETTINGS` event does), Send feedback (an email to hello@), Sign out,
-  then Privacy · Terms. Signed out, the same spot is the Sign in button. Home keeps its Find friends icon for now (Erin may
-  remove it after talking with YY). Tapping your initials used to open My log (it's in the bottom bar).
+  then Privacy · Terms. Signed out, the same spot is the Sign in button. Home's Find friends icon shows only when signed in
+  (`FindFriendsLink` in `components/Friends.js`; Erin, 2026-12-04: removed for signed-out visitors). Tapping your initials used to open My log (it's in the bottom bar).
 - **API routes** (`app/api/`): `resolve` (paste a link), `episode`, `for-you`, `top-episodes`,
   `genres`, `new-episodes`, `listening-now`, `briefs/draft`, `briefs/add`, `og/episode` (share images), `cron/digest`, `unsubscribe`.
 - **Client state**: `lib/store.js` (useSyncExternalStore). Saves to Supabase. **Logging, Up next and hooking a show

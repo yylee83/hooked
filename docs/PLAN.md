@@ -44,8 +44,8 @@ migration a number after `20261202220000`, fix the conflicts with main, rerun `n
 `node scripts/check-influence.mjs`.
 
 **5. Docs, mockups and things waiting on Erin and YY:** unchanged from the 2026-12-03 notes below (App Store checklist,
-the out-of-date account deletion plan, Home's Find friends icon, discoverability, daily backups for live, who updates
-test and live). For the App Store checklist, `/support` (#251) now exists.
+the out-of-date account deletion plan, discoverability, daily backups for live, who updates test and live). For the
+App Store checklist, `/support` (#251) now exists. Home's Find friends icon: now signed in only (Erin, 2026-12-04).
 
 ## Earlier: where we left off (2026-12-03)
 
