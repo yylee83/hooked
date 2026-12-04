@@ -90,6 +90,7 @@ export default function InviteCard() {
           url={url}
           text={text}
           subject="Join me on Hooked on Pods"
+          copyAll
           note="Anyone with this link can make an account. Make a new link anytime and this one stops working."
           onClose={() => setOpen(false)}
         />
