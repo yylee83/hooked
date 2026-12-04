@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import Link from "next/link";
+import Form from "next/form";
 import { notFound, redirect } from "next/navigation";
 import Art from "@/components/Art";
 import KeysNotice from "@/components/KeysNotice";
@@ -9,6 +11,7 @@ import { HookShowButton, LogButton, QueueButton } from "@/components/Social";
 import { artOf, episodeCard, getEpisodes, plainText, safe } from "@/lib/podcastindex";
 import { REF, earlyShowEpisodes, loadShow, ownShowEpisodes, showFeedGone, showRefFor, unavailableRefs, withRefs } from "@/lib/catalog";
 import { withEarly } from "@/lib/show-early";
+import { searchShow, showQuery } from "@/lib/show-search";
 import { episodeHref, withQuery } from "@/lib/addresses";
 import { minutes, plural, shortDate } from "@/lib/format";
 import ShowRatings from "@/components/ShowRatings";
@@ -24,6 +27,7 @@ import { webLink } from "@/lib/safe-path";
 
 const PAGE = 30; // episodes per "Load more"
 const MOST = 1000; // Podcast Index returns at most 1,000 episodes per show
+const MATCHES = 100; // search results per "Show more"
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -63,13 +67,18 @@ export default async function ShowPage({ params, searchParams }) {
   // asking for one extra tells us whether there are more to show.
   // ?sort=oldest (Erin, 2026-11-27, like Apple): the lists only come newest first, so fetch the whole list (up to the
   // 1,000 Podcast Index gives) and flip it.
-  const max = Math.min(MOST, Math.max(PAGE, parseInt(query.max) || PAGE));
-  const oldest = query.sort === "oldest";
   // Episodes | Talk (YY, 2026-12-03): Talk gathers every review of the show's episodes in one feed (?tab=talk).
   // Only on the shows being tried (talkOn: The Gilded Age and The Pitt podcasts, YY 2026-12-03).
   const hasTalk = talkOn(s);
   const onTalk = hasTalk && query.tab === "talk";
-  const want = oldest ? MOST : max + 1;
+  // Search this show (?q=, Erin 2026-12-04): like "Oldest first", fetch the whole list, then keep the matches
+  // (lib/show-search.js): the words in the title first, then "Also mentioned" in the description. Newest first.
+  const q = showQuery(query.q);
+  const searching = !!q && !onTalk;
+  const step = searching ? MATCHES : PAGE;
+  const max = Math.min(MOST, Math.max(step, parseInt(query.max) || step));
+  const oldest = query.sort === "oldest" && !searching;
+  const want = oldest || searching ? MOST : max + 1;
   const fromPi = s.id && s.source !== "feed" && s.source !== "spotify";
   const [eps, community, talk] = await Promise.all([
     fromPi && !onTalk ? safe(getEpisodes(s.id, want, true)) : { data: [] },
@@ -84,11 +93,15 @@ export default async function ShowPage({ params, searchParams }) {
   // a new Flightless Bird episode hours before Podcast Index did). Podcast Index's list comes newest first.
   const early = raws.length && !onTalk ? await earlyShowEpisodes(s, raws.slice(0, 4).map((e) => episodeCard(e, s))) : [];
   if (!raws.length && s.ref && !onTalk) raws = await ownShowEpisodes(s.ref, want);
-  const capped = oldest && raws.length >= MOST; // more than 1,000: "oldest" is the oldest of the latest 1,000
+  // More than 1,000: "oldest" is the oldest of the latest 1,000, and a search only covers the latest 1,000.
+  const capped = (oldest || searching) && raws.length >= MOST;
   if (oldest) raws = [...raws].reverse();
-  const page = withEarly(raws.map((raw) => ({ raw, card: null })), early.map((card) => ({ raw: {}, card })), { max, oldest, most: MOST });
+  const rows = raws.map((raw) => ({ raw, card: null }));
+  const earlyRows = early.map((card) => ({ raw: {}, card }));
+  const page = searching ? searchPage(q, withEarly(rows, earlyRows, { max: Infinity }).list, max) : withEarly(rows, earlyRows, { max, oldest, most: MOST });
   const more = page.more;
   const sortHref = (to) => withQuery(`/show/${id}`, { ...query, note: undefined, max: undefined, sort: to === "oldest" ? "oldest" : undefined });
+  const clearHref = withQuery(`/show/${id}`, { ...query, note: undefined, q: undefined, max: undefined });
   const tabHref = (to) => withQuery(`/show/${id}`, { ...query, note: undefined, tab: to === "talk" ? "talk" : undefined });
   const listed = page.list.filter((e) => !e.card);
   const cards = await withRefs(listed.map((e) => episodeCard(e.raw, s)));
@@ -157,7 +170,7 @@ export default async function ShowPage({ params, searchParams }) {
           {/* The Episodes tab names the list, so no "Episodes" heading under it. */}
           <div className={hasTalk ? "show-eps__head show-eps__head--tabbed" : "show-eps__head"}>
             {!hasTalk && <h2 className="section-title">Episodes</h2>}
-            {episodes.length > 1 && (
+            {episodes.length > 1 && !searching && (
               <SortLink
                 href={sortHref(oldest ? "newest" : "oldest")}
                 label={oldest ? "Sorted oldest first. Show newest first" : "Sorted newest first. Show oldest first"}
@@ -168,43 +181,79 @@ export default async function ShowPage({ params, searchParams }) {
             )}
           </div>
           <HideLoggedControl episodes={episodes.map(({ card }) => ({ ref: card.ref, id: card.id }))} />
-          {capped && <p className="muted small show-eps__note">Starts at the oldest of the 1,000 most recent episodes.</p>}
+          {(searching || episodes.length > 1) && (
+            <Form action={`/show/${id}`} scroll={false} className="show-search" role="search">
+              {/* scroll={false}: results replace the list where you are, like a filter, instead of jumping to the top (Erin). */}
+              <svg className="show-search__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="M20 20l-4.8-4.8" />
+              </svg>
+              {/* key: Clear and Back change the address without reloading, so the box follows it. */}
+              <input key={q} type="search" name="q" defaultValue={q} placeholder="Search this show" aria-label="Search this show" enterKeyHint="search" maxLength={100} className="show-search__input" />
+            </Form>
+          )}
+          {searching && (
+            <p className="show-search__count" role="status">
+              {matchCount(page.total, q)} ·{" "}
+              <Link href={clearHref} scroll={false} className="show-search__clear">
+                Clear
+              </Link>
+            </p>
+          )}
+          {capped && (
+            <p className="muted small show-eps__note">{searching ? "Searched the 1,000 most recent episodes." : "Starts at the oldest of the 1,000 most recent episodes."}</p>
+          )}
           {fromPi && <KeysNotice error={eps.error} />}
-          {episodes.length === 0 && !eps.error && <p className="muted">No episodes found for this show yet.</p>}
+          {episodes.length === 0 && !eps.error && !searching && <p className="muted">No episodes found for this show yet.</p>}
           <ul>
-            {episodes.map(({ raw, card, unavailable }) => (
-              <ShowEpisodeRow key={card.ref || card.id} episode={{ ref: card.ref, id: card.id }} className="eps__row">
-                <p className="eps__meta">
-                  {[shortDate(card.date), minutes(card.duration)].filter(Boolean).join(" · ")}
-                  {unavailable && <span className="eps__locked">No longer free</span>}
-                </p>
-                <Link href={episodeHref(card.ref, card.id)} className="eps__title" style={{ display: "block" }}>
-                  {card.title}
-                </Link>
-                {raw.description && <p className="eps__desc">{plainText(raw.description)}</p>}
-                {counts.byEpisode[card.ref]?.total > 0 && (
-                  <Link href={`${episodeHref(card.ref, card.id)}#reviews`} className="eps__talk">
-                    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
-                      <path d="M4 5h16v11H9l-5 4z" />
-                    </svg>
-                    {commentsLabel(counts.byEpisode[card.ref].total)}
+            {episodes.map(({ raw, card, unavailable, mentioned }, i) => (
+              <Fragment key={card.ref || card.id}>
+                {mentioned && !episodes[i - 1]?.mentioned && <li className="show-search__group">Also mentioned</li>}
+                <ShowEpisodeRow episode={{ ref: card.ref, id: card.id }} className="eps__row">
+                  <p className="eps__meta">
+                    {[shortDate(card.date), minutes(card.duration)].filter(Boolean).join(" · ")}
+                    {unavailable && <span className="eps__locked">No longer free</span>}
+                  </p>
+                  <Link href={episodeHref(card.ref, card.id)} className="eps__title" style={{ display: "block" }}>
+                    {card.title}
                   </Link>
-                )}
-                <div className="row gap">
-                  <PlayButton episode={unavailable ? { ...card, unavailable: true } : card} />
-                  <LogButton episode={card} />
-                  <QueueButton episode={card} />
-                </div>
-              </ShowEpisodeRow>
+                  {raw.description && <p className="eps__desc">{plainText(raw.description)}</p>}
+                  {counts.byEpisode[card.ref]?.total > 0 && (
+                    <Link href={`${episodeHref(card.ref, card.id)}#reviews`} className="eps__talk">
+                      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
+                        <path d="M4 5h16v11H9l-5 4z" />
+                      </svg>
+                      {commentsLabel(counts.byEpisode[card.ref].total)}
+                    </Link>
+                  )}
+                  <div className="row gap">
+                    <PlayButton episode={unavailable ? { ...card, unavailable: true } : card} />
+                    <LogButton episode={card} />
+                    <QueueButton episode={card} />
+                  </div>
+                </ShowEpisodeRow>
+              </Fragment>
             ))}
           </ul>
           {more && (
-            <Link href={withQuery(`/show/${id}`, { ...query, note: undefined, max: String(max + PAGE) })} className="btn btn--shadow-sm load-more" scroll={false}>
-              Load more episodes
+            <Link href={withQuery(`/show/${id}`, { ...query, note: undefined, max: String(max + step) })} className="btn btn--shadow-sm load-more" scroll={false}>
+              {searching ? "Show more matches" : "Load more episodes"}
             </Link>
           )}
         </>
       )}
     </>
   );
+}
+
+// One page of a search: title matches, then "Also mentioned" ({ mentioned: true }), `max` in all.
+function searchPage(q, all, max) {
+  const { titles, mentioned } = searchShow(q, all, { title: (e) => e.card?.title || e.raw.title, description: (e) => e.raw.description });
+  const list = [...titles, ...mentioned.map((e) => ({ ...e, mentioned: true }))];
+  return { list: list.slice(0, max), more: list.length > max, total: list.length };
+}
+
+function matchCount(n, q) {
+  if (!n) return `No episodes of this show mention “${q}”`;
+  return `${plural(n, "episode")} ${n === 1 ? "matches" : "match"} “${q}”`;
 }

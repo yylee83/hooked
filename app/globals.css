@@ -1427,3 +1427,12 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .show-byline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
 .show-byline > p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .show-byline .show-share { flex: none; min-height: 0; padding: 4px 12px; border-width: 2px; font-size: 14px; line-height: 1.2; box-shadow: none; }
+
+/* Search this show (Erin, 2026-12-04): a box above a show's episodes; ?q= lists title matches, then "Also mentioned". */
+.show-search { position: relative; margin: 0 0 14px; }
+.show-search__icon { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+.show-search__input { width: 100%; border: var(--line); border-radius: 999px; background: var(--white); padding: 10px 16px 10px 40px; font: inherit; font-size: 16px; color: var(--ink); }
+.show-search__input:focus { outline: none; border-color: var(--cobalt); }
+.show-search__count { margin: -4px 0 12px; font-weight: 700; font-size: 15px; }
+.show-search__clear { color: var(--cobalt); font-weight: 700; }
+.show-search__group { list-style: none; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 22px 0 8px; }
