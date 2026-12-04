@@ -19,8 +19,8 @@ import { REF, episodeRefFor, loadEpisode, unavailableRefs } from "@/lib/catalog"
 import { showHref, withQuery } from "@/lib/addresses";
 import Notes from "@/components/Notes";
 import FeaturedInBriefs from "@/components/FeaturedInBriefs";
-import { episodeReviews, getSharedLog } from "@/lib/supabase/public";
-import { talkOn } from "@/lib/show-talk";
+import { episodeReviews, getSharedLog, showTalk } from "@/lib/supabase/public";
+import { talkOn, talkSummary } from "@/lib/show-talk";
 import JsonLd from "@/components/JsonLd";
 import { episodeData } from "@/lib/structured-data";
 import { plainText } from "@/lib/podcastindex";
@@ -83,7 +83,14 @@ export default async function EpisodePage({ params, searchParams }) {
   const sent = sentByAuthor(query);
   // The reviews, read here so they're in the page itself (search engines and AI tools read them there).
   // "No longer free" (Erin, 2026-12-02): its audio was found missing or locked (/api/episode/check-audio).
-  const [reviews, locked] = await Promise.all([episodeReviews(card.ref), unavailableRefs([card.ref])]);
+  // Shows with Fan Talk (lib/show-talk.js) get a card under the reviews with the show's counts (YY, 2026-12-04).
+  const hasTalk = talkOn(show) && !!card.showRef;
+  const [reviews, locked, talkData] = await Promise.all([
+    episodeReviews(card.ref),
+    unavailableRefs([card.ref]),
+    hasTalk ? showTalk(card.showRef) : null,
+  ]);
+  const fanTalk = hasTalk ? talkSummary(talkData?.logs, talkData?.comments) : null;
   const unavailable = locked.has(card.ref);
   // Any other link to someone's review (someone else sharing it, their profile, a notification) opens the page on that
   // review in "What listeners think", highlighted (YY, 2026-12-02). If it isn't among the reviews shown there, it gets
@@ -166,7 +173,7 @@ export default async function EpisodePage({ params, searchParams }) {
 
       {shared?.profile && !isDeletedHandle(shared.profile.handle) && <JoinNudge from={shared.profile.handle} />}
 
-      <EpisodeLogs episodeId={card.id} episodeRef={card.ref} initial={reviews} focus={focus} episode={card} showTalk={talkOn(show)} />
+      <EpisodeLogs episodeId={card.id} episodeRef={card.ref} initial={reviews} focus={focus} episode={card} fanTalk={fanTalk} />
       <JsonLd data={episodeData({ card, description: e.description, path: `/episode/${card.ref || card.id}`, reviews: reviews || [] })} />
 
       {e.description && (

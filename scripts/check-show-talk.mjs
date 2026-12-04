@@ -1,7 +1,7 @@
 // Checks a show's Talk feed and the comment counts on its episode list (lib/show-talk.js, YY 2026-12-03).
 // Run: node scripts/check-show-talk.mjs
 import assert from "node:assert/strict";
-import { commentsLabel, sortTalk, talkCounts, talkFeed } from "../lib/show-talk.js";
+import { commentsLabel, sortTalk, talkCounts, talkFeed, talkSummary } from "../lib/show-talk.js";
 
 const now = Date.now();
 const ago = (days) => new Date(now - days * 86400000).toISOString();
@@ -25,6 +25,9 @@ const counts = talkCounts(logs, comments);
 assert.deepEqual(counts.byEpisode.ep111111, { reviews: 1, replies: 3, total: 4 });
 assert.deepEqual(counts.byEpisode.ep222222, { reviews: 1, replies: 0, total: 1 });
 assert.equal(counts.total, 5);
+// The episode page's Fan Talk card: 5 comments on 2 episodes by 3 people (bo's wordless rating doesn't count, but bo replied).
+assert.deepEqual(talkSummary(logs, comments), { total: 5, episodes: 2, fans: 3 });
+assert.deepEqual(talkSummary([], []), { total: 0, episodes: 0, fans: 0 });
 
 // Feed: only written reviews, each with its episode, its replies and the newest reply.
 const reactions = [

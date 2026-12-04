@@ -85,18 +85,32 @@ export function FreshLogs() {
 // them there). The browser then reads them again, so your own review and fresh ones show up.
 // `focus`: the handle whose review a shared link points at (`?from=`). The page opens on it, highlighted, with its
 // replies open, like a shared Reddit comment. `episode` (title and ids) lets each review be shared.
-// From an episode's reviews to the show's Talk tab, where every episode's reviews are gathered (YY, 2026-12-03; only
-// on the shows with Talk, `talkOn` in lib/show-talk.js).
-function AllTalk({ episode }) {
-  if (!episode?.showRef) return null;
+// From an episode's reviews to the show's Talk tab, where every episode's reviews are gathered (YY picked this card,
+// 2026-12-04; it replaced a blue "All the talk about …" link). Only on the shows with Talk (`talkOn` in
+// lib/show-talk.js). Counts only, never what people wrote: it could give an episode away. `talk`: `talkSummary`.
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+function FanTalkCard({ episode, talk }) {
+  if (!episode?.showRef || !talk) return null;
+  const line = talk.total
+    ? `${count(talk.total, "comment")} on ${count(talk.episodes, "episode")} · ${count(talk.fans, "fan")}`
+    : "Talk about every episode in one place.";
   return (
-    <Link href={`/show/${episode.showRef}?tab=talk`} className="ep-alltalk">
-      All the talk about {episode.feedTitle || "this show"} →
+    <Link href={`/show/${episode.showRef}?tab=talk`} className="fantalk-card" aria-label={`Fan Talk for ${episode.feedTitle || "this show"}: ${line}`}>
+      <span className="fantalk-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round">
+          <path d="M4 5h16v11H9l-5 4z" />
+        </svg>
+      </span>
+      <span className="min0 grow">
+        <span className="fantalk-card__title">Fan Talk: the whole show</span>
+        <span className="fantalk-card__line">{line}</span>
+      </span>
+      <span className="fantalk-card__go" aria-hidden="true">→</span>
     </Link>
   );
 }
 
-export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = null, episode = null, showTalk = false }) {
+export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = null, episode = null, fanTalk = null }) {
   const state = useStore();
   const me = state?.user?.id;
   let [logs, setLogs] = useState(initial);
@@ -155,7 +169,7 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = nul
       <section id="reviews">
         <h2 className="label">What listeners think</h2>
         <p className="muted small">No reviews yet. Log it to be the first.</p>
-        {showTalk && <AllTalk episode={episode} />}
+        <FanTalkCard episode={episode} talk={fanTalk} />
       </section>
     );
   const stars = starStats(logs);
@@ -164,7 +178,6 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = nul
   return (
     <section id="reviews">
       <h2 className="label">What listeners think</h2>
-      {showTalk && <AllTalk episode={episode} />}
       {logs.length > 2 && <p className="muted small" style={{ marginTop: -4 }}>Most useful reviews first.</p>}
       <p className="mono small row gap-xs center" style={{ marginBottom: 6 }}>
         {stars.count > 0 ? (
@@ -207,6 +220,7 @@ export function EpisodeLogs({ episodeId, episodeRef, initial = null, focus = nul
           </li>
         ))}
       </ReviewScroll>
+      <FanTalkCard episode={episode} talk={fanTalk} />
     </section>
   );
 }

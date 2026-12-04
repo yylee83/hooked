@@ -415,7 +415,7 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   that episode) with its newest reply, and "N replies →" opens the review with its replies on the episode page
   (`?from=<handle>`), where the conversation lives. Signed in, reviews of episodes you haven't logged are blurred until
   you tap (or "Show all"), in case of spoilers. The Episodes list shows only a count, "5 comments", never the words (YY:
-  spoilers), linking to the episode's reviews (`#reviews`); episode pages link back with "All the talk about <show> →".
+  spoilers), linking to the episode's reviews (`#reviews`); episode pages end their reviews with a white "Fan Talk: the whole show" card ("42 comments on 12 episodes · 9 fans", counts only; `FanTalkCard` in `components/Account.js`, `talkSummary`; YY picked it 2026-12-04 over a pink pill or tabs).
   Read on the server by `showTalk` (`lib/supabase/public.js`), shaped by `lib/show-talk.js`; no migration. Test
   `node scripts/check-show-talk.mjs`.
   For the first 24 hours after each new episode comes out (by its release time), Home's "Trending on Hooked" row starts with the newest episode of The Official Gilded Age Podcast, with a small
