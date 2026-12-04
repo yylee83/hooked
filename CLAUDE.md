@@ -443,7 +443,7 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
 - **Show page episodes (Erin, 2026-11-27, like Apple)**: one pill that flips between "Newest ↓" and "Oldest ↑" (`?sort=oldest`: the server fetches
   the whole list, up to Podcast Index's 1,000, and flips it; "Load more" keeps it; the links replace the page so Back
   doesn't step through toggles, `noteReplace` in `components/BackButton.js`) and "Hide logged" (signed in, when you've
-  logged one of the listed episodes; remembered on the device as `hooked:hide-logged`; `components/ShowEpisodes.js`).
+  logged one of the listed episodes; remembered on the device as `hooked:hide-logged`; `components/ShowEpisodes.js`). Hide logged sits to the left of the sort on the same line (Erin, 2026-12-04: it was under it), and "2 logged hidden · Show" goes under that line while it's on.
 - **Search this show (Erin, 2026-12-04)**: a "Search this show" box above every show's episodes (find all the Buffy
   episodes of House of R). `?q=` makes the server fetch the whole list (like Oldest first: Podcast Index's newest 1,000,
   plus brand-new feed episodes) and keep the matches with Search's rules: words in the title first, then "Also
