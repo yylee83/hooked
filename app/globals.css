@@ -1261,12 +1261,15 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .show-eps__flip { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 6px 14px; border: var(--line); border-radius: 999px; background: var(--white); font-weight: 700; font-size: 15px; color: var(--ink); }
 .show-eps__flip:active { translate: 1px 1px; }
 .show-eps__note { margin: -6px 0 14px; }
-.show-eps__hide { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin: -8px 0 12px; }
+/* Hide logged, then the sort, on one line at the right of the heading (Erin, 2026-12-04). */
+.show-eps__controls { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+/* At phone width "Episodes", Hide logged and the sort just fit on one line: slimmer pill padding when they share it. */
+.show-eps__controls:has(.show-eps__toggle) .show-eps__flip { padding: 6px 12px; }
 .show-eps__toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 0; background: none; border: 0; font-weight: 600; font-size: 15px; color: var(--muted); }
 .show-eps__toggle.is-on { color: var(--ink); }
 .show-eps__dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; }
 .show-eps__toggle.is-on .show-eps__dot { background: var(--cobalt); border-color: var(--cobalt); }
-.show-eps__hidden { margin: 0; }
+.show-eps__hidden { margin: -8px 0 12px; text-align: right; }
 /* "Not interested" on Home's episode cards (components/NotInterested.js): a small grey X after the play and
    + buttons, and the "Got it" card with Undo that stands in for a card you just hid. */
 .not-int__btn { display: inline-grid; place-items: center; align-self: center; flex: none; width: 24px; height: 30px; margin: 0 -4px 0 -2px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1436,3 +1439,4 @@ html.home-pull-on, html.home-pull-on body { overscroll-behavior-y: none; }
 .show-search__count { margin: -4px 0 12px; font-weight: 700; font-size: 15px; }
 .show-search__clear { color: var(--cobalt); font-weight: 700; }
 .show-search__group { list-style: none; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 22px 0 8px; }
+.show-eps__head--tabbed:not(:has(.show-eps__controls > *)) { display: none; }

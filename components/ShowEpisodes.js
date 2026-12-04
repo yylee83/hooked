@@ -45,26 +45,36 @@ function useHiding() {
   return { state, on: on && !!state?.user };
 }
 
-/** The toggle, and when on, how many are hidden. Nothing unless you're signed in and logged one of these episodes. */
-export function HideLoggedControl({ episodes }) {
+/** How many of these episodes you've logged; 0 when signed out (logs live in your account). */
+function useLogged(episodes) {
   const { state, on } = useHiding();
-  if (!state?.user) return null;
-  const logged = episodes.filter((e) => findLog(state, e)).length;
+  const logged = state?.user ? episodes.filter((e) => findLog(state, e)).length : 0;
+  return { on, logged };
+}
+
+/** The toggle, beside the sort (Erin, 2026-12-04: to the left of it, not under it, to save space). Nothing unless
+ *  you're signed in and logged one of these episodes. */
+export function HideLoggedToggle({ episodes }) {
+  const { on, logged } = useLogged(episodes);
   if (!logged) return null;
   return (
-    <div className="show-eps__hide">
-      <button type="button" className={`show-eps__toggle ${on ? "is-on" : ""}`} aria-pressed={on} onClick={() => setHide(!on)}>
-        <span className="show-eps__dot" aria-hidden="true" /> Hide logged
+    <button type="button" className={`show-eps__toggle ${on ? "is-on" : ""}`} aria-pressed={on} onClick={() => setHide(!on)}>
+      <span className="show-eps__dot" aria-hidden="true" /> Hide logged
+    </button>
+  );
+}
+
+/** Under the row, while it's on: how many are hidden, and a way to show them. */
+export function HideLoggedNote({ episodes }) {
+  const { on, logged } = useLogged(episodes);
+  if (!on || !logged) return null;
+  return (
+    <p className="muted small show-eps__hidden" role="status">
+      {logged === episodes.length ? `All ${logged} here are logged` : `${logged} logged hidden`} ·{" "}
+      <button type="button" className="link-btn small" onClick={() => setHide(false)}>
+        Show
       </button>
-      {on && (
-        <p className="muted small show-eps__hidden" role="status">
-          {logged === episodes.length ? `All ${logged} here are logged` : `${logged} logged hidden`} ·{" "}
-          <button type="button" className="link-btn small" onClick={() => setHide(false)}>
-            Show
-          </button>
-        </p>
-      )}
-    </div>
+    </p>
   );
 }
 

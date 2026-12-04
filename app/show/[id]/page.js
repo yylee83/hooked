@@ -6,7 +6,7 @@ import Art from "@/components/Art";
 import KeysNotice from "@/components/KeysNotice";
 import { PlayButton } from "@/components/Player";
 import BackButton from "@/components/BackButton";
-import { HideLoggedControl, ShowEpisodeRow, SortLink } from "@/components/ShowEpisodes";
+import { HideLoggedNote, HideLoggedToggle, ShowEpisodeRow, SortLink } from "@/components/ShowEpisodes";
 import { HookShowButton, LogButton, QueueButton } from "@/components/Social";
 import { artOf, episodeCard, getEpisodes, plainText, safe } from "@/lib/podcastindex";
 import { REF, earlyShowEpisodes, loadShow, ownShowEpisodes, showFeedGone, showRefFor, unavailableRefs, withRefs } from "@/lib/catalog";
@@ -113,6 +113,7 @@ export default async function ShowPage({ params, searchParams }) {
     unavailableRefs(page.list.map((e) => e.card?.ref)),
   ]);
   const episodes = page.list.map((e) => ({ ...e, unavailable: (e.raw.id != null && gone.has(e.raw.id)) || locked.has(e.card?.ref) }));
+  const listedRefs = episodes.map(({ card }) => ({ ref: card.ref, id: card.id }));
   const categories = Object.values(s.categories || {}).slice(0, 2);
 
   return (
@@ -170,17 +171,21 @@ export default async function ShowPage({ params, searchParams }) {
           {/* The Episodes tab names the list, so no "Episodes" heading under it. */}
           <div className={hasTalk ? "show-eps__head show-eps__head--tabbed" : "show-eps__head"}>
             {!hasTalk && <h2 className="section-title">Episodes</h2>}
-            {episodes.length > 1 && !searching && (
-              <SortLink
-                href={sortHref(oldest ? "newest" : "oldest")}
-                label={oldest ? "Sorted oldest first. Show newest first" : "Sorted newest first. Show oldest first"}
-                className={hasTalk ? "show-eps__sort-text" : undefined}
-              >
-                {hasTalk ? (oldest ? "Oldest first ↑" : "Newest first ↓") : oldest ? "Oldest ↑" : "Newest ↓"}
-              </SortLink>
-            )}
+            {/* Hide logged sits to the left of the sort, on one line (Erin, 2026-12-04: it was under it). */}
+            <div className="show-eps__controls">
+              <HideLoggedToggle episodes={listedRefs} />
+              {episodes.length > 1 && !searching && (
+                <SortLink
+                  href={sortHref(oldest ? "newest" : "oldest")}
+                  label={oldest ? "Sorted oldest first. Show newest first" : "Sorted newest first. Show oldest first"}
+                  className={hasTalk ? "show-eps__sort-text" : undefined}
+                >
+                  {hasTalk ? (oldest ? "Oldest first ↑" : "Newest first ↓") : oldest ? "Oldest ↑" : "Newest ↓"}
+                </SortLink>
+              )}
+            </div>
           </div>
-          <HideLoggedControl episodes={episodes.map(({ card }) => ({ ref: card.ref, id: card.id }))} />
+          <HideLoggedNote episodes={listedRefs} />
           {(searching || episodes.length > 1) && (
             <Form action={`/show/${id}`} scroll={false} className="show-search" role="search">
               {/* scroll={false}: results replace the list where you are, like a filter, instead of jumping to the top (Erin). */}
