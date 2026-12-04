@@ -94,7 +94,7 @@ export function ShareSheet({ episode, onClose }) {
   // "Copy link" copies just the address. Share…, Messages, Email and the rest send the message with it.
   async function copy() {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(copyAll ? full : url);
       setCopied(true);
       noteShare("copy");
       setTimeout(() => setCopied(false), 2000);
@@ -156,7 +156,7 @@ export function ShareSheet({ episode, onClose }) {
               </button>
             )}
             <button className="share-opt" onClick={copy}>
-              {copied ? "Copied ✓" : "Copy link"}
+              {copied ? "Copied ✓" : copyAll ? "Copy invite" : "Copy link"}
             </button>
             <a className="share-opt" href={`sms:?&body=${enc(full)}`} onClick={() => noteShare("messages")}>
               Messages
@@ -454,7 +454,8 @@ export function ReviewShareButton({ episode, author, review }) {
 
 // Copy link, Messages, Email and WhatsApp for a link. With `children` (e.g. "Send in Hooked"), they go first and the
 // link options sit under "Share anywhere". With `onNative`, the phone's own share menu leads ("Share…").
-export function LinkSheet({ title, url, text, subject, note = "Anyone with the link can open it and listen. No sign-up needed.", onShare = () => {}, onNative = null, onClose, children }) {
+// copyAll: "Copy link" copies the message with the link (invites, so the "Come join me…" words come along).
+export function LinkSheet({ title, url, text, subject, note = "Anyone with the link can open it and listen. No sign-up needed.", onShare = () => {}, onNative = null, copyAll = false, onClose, children }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const full = `${text}\n${url}`;
@@ -474,7 +475,7 @@ export function LinkSheet({ title, url, text, subject, note = "Anyone with the l
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(copyAll ? full : url);
       setCopied(true);
       onShare("copy");
       setTimeout(() => setCopied(false), 2000);
@@ -505,7 +506,7 @@ export function LinkSheet({ title, url, text, subject, note = "Anyone with the l
               </button>
             )}
             <button className={`share-opt ${native ? "" : "share-opt--main"}`} onClick={copy}>
-              {copied ? "Copied ✓" : "Copy link"}
+              {copied ? "Copied ✓" : copyAll ? "Copy invite" : "Copy link"}
             </button>
             <a className="share-opt" href={`sms:?&body=${enc(full)}`} onClick={() => onShare("messages")}>
               Messages

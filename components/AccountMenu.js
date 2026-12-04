@@ -176,6 +176,7 @@ export default function AccountMenu({ holdSpace = false }) {
           url={url}
           text={text}
           subject="Join me on Hooked on Pods"
+          copyAll
           note={
             inviteError
               ? `Couldn't get your invite link: ${inviteError}`

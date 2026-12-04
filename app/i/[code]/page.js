@@ -19,11 +19,22 @@ function who(inv) {
   return inv?.name || (inv?.handle ? `@${inv.handle}` : "A friend");
 }
 
-export async function generateMetadata({ params }) {
+// The link preview (Messages, WhatsApp…) says who sent it, "@kikilululee invited you to join Hooked on Pods", and keeps
+// the site's preview picture (YY, 2026-12-04: invites arrived as a bare link with the generic site title).
+export async function generateMetadata({ params }, parent) {
   const { code } = await params;
   const inv = await inviteInfo(code);
-  const title = inv?.open ? `${who(inv)} invited you to Hooked on Pods` : "Join Hooked on Pods";
-  return { title: { absolute: title }, description: "Log the podcasts you love, see what friends are hooked on.", robots: { index: false } };
+  const from = inv?.handle ? `@${inv.handle}` : who(inv);
+  const title = inv?.open ? `${from} invited you to join Hooked on Pods` : "Join Hooked on Pods";
+  const description = "Log the podcasts you love, see what friends are hooked on.";
+  const prev = await parent;
+  return {
+    title: { absolute: title },
+    description,
+    robots: { index: false },
+    openGraph: { type: "website", siteName: "Hooked", locale: "en_US", title, description, url: `/i/${inv?.code || code}`, images: prev.openGraph?.images || [] },
+    twitter: { card: "summary_large_image", title, description, images: prev.twitter?.images || [] },
+  };
 }
 
 export default async function InvitePage({ params }) {
