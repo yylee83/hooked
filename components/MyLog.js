@@ -7,6 +7,7 @@ import { DownloadCount, DownloadsList } from "./Downloads";
 import HistoryNote from "./HistoryNote";
 import Art from "./Art";
 import HookedShows from "./HookedShows";
+import HookedOrder from "./HookedOrder";
 import { listenedHours, useMyListening } from "@/lib/my-listening";
 import PasswordForm from "./PasswordForm";
 import { NotificationBell } from "./Notifications";
@@ -385,6 +386,7 @@ export default function MyLog() {
     return () => window.removeEventListener(OPEN_SETTINGS, show);
   }, []);
   const listening = useMyListening(state?.user?.id || null);
+  const [ordering, setOrdering] = useState(false); // Hooked on → Edit order (Erin, 2026-12-04)
   if (!state) return <div className="loading" aria-label="Loading" />;
 
   const shows = hookedShows(state);
@@ -466,6 +468,10 @@ export default function MyLog() {
       {shows.length > 0 && (
         <section>
           <h2 className="label">Hooked on</h2>
+          {ordering ? (
+            <HookedOrder shows={shows} onClose={() => setOrdering(false)} />
+          ) : (
+          <>
           <div className="hooked-on">
             {shows.slice(0, 4).map((s, i) => (
               <Link key={s.showRef || s.feedId} href={showHref(s.showRef, s.feedId)}>
@@ -478,7 +484,14 @@ export default function MyLog() {
             <button type="button" className="link-btn small hooked-more" style={{ marginLeft: 8 }} onClick={openShows}>
               {shows.length > 4 ? `+${shows.length - 4} more` : "All your shows"}
             </button>
+            {shows.length > 1 && state.user && (
+              <button type="button" className="link-btn small hooked-more" style={{ marginLeft: 12 }} onClick={() => setOrdering(true)}>
+                Edit order
+              </button>
+            )}
           </p>
+          </>
+          )}
         </section>
       )}
 
