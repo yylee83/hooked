@@ -2,7 +2,52 @@
 
 Erin and YY built two versions of Hooked in parallel. This repo (YY's) is the shared base. This file records what we decided and the order we're doing the work in. Update it when a decision changes.
 
-## Where we left off (2026-12-03)
+## Where we left off (2026-12-04)
+
+**Start Claude Code in `~/claude/hooked-shared`** (`cd ~/claude/hooked-shared && claude`). `~/claude/hooked` is Erin's
+archived first version: don't build from it.
+
+**First thing next session:** `gh pr list --repo yylee83/hooked`, `git checkout main && git pull`, then check both
+databases (reads no user data): `supabase migration list --remote` for live, and the same with
+`--workdir ~/claude/hooked-test-link` for test.
+
+**1. Both databases still have all 39 migrations** (live and test, checked 2026-12-04), the newest being
+`20261202220000_episode_unavailable.sql`. None of #247–#257 changed the database, so nothing is waiting to be pushed.
+
+**2. Live since the 2026-12-03 notes** (all YY's, all merged; details are in `CLAUDE.md`):
+- **Fan Talk, a test on two shows** (The Official Gilded Age Podcast, The Pitt Podcast): a Talk tab on their show pages
+  gathering every review of their episodes, spoilers blurred until tapped, comment counts on the episode list (#247,
+  #248); a "Fan Talk: the whole show" card under episode reviews (#256); Gilded Age's newest episode leads Home's
+  "Trending on Hooked" for 24 hours after it comes out, with a Fan Talk sticker (#250).
+- **Share a show**: a small Share pill on every show page, on the author's line (#248, #253).
+- **Search suggests show names as you type**, typos forgiven (#249), from ~20,000 Apple chart shows in
+  `lib/show-directory.json`. Refresh it now and then: GitHub → Actions → "Show directory" → Run workflow, then open a PR
+  from `refresh-show-directory`.
+- **Help page** at `/support`, the App Store listing's Support URL (#251).
+- **Invites**: the link preview says "@handle invited you…", and "Copy invite" copies the message with the link (#255).
+- **My log → Up next**: your queue first, then Keep listening under it (#257).
+- **The iPhone app plays audio through the phone** (#252, fixed in #254 so it actually turns on): lock screen back 15 /
+  forward 30, sound keeps going between apps, and the phone itself starts the next Up next episode. YY has made the
+  new TestFlight build with it (after #254).
+
+**3. Not yet tried on a phone:**
+- From 2026-12-03, still open: **#244** (let an episode finish with the phone locked, come back: "✓ Logged · How was
+  it?" should be waiting) and **#245** (My log → "Rate what you just heard": stars and/or a review, then Save).
+- **The Daily didn't move on to Up next** with the phone locked (seen once, 2026-12-03). In the app, #252's phone player
+  now starts the next episode itself, so retest there first; on the website, check `advanceUpNext` in
+  `components/Player.js` if it happens again.
+- New: the iPhone app's lock screen in the new TestFlight build (back 15 / forward 30); Fan Talk on both shows; show
+  suggestions in Search.
+
+**4. Open PRs:** only **#156 (Erin): "Your reach"**, unchanged since 2026-11-25 and not ready. Before merging: give its
+migration a number after `20261202220000`, fix the conflicts with main, rerun `npm run db:check` and
+`node scripts/check-influence.mjs`.
+
+**5. Docs, mockups and things waiting on Erin and YY:** unchanged from the 2026-12-03 notes below (App Store checklist,
+the out-of-date account deletion plan, Home's Find friends icon, discoverability, daily backups for live, who updates
+test and live). For the App Store checklist, `/support` (#251) now exists.
+
+## Earlier: where we left off (2026-12-03)
 
 **Start Claude Code in `~/claude/hooked-shared`** (`cd ~/claude/hooked-shared && claude`). `~/claude/hooked` is Erin's
 archived first version: don't build from it.
