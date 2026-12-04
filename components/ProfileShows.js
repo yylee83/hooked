@@ -25,7 +25,7 @@ export default function ProfileShows({ shows }) {
         {shows.length > FIRST && (
           <button
             type="button"
-            className="link-btn small"
+            className="link-btn small hooked-more"
             style={{ marginLeft: 8 }}
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
