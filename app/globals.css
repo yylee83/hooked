@@ -134,6 +134,15 @@ code { font-family: var(--mono); font-size: 0.85em; background: rgba(21, 19, 29,
 .link-btn { font-weight: 700; font-size: 20px; }
 .link-btn.small { font-size: 14px; color: var(--muted); text-decoration: underline; }
 .link-btn.hooked-more { color: var(--cobalt); } /* Hooked on's "+N more" on My log and profiles (Erin, 2026-12-04) */
+/* My log → Hooked on → Edit order (Erin, 2026-12-04, components/HookedOrder.js) */
+.hooked-order__help { margin: 0 0 10px; }
+.hooked-order__grid { user-select: none; -webkit-user-select: none; }
+.hooked-order__tile { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; transition: transform 0.12s ease, opacity 0.12s ease; }
+.hooked-order__tile.is-hidden-on-profile { opacity: 0.55; }
+.hooked-order__tile.is-dragging { transform: scale(1.08); opacity: 1; cursor: grabbing; position: relative; z-index: 1; }
+.hooked-order__tile:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; border-radius: 20px; }
+.hooked-order__error { color: #c0392b; margin: 0 0 8px; }
+.hooked-order__actions { align-items: center; margin-bottom: 14px; }
 
 /* ---------- art ---------- */
 .art { border: var(--line); object-fit: cover; flex: none; background: var(--butter); }
