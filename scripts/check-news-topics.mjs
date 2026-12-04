@@ -1,7 +1,7 @@
 // Checks how Search's "In the news, explained" groups a week of news episodes into topics (lib/news-topics.js).
 // Run: node scripts/check-news-topics.mjs
 import assert from "node:assert/strict";
-import { groupTopics, namesIn, mentions } from "../lib/news-topics.js";
+import { groupTopics, namesIn, mentions, PACES } from "../lib/news-topics.js";
 
 const now = 1_800_000_000;
 let n = 0;
@@ -141,5 +141,17 @@ assert.ok(!tk.some((t) => /^(talks|peace talks|economy|trade talks)$/i.test(t)),
 assert.ok(tk.some((t) => /ukraine/i.test(t)), `Ukraine is the story: ${tk}`);
 const shop = [1, 2, 3].map((f) => at(f, f === 1 ? "The Black Friday Economy" : "Black Friday, explained", 3 + f));
 assert.ok(groupTopics([...shop, ...filler2], { now }).some((t) => t.topic === "Black Friday"), "Black Friday Economy counts for Black Friday");
+
+// Weekly categories (Erin, 2026-12-04: sports, entertainment, tech, business, science): most of their shows come out
+// once a week, so a story mentioned 3 to 6 days ago still counts there, but not in the news.
+const clark = [1, 2, 3].map((f) => at(f, "Caitlin Clark's next move", 80 + f * 6));
+assert.ok(!groupTopics([...clark, ...filler2], { now }).some((t) => t.topic === "Caitlin Clark"), "news: quiet for 3 days, gone");
+assert.ok(groupTopics([...clark, ...filler2], { now, pace: PACES.weekly }).some((t) => t.topic === "Caitlin Clark"), "weekly: still a story");
+const fiveDays = [1, 2, 3, 4, 5, 6].map((f) => at(f, "The Caitlin Clark trade", 108 + f));
+assert.ok(groupTopics([...fiveDays, ...filler2], { now, pace: PACES.weekly }).some((t) => t.topic === "Caitlin Clark"), "weekly: 4 to 5 days ago counts");
+const eightDays = [1, 2, 3].map((f) => at(f, "The Caitlin Clark trade", 192 + f));
+assert.ok(!groupTopics([...eightDays, ...filler2], { now, pace: PACES.weekly }).some((t) => t.topic === "Caitlin Clark"), "weekly: 8 days ago is gone");
+assert.equal(PACES.daily.window, 4 * 86400);
+assert.equal(PACES.weekly.window, 7 * 86400);
 
 console.log("news topics: all checks passed");
