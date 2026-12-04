@@ -72,7 +72,7 @@ export default async function ProfilePage({ params }) {
 
       {shows.length > 0 && (
         <section>
-          <h2 className="label">Hooked on</h2>
+          <h2 className="label">Hooked on {plural(hookedCount, "show")}</h2>
           <ProfileShows
             shows={shows.map(({ show_ref, feed_id, title, image }) => ({ show_ref, feed_id, title, image }))}
           />
