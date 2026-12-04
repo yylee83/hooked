@@ -314,7 +314,16 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   and "fans of your shows also loved" are off for now** (YY, 2026-11-29: ~13 users is too few): `my_taste` still works
   them out from **public logs only** (Erin's 2026-11-11 rule), but nothing shows them; `components/ForYou.js` just
   doesn't send them to `/api/for-you`. Plan: Claude Doc "Hooked:
-  smarter Wrapped and For You". Migration `20261129220000_taste_profile.sql`, test `node scripts/check-taste.mjs`.
+  smarter Wrapped and For You". Migration `20261129220000_taste_profile.sql`, test `node scripts/check-taste.mjs`. **Learning from listening (YY, 2026-12-04)**: `my_taste` also scores how much of each episode you heard (75%+ nearly
+  like finishing, 40%+ a little), halves episodes you jumped through (30%+ skipped), adds binges (3+ episodes of a show in
+  7 days) and old episodes dug up (2+ months old), counts stopping early without coming back in 3 days and Home's grey X
+  a little against the show, and no longer double counts an autolog with no stars. It returns `loved_episodes`, whose
+  titles give **the guests you keep hearing** (`lib/guest-names.js`, plain rules; checked with Podcast Index's person
+  search in `lib/guests.js`: tagged as guest/host, or named by 3+ shows): For You's "More with Tig Notaro" picks (source
+  `guests`) and a Wrapped line (`/api/taste/guests`). Home uses the profile too: New from your shows adds shows scoring
+  3+ and drops hidden ones; Trending on Hooked moves shows you like up (up to 2x) and leaves out hidden ones. Wrapped adds
+  "Your binge of the month" and a show you gave up on. Migration `20261204180000_taste_from_listening.sql`, tests
+  `node scripts/check-taste-listening.mjs`, `node scripts/check-guest-names.mjs`.
 - **"Not interested" on Home (YY, 2026-11-30; a listener asked for Spotify's thumbs down)**: a small grey X after the
   play and + buttons on Trending episodes cards only (signed in; YY: not on New from your shows) hides the episode in one tap (for
   good, `not_interested_episodes`; YY didn't want a "…" menu first, and chose an X over a thumbs down). The card turns into "Got it" with Undo and "Hide the
