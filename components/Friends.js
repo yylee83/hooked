@@ -143,6 +143,21 @@ export function PeopleFinder() {
 const FRIEND_LOGS_PAGE = 15;
 const FRIEND_LOGS_MAX = 60;
 
+// Home's "Find friends" icon in the header: signed in only (Erin, 2026-12-04: signed out, Sign in is enough).
+export function FindFriendsLink() {
+  const state = useStore();
+  if (!state?.user) return null;
+  return (
+    <Link href="/people" className="find-friends" aria-label="Find friends">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+        <circle cx="9" cy="8" r="4" />
+        <path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5" />
+        <path d="M19 8v6M16 11h6" />
+      </svg>
+    </Link>
+  );
+}
+
 export function FriendsFeed() {
   const state = useStore();
   const [data, setData] = useState(null);
