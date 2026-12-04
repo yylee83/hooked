@@ -8,7 +8,7 @@ export const metadata = {
   description: "What Hooked on Pods collects, who sees it, and how to get it deleted.",
 };
 
-const UPDATED = "December 3, 2026";
+const UPDATED = "December 4, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -109,9 +109,11 @@ export default function PrivacyPage() {
       <ul>
         <li>To run Hooked: your log, your feed, suggestions of people to follow and episodes you might like.</li>
         <li>
-          To pick episodes for you (For You) and fill in your Wrapped. Everything you do, including your private listening,
-          shapes only your own picks. Matching you with people of similar taste uses public logs only. This all happens
-          in our own database: no outside company or AI reads your activity for it.
+          To pick episodes for you (For You and Home) and fill in your Wrapped. Everything you do, including your private
+          listening (how much of each episode you hear, what you skip or stop early), shapes only your own picks. Matching
+          you with people of similar taste uses public logs only. This all happens in our own database: no outside company
+          or AI reads your activity for it. To find more episodes with guests you liked, we look up their names in Podcast
+          Index&rsquo;s public search, with nothing that identifies you.
         </li>
         <li>To show trending episodes and conversations (we use totals, not who did what).</li>
         <li>To send you sign-in emails and notification emails (see below).</li>

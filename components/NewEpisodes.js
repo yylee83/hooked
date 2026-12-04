@@ -1,7 +1,9 @@
 "use client";
 // Home: "New from your shows", leaving out episodes you've logged or started (Erin, 2026-11-30) (was "...from shows you listen to" until 2026-11-28), a swipe row of small cards with play and + Up next icons. "Shows you
 // listen to" (YY, 2026-11-22): shows you've hooked, shows with an episode you rated 4+ stars, and shows you've played at
-// least 10 minutes of in Hooked's player (lib/my-listening.js, signed in only), in that order.
+// least 10 minutes of in Hooked's player (lib/my-listening.js, signed in only), in that order. Since 2026-12-04 (YY) the
+// taste profile adds the shows your listening says you like (finished, binged, heard most of; lib/taste.js), and leaves
+// out shows it says you don't ("Not for me", or ones you keep giving up on).
 // Signed out, or with none of those, the row is left out (YY, 2026-11-22: "popular on Hooked" repeated Trending
 // episodes). Data: /api/new-episodes.
 // The last row shown is remembered on this device (`hooked:new-eps`, with whose it was), so Home shows it at once and
@@ -15,6 +17,7 @@ import { hookedShows, useStore } from "@/lib/store";
 import { episodeHref } from "@/lib/addresses";
 import { shortDate } from "@/lib/format";
 import { useMyListening } from "@/lib/my-listening";
+import { useMyTaste } from "@/lib/taste";
 import { useRefreshTick } from "@/lib/home-refresh";
 import { allSpots } from "@/lib/progress";
 import { allFinished } from "@/lib/finished";
@@ -25,17 +28,21 @@ const LOVED = 4; // stars: a rating this high counts the show as one you listen 
 const PLAYED = 10 * 60; // seconds played in Hooked's player, across the show's episodes (Erin, 2026-12-01: was 5,
 // which opening ads alone could reach)
 const MAX_SHOWS = 20;
+const TASTE_MIN = 3; // taste points: about one episode finished, or most of two
 
-// Your shows, most important first: hooked, then loved (newest rating first), then most played.
-function yourShows(state, listening) {
+// Your shows, most important first: hooked, then loved (newest rating first), then what your listening says you like
+// (highest first), then most played. Shows the taste profile hides are left out.
+function yourShows(state, listening, taste) {
   const hooked = hookedShows(state).map((s) => s.showRef || s.feedId);
   const loved = [...state.logs]
     .filter((l) => Number(l.rating) >= LOVED)
     .sort((a, b) => (b.loggedAt || 0) - (a.loggedAt || 0))
     .map((l) => l.showRef || l.feedId);
+  const liked = (taste?.shows || []).filter((s) => Number(s.score) >= TASTE_MIN).map((s) => s.id);
   const played = (listening?.shows || []).filter((s) => s.seconds >= PLAYED).map((s) => s.id);
-  const ids = [...hooked, ...loved, ...played].filter((x) => x != null && x !== "").map(String);
-  return [...new Set(ids)].slice(0, MAX_SHOWS);
+  const hidden = new Set((taste?.hidden || []).map(String));
+  const ids = [...hooked, ...loved, ...liked, ...played].filter((x) => x != null && x !== "").map(String);
+  return [...new Set(ids)].filter((id) => !hidden.has(id) || hooked.includes(id)).slice(0, MAX_SHOWS);
 }
 const SAVED_FOR = 3 * 86400 * 1000; // older than 3 days: not worth showing, even for a second
 
@@ -74,9 +81,10 @@ export default function NewEpisodes() {
   const tick = useRefreshTick();
   const who = state ? state.user?.id || "out" : null;
   const listening = useMyListening(state?.user?.id);
-  // Signed in, wait for your listening totals so the row is asked for once, with all your shows.
-  const ready = state && !(state.user && listening === undefined);
-  const shows = ready && state.user ? yourShows(state, listening) : [];
+  const taste = useMyTaste(state?.user?.id || null);
+  // Signed in, wait for your listening totals and taste so the row is asked for once, with all your shows.
+  const ready = state && !(state.user && (listening === undefined || taste === undefined));
+  const shows = ready && state.user ? yourShows(state, listening, taste) : [];
   // Episodes you've logged or started are left out (lib/new-eps-skip.js); the server skips them too, so the row fills
   // up with others. The one playing now is hidden here only, so pressing Play doesn't ask for a new row.
   const logged = state ? listenedKeys({ logs: state.logs, spots: allSpots(), finished: allFinished() }) : [];

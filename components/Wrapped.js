@@ -156,7 +156,7 @@ function reviewerStyle(logs, talk) {
 
 // "Your taste": what the taste profile (lib/taste.js) says about you, only the lines with enough behind them
 // (YY, 2026-11-29). No taste twin for now: too few people on Hooked yet (YY).
-function tasteLinesOf(taste, listening) {
+function tasteLinesOf(taste, listening, guests) {
   if (!taste) return null;
   const w = taste.wrapped || {};
   const out = { lines: [] };
@@ -181,6 +181,10 @@ function tasteLinesOf(taste, listening) {
         ? ["The regular", `You stick with what you love: ${pct}% of this month went to new shows.`]
         : ["A bit of both", `${pct}% of this month went to shows new to you, the rest to old favorites.`];
   }
+  // The guests you keep hearing (YY, 2026-12-04), from the episodes you loved (/api/taste/guests).
+  const g = guests || [];
+  if (g[0]?.heard >= 2) out.lines.push(`The guest you keep coming back to: ${g[0].name}, in ${g[0].heard} episodes you loved`);
+  else if (g.length) out.lines.push(`Guests in episodes you loved: ${g.map((x) => x.name).join(", ")}`);
   if (w.started >= 5) out.lines.push(`You finish ${Math.round((10 * w.finished) / w.started)} in 10 episodes you start`);
   if (w.vs?.n >= 3) {
     const d = Number(w.vs.mine) - Number(w.vs.theirs);
@@ -190,6 +194,11 @@ function tasteLinesOf(taste, listening) {
         : `You rate ${Math.abs(d).toFixed(1)}★ ${d > 0 ? "higher" : "lower"} than others who heard the same episodes`
     );
   }
+  // Shows you tried and let go (2+ episodes stopped early, none finished), newest season only.
+  const quit = (w.gave_up || [])[0];
+  if (quit?.title) out.lines.push(`You gave ${quit.title} ${quit.n} tries, then moved on`);
+  // Your binge of the month: the most episodes of one show you got into within a week.
+  if (w.binge?.title && w.binge.n >= 3) out.binge = { ...w.binge, line: `${w.binge.n} episodes in one week` };
   out.regulars = (w.regulars || []).map((r) => ({
     ...r,
     line:
@@ -199,8 +208,27 @@ function tasteLinesOf(taste, listening) {
         ? `usually within ${Math.max(2, Math.round(r.lag_hours / 24))} days`
         : `${r.weeks} different weeks`,
   }));
-  const any = out.summary || out.kind || out.lines.length || out.regulars.length;
+  const any = out.summary || out.kind || out.lines.length || out.regulars.length || out.binge;
   return any ? out : null;
+}
+
+// The guests you keep hearing, from the episodes your taste profile says you loved (lib/guests.js on the server).
+function useLovedGuests(taste) {
+  const loved = taste?.loved_episodes;
+  const key = Array.isArray(loved) && loved.length ? JSON.stringify(loved.slice(0, 25)) : "";
+  const [got, setGot] = useState(null); // { key, guests }
+  useEffect(() => {
+    if (!key) return;
+    let live = true;
+    fetch("/api/taste/guests", { method: "POST", headers: { "Content-Type": "application/json" }, body: `{"loved":${key}}` })
+      .then((r) => (r.ok ? r.json() : { guests: [] }))
+      .then((d) => live && setGot({ key, guests: d.guests || [] }))
+      .catch(() => live && setGot({ key, guests: [] }));
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  return got?.key === key ? got.guests : null;
 }
 
 // Your most common rating, e.g. 4★.
@@ -217,6 +245,7 @@ export default function Wrapped({ logs, hooked = {}, userId = null }) {
   const listening = useMyListening(userId);
   const talk = useMyTalk(userId);
   const taste = useMyTaste(userId);
+  const guests = useLovedGuests(taste);
   const fromListening = Boolean(listening && listening.seconds >= MIN_LISTEN);
   // Our show id, or the Podcast Index number for older logs saved on this device.
   const ids = useMemo(
@@ -330,7 +359,7 @@ export default function Wrapped({ logs, hooked = {}, userId = null }) {
   // People, not taps: one friend adding three of your reviews counts once (Erin, 2026-11-24).
   if (talk?.adds) talkLines.push(`${talk.adds} ${talk.adds === 1 ? "person wants" : "people want"} to listen because of your reviews`);
   const facts = fromListening ? factsOf(listening) : [];
-  const yours = tasteLinesOf(taste, listening);
+  const yours = tasteLinesOf(taste, listening, guests);
 
   return (
     <section className="wrapped" aria-labelledby="wrapped-title">
@@ -432,6 +461,22 @@ export default function Wrapped({ logs, hooked = {}, userId = null }) {
             <p className="small">
               <b>{yours.kind[0]}.</b> <span className="muted">{yours.kind[1]}</span>
             </p>
+          )}
+          {yours.binge && (
+            <>
+              <p className="small wrapped__taste-sub">Your binge of the month</p>
+              <ol className="wrapped__shows">
+                <li>
+                  <Art src={yours.binge.image} title={yours.binge.title} size={40} radius={10} showRef={yours.binge.id} feedId={yours.binge.podcastindex_id} />
+                  <span className="grow min0">
+                    <Link href={showHref(yours.binge.id, yours.binge.podcastindex_id)} className="wrapped__show-name" style={{ display: "block" }}>
+                      {yours.binge.title}
+                    </Link>
+                    <span className="muted small">{yours.binge.line}</span>
+                  </span>
+                </li>
+              </ol>
+            </>
           )}
           {yours.regulars.length > 0 && (
             <>

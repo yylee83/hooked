@@ -10,6 +10,7 @@ import { popularOnHooked, topCharts } from "@/lib/charts";
 import { publicDb } from "@/lib/supabase/public";
 import { REF, newestOfShow, showRowsFor, withRefs } from "@/lib/catalog";
 import { genreLabel } from "@/lib/genres";
+import { lovedGuests } from "@/lib/guests";
 
 const PI_ID = /^\d{1,15}$/;
 // Our short ids or Podcast Index numbers, as strings.
@@ -17,8 +18,8 @@ const keys = (a, max) => [...new Set((Array.isArray(a) ? a : []).map(String).fil
 const uuids = (a, max) => (Array.isArray(a) ? a : []).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, max);
 // One show, whichever id we know it by: the Podcast Index number when it has one, else ours.
 const showKeyOf = (c) => (c.feedId ? `f${c.feedId}` : c.showRef ? `r${c.showRef}` : "");
-const SOURCES = ["loved", "twins", "also", "friends", "topics", "popular"];
-const DISCOVERY = new Set(["also", "topics", "twins"]); // sources that bring shows you don't know yet
+const SOURCES = ["loved", "twins", "also", "friends", "topics", "popular", "guests"];
+const DISCOVERY = new Set(["also", "topics", "twins", "guests"]); // sources that bring shows you don't know yet
 const EP_COLS =
   "id, podcastindex_id, title, image_url, audio_url, duration_seconds, published_at, show:shows(id, podcastindex_id, title, image_url)";
 
@@ -54,6 +55,10 @@ function tasteFrom(t) {
     typical: Number(t.typical_length) > 0 ? Number(t.typical_length) : 0,
     twinPicks: arr(t.twin_picks, 15).filter((p) => p && REF.test(String(p.ref))),
     alsoPicks: arr(t.also_picks, 12).filter((p) => p && REF.test(String(p.ref))),
+    // Episodes you loved, for the guests you keep hearing (titles only; lib/guests.js).
+    lovedEpisodes: arr(t.loved_episodes, 25)
+      .filter((e) => e && REF.test(String(e.ref)) && typeof e.title === "string")
+      .map((e) => ({ ref: String(e.ref), title: e.title.slice(0, 300), show: String(e.show || "").slice(0, 200), show_id: REF.test(String(e.show_id)) ? String(e.show_id) : null })),
     learned,
   };
 }
@@ -96,6 +101,8 @@ export async function POST(req) {
   const friends = uuids(body.friends, 200);
   const taste = tasteFrom(body.taste);
   const db = publicDb();
+  // Started now, so the guest lookups run while the other sources are gathered.
+  const guestsP = taste?.lovedEpisodes.length ? lovedGuests(taste.lovedEpisodes).catch(() => []) : Promise.resolve([]);
   // With a taste profile, the shows you love come from it (all your activity), then anything only this device knows.
   if (taste?.shows.length) {
     const fromTaste = taste.shows.slice(0, 6).map((s) => [String(s.id), lovedReason(s)]);
@@ -186,10 +193,21 @@ export async function POST(req) {
       .filter(Boolean);
   }
 
+  // 5) More with the guests you keep listening to (YY, 2026-12-04): another episode with someone from the episodes you
+  // loved, on a show other than the one you heard them on. Their guest spots first, then the newest.
+  const fromGuests = (await guestsP)
+    .map((g, i) => {
+      const heardOn = new Set(g.showIds);
+      const elsewhere = g.episodes.filter((e) => e.audio && !(e.showRef && heardOn.has(e.showRef)) && !isLogged(e));
+      const e = elsewhere.find((x) => x.role === "Guest") || elsewhere[0];
+      return e && [e, `More with ${g.name.slice(0, 40)}`, 0.6 + 0.05 * Math.min(3, g.heard) - 0.03 * i];
+    })
+    .filter(Boolean);
+
   // Score every candidate: how strong its source's signal is, how well that kind of pick has worked for you, how
   // close it is to the length you like, and a nudge for new episodes.
   const now = Date.now() / 1000;
-  const piles = { loved: fromLoved, twins: fromTwins, also: fromAlso, friends: fromFriends, topics: fromTopics };
+  const piles = { loved: fromLoved, twins: fromTwins, also: fromAlso, friends: fromFriends, topics: fromTopics, guests: fromGuests };
   const candidates = [];
   for (const [kind, pile] of Object.entries(piles)) {
     const w = learnedWeight(taste?.learned[kind]);
@@ -227,7 +245,7 @@ export async function POST(req) {
     }
   }
 
-  // 5) Not much to go on yet? Fill with what's popular here (any show, including ones from their own feed).
+  // 6) Not much to go on yet? Fill with what's popular here (any show, including ones from their own feed).
   if (picks.length < 4) {
     const pop = (await popularOnHooked(30, 8)).filter((s) => (s.feedId || s.showRef) && !isKnownShow(s));
     const popRows = await showRowsFor(pop.map((s) => s.showRef).filter(Boolean));
