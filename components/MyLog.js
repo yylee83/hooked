@@ -475,7 +475,7 @@ export default function MyLog() {
           </div>
           <p className="muted">
             {shows.slice(0, 4).map((s) => s.title).join(" · ")}
-            <button type="button" className="link-btn small" style={{ marginLeft: 8 }} onClick={openShows}>
+            <button type="button" className="link-btn small hooked-more" style={{ marginLeft: 8 }} onClick={openShows}>
               {shows.length > 4 ? `+${shows.length - 4} more` : "All your shows"}
             </button>
           </p>

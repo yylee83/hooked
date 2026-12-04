@@ -6,10 +6,11 @@ import { Avatar, FollowButton } from "@/components/Friends";
 import { ShareButton } from "@/components/Share";
 import LogThread, { ReviewAdd } from "@/components/LogThread";
 import MoreMenu, { BlockedNote } from "@/components/MoreMenu";
+import ProfileShows from "@/components/ProfileShows";
 import { getProfilePage } from "@/lib/supabase/public";
 import { minutes, plural, starStats } from "@/lib/format";
 import { site } from "@/lib/site";
-import { episodeHref, showHref } from "@/lib/addresses";
+import { episodeHref } from "@/lib/addresses";
 
 export const revalidate = 30;
 
@@ -71,15 +72,10 @@ export default async function ProfilePage({ params }) {
 
       {shows.length > 0 && (
         <section>
-          <h2 className="label">Hooked on</h2>
-          <div className="hooked-on">
-            {shows.slice(0, 4).map((s, i) => (
-              <Link key={s.show_ref || s.feed_id} href={showHref(s.show_ref, s.feed_id)}>
-                <Art src={s.image} title={s.title || ""} size="100%" radius={18} className="art--fluid" />
-              </Link>
-            ))}
-          </div>
-          <p className="muted">{shows.slice(0, 4).map((s) => s.title).join(" · ")}</p>
+          <h2 className="label">Hooked on {plural(hookedCount, "show")}</h2>
+          <ProfileShows
+            shows={shows.map(({ show_ref, feed_id, title, image }) => ({ show_ref, feed_id, title, image }))}
+          />
         </section>
       )}
 
