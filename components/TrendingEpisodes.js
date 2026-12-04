@@ -4,6 +4,8 @@
 // New episodes, each with play and + Up next. Only totals come back, never who did what. Hidden until there are 2.
 // For 24 hours after it comes out, the first card is the newest episode of The Official Gilded Age Podcast with a small Fan Talk pill on its cover (YY,
 // 2026-12-03; /api/featured-talk), unless you said you're not interested in it.
+// Signed in, your taste profile (lib/taste.js) nudges the order (YY, 2026-12-04): episodes of shows your listening says
+// you like move up (up to twice as likely to lead), and shows it says you don't are left out.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Art from "./Art";
@@ -16,11 +18,21 @@ import { useRefreshTick } from "@/lib/home-refresh";
 import { findLog, useStore } from "@/lib/store";
 import { freshOrder, recentLeads, rememberLead, withLuck } from "@/lib/fresh-order";
 import { isNotInterested, useNotInterested } from "@/lib/not-interested";
+import { useMyTaste } from "@/lib/taste";
 import { HiddenCard, NotInterestedButton } from "./NotInterested";
 import TalkBadge from "./TalkBadge";
 
 const MAX = 10;
 const ASK = 20; // a few more than shown, so ones you've logged can make room (YY, 2026-11-26)
+
+// How well a show fits your taste: 1 for shows it doesn't know, up to 2 for your favorite; 0 for shows it hides.
+function tasteFit(taste) {
+  if (!taste) return () => 1;
+  const scores = new Map((taste.shows || []).map((s) => [String(s.id), Number(s.score) || 0]));
+  const top = Math.max(1, ...scores.values());
+  const hidden = new Set((taste.hidden || []).map(String));
+  return (showId) => (hidden.has(String(showId)) ? 0 : 1 + Math.min(1, Math.max(0, scores.get(String(showId)) || 0) / top));
+}
 
 // "4 people · 2 replies": who's into it, then the liveliest kind of activity.
 function activity(r) {
@@ -53,6 +65,7 @@ export default function TrendingEpisodes() {
   const tick = useRefreshTick();
   const uid = state?.user?.id || null;
   const ni = useNotInterested(uid);
+  const taste = useMyTaste(uid);
   const [hid, setHid] = useState({}); // episode_ref -> { kind: "episode" | "show", ref, showRef }, cards just hidden here
 
   useEffect(() => {
@@ -76,24 +89,29 @@ export default function TrendingEpisodes() {
     };
   }, [tick]);
 
+  const fit = useMemo(() => tasteFit(taste), [taste]);
   // Not the same episode first every visit (YY, 2026-11-26): a light shuffle of the top few, what led lately pushed
   // down, and episodes you've logged at the end (lib/fresh-order.js).
   const logs = state?.logs;
   // Episodes and shows you said you're not interested in are left out (YY, 2026-11-30), except a card you just hid,
   // which stays as "Got it" with Undo until you leave Home.
-  const rows = useMemo(
-    () =>
-      got &&
-      freshOrder(got.rows.filter((r) => hid[r.episode_ref] || !isNotInterested(ni, { ref: r.episode_ref, showRef: r.show_id })), {
-        key: (r) => r.episode_ref,
-        weight: (r) => (r.score || 0.1) * (r.people >= 2 ? 1.5 : 1),
-        done: (r) => !!findLog({ logs }, { ref: r.episode_ref }),
-        recent: got.recent,
-      })
-        .filter((r) => !got.featured || !sameRow(r, got.featured))
-        .slice(0, MAX),
-    [got, logs, ni, hid]
-  );
+  // Signed in, the order waits for your taste profile (a moment), so cards don't jump once it arrives.
+  const waiting = !!uid && taste === undefined;
+  const rows = useMemo(() => {
+    if (!got || waiting) return null;
+    const weighed = got.rows
+      .filter((r) => hid[r.episode_ref] || (!isNotInterested(ni, { ref: r.episode_ref, showRef: r.show_id }) && fit(r.show_id) > 0))
+      .map((r) => ({ ...r, w: (r.score || 0.1) * (r.people >= 2 ? 1.5 : 1) * (fit(r.show_id) || 1) }))
+      .sort((a, b) => b.w - a.w); // so a show you like can make the top few that trade places
+    return freshOrder(weighed, {
+      key: (r) => r.episode_ref,
+      weight: (r) => r.w,
+      done: (r) => !!findLog({ logs }, { ref: r.episode_ref }),
+      recent: got.recent,
+    })
+      .filter((r) => !got.featured || !sameRow(r, got.featured))
+      .slice(0, MAX);
+  }, [got, logs, ni, hid, fit, waiting]);
   // The pinned Fan Talk episode leads, outside the shuffle.
   const featured = got?.featured && (hid[got.featured.episode_ref] || !isNotInterested(ni, { ref: got.featured.episode_ref, showRef: got.featured.show_id })) ? got.featured : null;
   const shown = rows && (featured ? [featured, ...rows].slice(0, MAX) : rows);

@@ -44,7 +44,9 @@ function inputsFrom(state) {
 // Only what the server uses from the profile (the Wrapped parts stay here). Taste twins and "fans of … love it"
 // are off for now: with ~13 people there isn't enough to go on (YY, 2026-11-29). The database still works them out.
 const tasteInput = (t) =>
-  t ? { shows: t.shows, hidden: t.hidden, typical_length: t.typical_length, learned: t.learned } : null;
+  t
+    ? { shows: t.shows, hidden: t.hidden, typical_length: t.typical_length, learned: t.learned, loved_episodes: t.loved_episodes }
+    : null;
 
 export default function ForYou({ compact = false }) {
   const state = useStore();
