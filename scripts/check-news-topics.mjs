@@ -154,4 +154,10 @@ assert.ok(!groupTopics([...eightDays, ...filler2], { now, pace: PACES.weekly }).
 assert.equal(PACES.daily.window, 4 * 86400);
 assert.equal(PACES.weekly.window, 7 * 86400);
 
+// A category's own show names are never stories (2026-12-04: "Science Magazine Podcast" and "BBC Inside Science" in
+// their own titles made a "Science Magazine" story).
+const selfNamed = [1, 2].flatMap((k) => [at(1, `Episode ${k} from Science Magazine Podcast`, 3 + k), at(2, `Episode ${k} from BBC Inside Science`, 5 + k)]);
+assert.ok(groupTopics([...selfNamed, ...filler2], { now }).some((t) => /^science/i.test(t.topic)), "without skip, the show names look like a story");
+assert.ok(!groupTopics([...selfNamed, ...filler2], { now, skip: ["Science Magazine Podcast", "BBC Inside Science"] }).some((t) => /^science/i.test(t.topic)), "skip: show names aren't stories");
+
 console.log("news topics: all checks passed");

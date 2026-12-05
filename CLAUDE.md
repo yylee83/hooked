@@ -179,7 +179,16 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   show, per story or `*`), episodes the news show links in its notes, then an episode search kept to the trusted shelf
   (`lib/news-shelf.js`), the news shows, or big shows on Apple's top 100 / well rated on Hooked; ranked with Hooked
   finishes and ratings (`news_quality`), then checked by Claude (`lib/news-claude.js`). Stories without one are hidden.
-  Made every 3 hours, `lib/news-explained.js`, `components/NewsExplained.js`. **Follow topic** (YY, 2026-11-25): any
+  Made every 3 hours, `lib/news-explained.js`, `components/NewsExplained.js`. **Categories (Erin, 2026-12-04)**: the title is a rolling
+  wheel, "In [the news] explained" (`components/CategoryWheel.js`, `components/NewsExplainedClient.js`): the news ·
+  entertainment · sports · tech · business · science. Each has its own hand-picked shows (`lib/news-categories.js`,
+  Erin approved the lists; Apple ids; test `node scripts/check-news-categories.mjs`) and finds stories the same way
+  (2+ of its shows); the news looks back 4 days, the others 7 (`PACES` in `lib/news-topics.js`: mostly weekly shows);
+  a category's own show names are never stories. Built and cached per category (3 hours), one at a time; a category
+  with no stories is left off the wheel (an empty answer is kept 3 hours, except the news, which retries), and one not
+  built within 6 seconds is skipped that visit while it finishes in the background (`explainedCategories`). The wheel
+  starts on the news every visit. Go deeper's shelf has shows for the new categories too. `/api/news-why?cat=sports`
+  explains one category. Follow topic alerts still read the news shows only. **Follow topic** (YY, 2026-11-25): any
   person or subject ("Marc Maron"), from a news card or a "Follow “…”" pill on search results (`components/FollowTopic.js`,
   `lib/topic-follows.js`, table `topic_follows`); "Topics you follow" (× to stop) tops /notifications. A daily job
   (`/api/cron/topic-follows`, 13:00 UTC) adds ONE bundled 'topic' notification per topic per day, "9 new episodes about
