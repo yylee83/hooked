@@ -5,3 +5,6 @@ node_modules
 .vercel
 # Database backups hold private data and belong outside the repo (scripts/backup-live.mjs)
 live-*.json
+
+# Brainstorm mockups (superpowers visual companion)
+.superpowers/

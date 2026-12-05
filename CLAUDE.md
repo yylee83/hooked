@@ -495,7 +495,12 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
 - **One stylesheet for everything, so class names must be unique.** Before adding a class, check it isn't already used
   (`grep -rn "classname" app components`), and prefix new ones with their component (`.search-filters`, `.brief-card`).
   A reused name broke My log's filters and, live, the brief chips on profiles (fixed in #49).
-- Mobile first: test at 390px wide. The bottom nav covers about 90px, so leave room.
+- Mobile first: test at 390px wide. The bottom bar covers about 80px (more with the player), so leave room.
+- **Bottom bar (Erin, 2026-12-05, "feel like a real app")**: the tabs (Home · Lists · Search · My log, an icon over a small
+  label, filled in on the tab you're on) float in a frosted pill with the round blue + beside it (`components/BottomNav.js`).
+  `--nav-h` in `globals.css` is the bar's height from the bottom of the screen: anything pinned above it (the player, its
+  tucked tab, the "Log it?" prompt, the list builder's bar) uses `calc(var(--nav-h) + …)`, never a fixed number. The player
+  and tucked tab share the frosted look (`--glass`, `--glass-edge`, `--glass-shadow`).
 - Copy is short, warm and plain: no jargon, no exclamation-heavy hype.
 - **Reviews are asked for as "What did you think?"** (Erin, 2026-12-03; it used to be "What's the hook?"), written
   inside the box as "What did you think? (optional)", with no label above it (the log page, the player's prompt, My
