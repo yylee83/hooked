@@ -179,7 +179,23 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   show, per story or `*`), episodes the news show links in its notes, then an episode search kept to the trusted shelf
   (`lib/news-shelf.js`), the news shows, or big shows on Apple's top 100 / well rated on Hooked; ranked with Hooked
   finishes and ratings (`news_quality`), then checked by Claude (`lib/news-claude.js`). Stories without one are hidden.
-  Made every 3 hours, `lib/news-explained.js`, `components/NewsExplained.js`. **Follow topic** (YY, 2026-11-25): any
+  Made every 3 hours, `lib/news-explained.js`, `components/NewsExplained.js`. **Categories (Erin, 2026-12-04)**: the title reads "In
+  [the news ▾], explained"; the blue words open a menu (`components/CategoryMenu.js`, `components/NewsExplainedClient.js`;
+  Erin, 2026-12-05: a dropdown, after first trying a rolling wheel): the news · entertainment · sports · tech · business
+  · science. Each has its own hand-picked shows (`lib/news-categories.js`, Erin approved the lists; Apple ids; test
+  `node scripts/check-news-categories.mjs`) and finds stories the same way (2+ of its shows); the news looks back 4 days,
+  the others 7 (`PACES` in `lib/news-topics.js`: mostly weekly shows), with 6 stories at most (the news 8), and a light Go deeper: one Podcast Index search per story (`searchEpisodesLight`), keeping only trusted-shelf or the category's own shows (the full search makes 50+ requests per story; about 25 requests per category now). A category's
+  own show names, and its everyday names (`broad`: NFL, "Week 13", Hollywood, AI, Wall Street…), are never stories.
+  Built and cached per category (3 hours), one at a time with a 5-second pause (back to back, Podcast Index refused
+  requests, 2026-12-05; `ask` in `lib/podcastindex.js` also retries a 429 once). **Never built while someone watches**
+  (Erin: it must be instant): Search's saved page waits for the news and takes the others only if already built
+  (`explainedCategories`); when some are missing (after a deploy), the page quietly POSTs `/api/news-warm`, which builds
+  them in the background (about 25 Podcast Index requests each) and Search's regular refresh shows them, so they appear
+  within about half an hour, then every visit is instant. Don't force-refresh Search from there (`revalidatePath`
+  also throws away the news saved while Search was made, so it rebuilt over and over). A category with no stories is left off the menu
+  (its empty answer is kept 3 hours; the news retries). The menu starts on the news every visit. Go deeper's shelf has
+  shows for the new categories too. `/api/news-why?cat=sports` explains one category; failed builds log why ("10 of 10
+  shows not found (Podcast Index returned 429)"). Follow topic alerts still read the news shows only. **Follow topic** (YY, 2026-11-25): any
   person or subject ("Marc Maron"), from a news card or a "Follow “…”" pill on search results (`components/FollowTopic.js`,
   `lib/topic-follows.js`, table `topic_follows`); "Topics you follow" (× to stop) tops /notifications. A daily job
   (`/api/cron/topic-follows`, 13:00 UTC) adds ONE bundled 'topic' notification per topic per day, "9 new episodes about

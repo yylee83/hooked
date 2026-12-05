@@ -1,7 +1,7 @@
 // Checks how Search's "In the news, explained" groups a week of news episodes into topics (lib/news-topics.js).
 // Run: node scripts/check-news-topics.mjs
 import assert from "node:assert/strict";
-import { groupTopics, namesIn, mentions } from "../lib/news-topics.js";
+import { groupTopics, namesIn, mentions, PACES } from "../lib/news-topics.js";
 
 const now = 1_800_000_000;
 let n = 0;
@@ -141,5 +141,30 @@ assert.ok(!tk.some((t) => /^(talks|peace talks|economy|trade talks)$/i.test(t)),
 assert.ok(tk.some((t) => /ukraine/i.test(t)), `Ukraine is the story: ${tk}`);
 const shop = [1, 2, 3].map((f) => at(f, f === 1 ? "The Black Friday Economy" : "Black Friday, explained", 3 + f));
 assert.ok(groupTopics([...shop, ...filler2], { now }).some((t) => t.topic === "Black Friday"), "Black Friday Economy counts for Black Friday");
+
+// Weekly categories (Erin, 2026-12-04: sports, entertainment, tech, business, science): most of their shows come out
+// once a week, so a story mentioned 3 to 6 days ago still counts there, but not in the news.
+const clark = [1, 2, 3].map((f) => at(f, "Caitlin Clark's next move", 80 + f * 6));
+assert.ok(!groupTopics([...clark, ...filler2], { now }).some((t) => t.topic === "Caitlin Clark"), "news: quiet for 3 days, gone");
+assert.ok(groupTopics([...clark, ...filler2], { now, pace: PACES.weekly }).some((t) => t.topic === "Caitlin Clark"), "weekly: still a story");
+const fiveDays = [1, 2, 3, 4, 5, 6].map((f) => at(f, "The Caitlin Clark trade", 108 + f));
+assert.ok(groupTopics([...fiveDays, ...filler2], { now, pace: PACES.weekly }).some((t) => t.topic === "Caitlin Clark"), "weekly: 4 to 5 days ago counts");
+const eightDays = [1, 2, 3].map((f) => at(f, "The Caitlin Clark trade", 192 + f));
+assert.ok(!groupTopics([...eightDays, ...filler2], { now, pace: PACES.weekly }).some((t) => t.topic === "Caitlin Clark"), "weekly: 8 days ago is gone");
+assert.equal(PACES.daily.window, 4 * 86400);
+assert.equal(PACES.weekly.window, 7 * 86400);
+
+// A category's own show names are never stories (2026-12-04: "Science Magazine Podcast" and "BBC Inside Science" in
+// their own titles made a "Science Magazine" story).
+const selfNamed = [1, 2].flatMap((k) => [at(1, `Episode ${k} from Science Magazine Podcast`, 3 + k), at(2, `Episode ${k} from BBC Inside Science`, 5 + k)]);
+assert.ok(groupTopics([...selfNamed, ...filler2], { now }).some((t) => /^science/i.test(t.topic)), "without skip, the show names look like a story");
+assert.ok(!groupTopics([...selfNamed, ...filler2], { now, skip: ["Science Magazine Podcast", "BBC Inside Science"] }).some((t) => /^science/i.test(t.topic)), "skip: show names aren't stories");
+
+// Names a category's shows say every week aren't stories (Erin, 2026-12-05: sports showed NFL, MLB, MVP, Week 13, CFP).
+const leagues = ["NFL", "MLB", "MVP", "Week 13", "CFP"].flatMap((name) => [1, 2, 3].map((f) => at(f, `${name} talk, explained`, 3 + f)));
+const mahomes = [1, 2, 3].map((f) => at(f, "Patrick Mahomes' injury", 4 + f));
+const sportsChips = groupTopics([...leagues, ...mahomes, ...filler2], { now, pace: PACES.weekly, broad: ["nfl", "mlb", "mvp", "cfp", /^week \d+$/] }).map((t) => t.topic);
+assert.ok(sportsChips.includes("Patrick Mahomes"), `a player stays: ${sportsChips}`);
+for (const b of ["NFL", "MLB", "MVP", "Week 13", "CFP"]) assert.ok(!sportsChips.includes(b), `${b} isn't a story: ${sportsChips}`);
 
 console.log("news topics: all checks passed");
