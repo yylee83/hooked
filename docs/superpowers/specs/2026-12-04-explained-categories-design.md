@@ -2,6 +2,14 @@
 
 Agreed with Erin, 2026-12-04 (pending her approval of this doc).
 
+## Changes after the first preview (2026-12-05)
+- **Picker:** Erin switched to the dropdown from the mockups ("In [the news ▾], explained") in place of the wheel.
+- **Never build while someone watches:** a 6-second limit, then fetching missing categories after the page opened, both
+  showed visible delays on a cold preview. Search now waits for the news only and shows other categories once built.
+- **Podcast Index refused requests** when six categories built back to back: builds now pause 5 seconds between
+  categories, the five newer ones keep 6 stories (not 8), and a 429 is retried once.
+- **Everyday names** (NFL, "Week 13", Hollywood…) are never stories, per category.
+
 ## Why
 Erin: "as simple as possible for users to find interesting and topical content … a helpful guide when they are trying to
 figure out what to listen to." Today "In the news, explained" only covers the news. People who come to Hooked for

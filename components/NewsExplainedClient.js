@@ -1,47 +1,23 @@
 "use client";
-// Search's "In … explained" (components/NewsExplained.js loads it): the title's wheel picks a category (Erin,
-// 2026-12-04), and the date pill, the line under the title and the story pills follow it. Starts on the first category
-// with stories (the news, when it has any), every visit. When Search was saved before some categories were built
-// (`missing`), they're fetched from /api/explained right after the page opens and join the wheel.
-import { useEffect, useState } from "react";
-import CategoryWheel from "./CategoryWheel";
+// Search's "In … explained" (components/NewsExplained.js loads it): "In [the news ▾], explained", where the blue words
+// open a menu of categories (Erin, 2026-12-04; a dropdown since 2026-12-05), and the date pill, the line under the title
+// and the story pills follow the choice. Starts on the first category with stories (the news, when it has any), every
+// visit. Only categories already built are here, so switching is instant.
+import { useState } from "react";
+import CategoryMenu from "./CategoryMenu";
 import NewsTopics from "./NewsTopics";
 
-/** categories: [{ key, word, kind, week, topics }], only ones with stories, in wheel order. */
-export default function NewsExplainedClient({ categories: initial, missing = false }) {
-  const [categories, setCategories] = useState(initial);
-  const [key, setKey] = useState(initial[0]?.key);
-
-  useEffect(() => {
-    if (!missing) return;
-    let gone = false;
-    fetch("/api/explained")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (gone || !data?.categories?.length) return;
-        setCategories(data.categories);
-        setKey((k) => (data.categories.some((c) => c.key === k) ? k : data.categories[0].key));
-      })
-      .catch(() => {}); // no signal: keep what's shown
-    return () => {
-      gone = true;
-    };
-  }, [missing]);
-
+/** categories: [{ key, word, kind, week, topics }], only ones with stories, in menu order. */
+export default function NewsExplainedClient({ categories }) {
+  const [key, setKey] = useState(categories[0].key);
   const c = categories.find((x) => x.key === key) || categories[0];
-  if (!c) return null;
   return (
     <section className="news-x">
       <div className="news-x__head">
         <h2 className="news-x__heading">
-          <span className="news-x__sr">{`In ${c.word}, explained`}</span>
-          <span aria-hidden="true">In</span>
-          {categories.length > 1 ? (
-            <CategoryWheel options={categories} value={c.key} onChange={setKey} />
-          ) : (
-            <span aria-hidden="true">{c.word}</span>
-          )}
-          <span aria-hidden="true">explained</span>
+          In{" "}
+          {categories.length > 1 ? <CategoryMenu options={categories} value={c.key} onChange={setKey} /> : c.word}
+          , explained
         </h2>
         <span className="news-x__week mono">{c.week}</span>
       </div>

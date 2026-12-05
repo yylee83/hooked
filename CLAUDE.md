@@ -179,18 +179,20 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   show, per story or `*`), episodes the news show links in its notes, then an episode search kept to the trusted shelf
   (`lib/news-shelf.js`), the news shows, or big shows on Apple's top 100 / well rated on Hooked; ranked with Hooked
   finishes and ratings (`news_quality`), then checked by Claude (`lib/news-claude.js`). Stories without one are hidden.
-  Made every 3 hours, `lib/news-explained.js`, `components/NewsExplained.js`. **Categories (Erin, 2026-12-04)**: the title is a rolling
-  wheel, "In [the news] explained" (`components/CategoryWheel.js`, `components/NewsExplainedClient.js`): the news ·
-  entertainment · sports · tech · business · science. Each has its own hand-picked shows (`lib/news-categories.js`,
-  Erin approved the lists; Apple ids; test `node scripts/check-news-categories.mjs`) and finds stories the same way
-  (2+ of its shows); the news looks back 4 days, the others 7 (`PACES` in `lib/news-topics.js`: mostly weekly shows);
-  a category's own show names are never stories. Built and cached per category (3 hours), one at a time; a category
-  with no stories is left off the wheel (an empty answer is kept 3 hours, except the news, which retries), and Search's
-  saved page always waits for the news but takes the others only if already built (`explainedCategories`); any still
-  missing are fetched by the page from `/api/explained` (builds them, kept 10 minutes at Vercel's edge) and join the
-  wheel (2026-12-05: a 6-second limit for every category left the section off Search for 30 minutes after a deploy). The wheel
-  starts on the news every visit. Go deeper's shelf has shows for the new categories too. `/api/news-why?cat=sports`
-  explains one category. Follow topic alerts still read the news shows only. **Follow topic** (YY, 2026-11-25): any
+  Made every 3 hours, `lib/news-explained.js`, `components/NewsExplained.js`. **Categories (Erin, 2026-12-04)**: the title reads "In
+  [the news ▾], explained"; the blue words open a menu (`components/CategoryMenu.js`, `components/NewsExplainedClient.js`;
+  Erin, 2026-12-05: a dropdown, after first trying a rolling wheel): the news · entertainment · sports · tech · business
+  · science. Each has its own hand-picked shows (`lib/news-categories.js`, Erin approved the lists; Apple ids; test
+  `node scripts/check-news-categories.mjs`) and finds stories the same way (2+ of its shows); the news looks back 4 days,
+  the others 7 (`PACES` in `lib/news-topics.js`: mostly weekly shows), with 6 stories at most (the news 8). A category's
+  own show names, and its everyday names (`broad`: NFL, "Week 13", Hollywood, AI, Wall Street…), are never stories.
+  Built and cached per category (3 hours), one at a time with a 5-second pause (back to back, Podcast Index refused
+  requests, 2026-12-05; `ask` in `lib/podcastindex.js` also retries a 429 once). **Never built while someone watches**
+  (Erin: it must be instant): Search's saved page waits for the news, takes the others only if already built, and builds
+  the rest in the background for a later visit (`explainedCategories`). A category with no stories is left off the menu
+  (its empty answer is kept 3 hours; the news retries). The menu starts on the news every visit. Go deeper's shelf has
+  shows for the new categories too. `/api/news-why?cat=sports` explains one category; failed builds log why ("10 of 10
+  shows not found (Podcast Index returned 429)"). Follow topic alerts still read the news shows only. **Follow topic** (YY, 2026-11-25): any
   person or subject ("Marc Maron"), from a news card or a "Follow “…”" pill on search results (`components/FollowTopic.js`,
   `lib/topic-follows.js`, table `topic_follows`); "Topics you follow" (× to stop) tops /notifications. A daily job
   (`/api/cron/topic-follows`, 13:00 UTC) adds ONE bundled 'topic' notification per topic per day, "9 new episodes about
