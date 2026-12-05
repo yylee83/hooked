@@ -160,4 +160,11 @@ const selfNamed = [1, 2].flatMap((k) => [at(1, `Episode ${k} from Science Magazi
 assert.ok(groupTopics([...selfNamed, ...filler2], { now }).some((t) => /^science/i.test(t.topic)), "without skip, the show names look like a story");
 assert.ok(!groupTopics([...selfNamed, ...filler2], { now, skip: ["Science Magazine Podcast", "BBC Inside Science"] }).some((t) => /^science/i.test(t.topic)), "skip: show names aren't stories");
 
+// Names a category's shows say every week aren't stories (Erin, 2026-12-05: sports showed NFL, MLB, MVP, Week 13, CFP).
+const leagues = ["NFL", "MLB", "MVP", "Week 13", "CFP"].flatMap((name) => [1, 2, 3].map((f) => at(f, `${name} talk, explained`, 3 + f)));
+const mahomes = [1, 2, 3].map((f) => at(f, "Patrick Mahomes' injury", 4 + f));
+const sportsChips = groupTopics([...leagues, ...mahomes, ...filler2], { now, pace: PACES.weekly, broad: ["nfl", "mlb", "mvp", "cfp", /^week \d+$/] }).map((t) => t.topic);
+assert.ok(sportsChips.includes("Patrick Mahomes"), `a player stays: ${sportsChips}`);
+for (const b of ["NFL", "MLB", "MVP", "Week 13", "CFP"]) assert.ok(!sportsChips.includes(b), `${b} isn't a story: ${sportsChips}`);
+
 console.log("news topics: all checks passed");
