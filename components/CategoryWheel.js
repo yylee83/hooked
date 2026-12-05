@@ -13,12 +13,13 @@ export default function CategoryWheel({ options, value, onChange }) {
   const settle = useRef(null);
   const index = Math.max(0, options.findIndex((o) => o.key === value));
 
-  // Start on the chosen word, without animating.
+  // Start on the chosen word, without animating; and stay on it when more categories arrive (/api/explained), since
+  // new words above it move it down. Other changes come from the wheel itself.
+  const words = options.map((o) => o.key).join(",");
   useEffect(() => {
     if (box.current) box.current.scrollTop = index * ROW;
-    // Only on first show: later changes come from the wheel itself.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [words]);
 
   const go = (i) => box.current?.scrollTo({ top: Math.min(options.length - 1, Math.max(0, i)) * ROW, behavior: "smooth" });
 

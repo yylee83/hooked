@@ -185,8 +185,10 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   Erin approved the lists; Apple ids; test `node scripts/check-news-categories.mjs`) and finds stories the same way
   (2+ of its shows); the news looks back 4 days, the others 7 (`PACES` in `lib/news-topics.js`: mostly weekly shows);
   a category's own show names are never stories. Built and cached per category (3 hours), one at a time; a category
-  with no stories is left off the wheel (an empty answer is kept 3 hours, except the news, which retries), and one not
-  built within 6 seconds is skipped that visit while it finishes in the background (`explainedCategories`). The wheel
+  with no stories is left off the wheel (an empty answer is kept 3 hours, except the news, which retries), and Search's
+  saved page always waits for the news but takes the others only if already built (`explainedCategories`); any still
+  missing are fetched by the page from `/api/explained` (builds them, kept 10 minutes at Vercel's edge) and join the
+  wheel (2026-12-05: a 6-second limit for every category left the section off Search for 30 minutes after a deploy). The wheel
   starts on the news every visit. Go deeper's shelf has shows for the new categories too. `/api/news-why?cat=sports`
   explains one category. Follow topic alerts still read the news shows only. **Follow topic** (YY, 2026-11-25): any
   person or subject ("Marc Maron"), from a news card or a "Follow “…”" pill on search results (`components/FollowTopic.js`,
