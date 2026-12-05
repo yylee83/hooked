@@ -184,12 +184,12 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   Erin, 2026-12-05: a dropdown, after first trying a rolling wheel): the news · entertainment · sports · tech · business
   · science. Each has its own hand-picked shows (`lib/news-categories.js`, Erin approved the lists; Apple ids; test
   `node scripts/check-news-categories.mjs`) and finds stories the same way (2+ of its shows); the news looks back 4 days,
-  the others 7 (`PACES` in `lib/news-topics.js`: mostly weekly shows), with 6 stories at most (the news 8). A category's
+  the others 7 (`PACES` in `lib/news-topics.js`: mostly weekly shows), with 6 stories at most (the news 8), and a light Go deeper: one Podcast Index search per story (`searchEpisodesLight`), keeping only trusted-shelf or the category's own shows (the full search makes 50+ requests per story; about 25 requests per category now). A category's
   own show names, and its everyday names (`broad`: NFL, "Week 13", Hollywood, AI, Wall Street…), are never stories.
   Built and cached per category (3 hours), one at a time with a 5-second pause (back to back, Podcast Index refused
   requests, 2026-12-05; `ask` in `lib/podcastindex.js` also retries a 429 once). **Never built while someone watches**
   (Erin: it must be instant): Search's saved page waits for the news, takes the others only if already built, and builds
-  the rest in the background for a later visit (`explainedCategories`). A category with no stories is left off the menu
+  the rest in the background for a later visit (`explainedCategories`; never during the site's own build, which hit Vercel's 60-second page limit). After a deploy that changes their cache, the other categories show up within about half an hour. A category with no stories is left off the menu
   (its empty answer is kept 3 hours; the news retries). The menu starts on the news every visit. Go deeper's shelf has
   shows for the new categories too. `/api/news-why?cat=sports` explains one category; failed builds log why ("10 of 10
   shows not found (Podcast Index returned 429)"). Follow topic alerts still read the news shows only. **Follow topic** (YY, 2026-11-25): any
