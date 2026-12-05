@@ -9,7 +9,7 @@ import { forMenu } from "@/lib/news-week";
 // go deeper, Play all and Follow story (components/NewsTopics.js, lib/news-explained.js). Hidden when nothing is
 // strong enough.
 export default async function NewsExplained() {
-  const categories = await explainedCategories();
-  if (!categories.length) return null;
-  return <NewsExplainedClient categories={categories.map(forMenu)} />;
+  const { categories, missing } = await explainedCategories();
+  if (!categories.length && !missing) return null;
+  return <NewsExplainedClient categories={categories.map(forMenu)} missing={missing} />;
 }

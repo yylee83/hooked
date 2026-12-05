@@ -188,8 +188,11 @@ For local development, put the required keys in `.env.local` (it's gitignored), 
   own show names, and its everyday names (`broad`: NFL, "Week 13", Hollywood, AI, Wall Street…), are never stories.
   Built and cached per category (3 hours), one at a time with a 5-second pause (back to back, Podcast Index refused
   requests, 2026-12-05; `ask` in `lib/podcastindex.js` also retries a 429 once). **Never built while someone watches**
-  (Erin: it must be instant): Search's saved page waits for the news, takes the others only if already built, and builds
-  the rest in the background for a later visit (`explainedCategories`; never during the site's own build, which hit Vercel's 60-second page limit). After a deploy that changes their cache, the other categories show up within about half an hour. A category with no stories is left off the menu
+  (Erin: it must be instant): Search's saved page waits for the news and takes the others only if already built
+  (`explainedCategories`); when some are missing (after a deploy), the page quietly POSTs `/api/news-warm`, which builds
+  them in the background (about 25 Podcast Index requests each) and Search's regular refresh shows them, so they appear
+  within about half an hour, then every visit is instant. Don't force-refresh Search from there (`revalidatePath`
+  also throws away the news saved while Search was made, so it rebuilt over and over). A category with no stories is left off the menu
   (its empty answer is kept 3 hours; the news retries). The menu starts on the news every visit. Go deeper's shelf has
   shows for the new categories too. `/api/news-why?cat=sports` explains one category; failed builds log why ("10 of 10
   shows not found (Podcast Index returned 429)"). Follow topic alerts still read the news shows only. **Follow topic** (YY, 2026-11-25): any
