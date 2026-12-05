@@ -7,19 +7,28 @@ import { HOME_TAP } from "@/lib/home-refresh";
 import { useStore } from "@/lib/store";
 import { useUnread, badgeText } from "@/lib/unread";
 
+// The tabs float in a frosted pill, each an icon over a small label, with the + beside the pill (Erin, 2026-12-05:
+// "feel like a real app", like Apple Podcasts on iOS 26). Icons are outlines, filled in on the tab you're on.
 const tabs = [
-  { href: "/", label: "Home" },
-  { href: "/lists", label: "Lists" },
-  { plus: true },
-  { href: "/search", label: "Search" },
-  { href: "/me", label: "My log" },
+  { href: "/", label: "Home", icon: <path className="nav__fill" d="M3.5 10.2 12 3.5l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6H9v6H5A1.5 1.5 0 0 1 3.5 19z" /> },
+  { href: "/lists", label: "Lists", icon: <><rect className="nav__fill" x="4" y="8" width="16" height="12.5" rx="2.5" /><path d="M6.5 5h11M9 2.5h6" /></> },
+  { href: "/search", label: "Search", icon: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20.5 20.5" /></> },
+  { href: "/me", label: "My log", icon: <><circle className="nav__fill" cx="12" cy="8" r="4" /><path className="nav__fill" d="M4.5 20.5c1.2-3.8 4-5.8 7.5-5.8s6.3 2 7.5 5.8z" /></> },
 ];
 
-// A tab's name turns blue the moment it's tapped, even while a slower page (Search) is still loading, so a tap never
+// A tab turns blue the moment it's tapped, even while a slower page (Search) is still loading, so a tap never
 // looks ignored (YY, 2026-11-21: "sometimes hitting Search doesn't work").
-function NavLabel({ children }) {
+function NavItem({ icon, badge, children }) {
   const { pending } = useLinkStatus();
-  return <span className={`nav__label ${pending ? "is-pending" : ""}`}>{children}</span>;
+  return (
+    <span className={`nav__item ${pending ? "is-pending" : ""}`}>
+      <span className="nav__icon">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">{icon}</svg>
+        {badge}
+      </span>
+      <span className="nav__label">{children}</span>
+    </span>
+  );
 }
 
 // The + button: write a review, or make a brief.
@@ -113,32 +122,36 @@ export default function BottomNav() {
     <>
       <nav className="nav" aria-label="Main">
         <div className="nav__inner">
-          {tabs.map((t) =>
-            t.plus ? (
-              <button key="plus" className={`nav__plus ${open ? "is-open" : ""}`} aria-label="Create" aria-expanded={open} onClick={() => setOpen(!open)}>
-                <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
-                  <path d="M12 4v16M4 12h16" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
-                </svg>
-              </button>
-            ) : (
+          <div className="nav__pill">
+            {tabs.map((t) => (
               <Link
                 key={t.label}
                 href={t.href}
                 className={`nav__link ${active(t.href) ? "is-active" : ""}`}
+                aria-current={active(t.href) ? "page" : undefined}
                 // Home, tapped while on Home: back to the top and refresh, instead of a page change that does nothing.
                 onClick={t.href === "/" && path === "/" ? (e) => (e.preventDefault(), window.dispatchEvent(new Event(HOME_TAP))) : undefined}
               >
-                <NavLabel>
+                <NavItem
+                  icon={t.icon}
+                  badge={
+                    t.href === "/me" && unread > 0 ? (
+                      <span className="nav__badge" aria-label={`${unread} new notifications`}>
+                        {badgeText(unread)}
+                      </span>
+                    ) : null
+                  }
+                >
                   {t.label}
-                  {t.href === "/me" && unread > 0 && (
-                    <span className="nav__badge" aria-label={`${unread} new notifications`}>
-                      {badgeText(unread)}
-                    </span>
-                  )}
-                </NavLabel>
+                </NavItem>
               </Link>
-            )
-          )}
+            ))}
+          </div>
+          <button className={`nav__plus ${open ? "is-open" : ""}`} aria-label="Create" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" />
+            </svg>
+          </button>
         </div>
       </nav>
       {open && <PlusSheet onClose={() => setOpen(false)} />}
